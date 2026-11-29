@@ -1,5 +1,5 @@
 {
- "date": "2026-11-25",
+ "date": "2026-11-29",
  "apply": true,
  "results": [
   {
@@ -23,7 +23,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 489,
+     "price": 490,
      "method": "text-anywhere"
     },
     {
@@ -129,7 +129,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 490,
+     "price": 330,
      "method": "text-anywhere"
     },
     {
@@ -175,7 +175,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=h-intercom&db3488717=8983406&pageinfo=2",
-     "price": 277,
+     "price": 288,
      "method": "text-anywhere"
     },
     {
@@ -461,7 +461,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7632NXI-K2",
-     "price": 768,
+     "price": 776,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -530,7 +530,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7616NXI-K1",
-     "price": 527,
+     "price": 533,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -557,7 +557,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7608NXI-K1/8P",
-     "price": 804,
+     "price": 811,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -570,7 +570,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7608NXI-K1/8P_D_",
-     "price": 1143,
+     "price": 1152,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -623,7 +623,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=g-recordingsystem&db3941265=6406651&db3941272=11744700",
-     "price": 999,
+     "price": 2150,
      "method": "near-model-repeated"
     }
    ]
@@ -649,7 +649,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=g-recordingsystem&db3941265=6406651&db3941272=11744708",
-     "price": 990,
+     "price": 1300,
      "method": "near-model"
     }
    ]
@@ -753,7 +753,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC3628LE-ADF28K-WP",
-     "price": 1257,
+     "price": 1264,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -822,7 +822,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC2318LE-ADF28KM-WP",
-     "price": 467,
+     "price": 472,
      "method": "text-anywhere+vat",
      "untrusted": true
     }
@@ -849,7 +849,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC3626LE-ADF28K-WP",
-     "price": 835,
+     "price": 840,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -886,8 +886,8 @@
    "lowSeller": null,
    "lowUrl": null,
    "target": null,
-   "action": "no_comparable",
-   "reason": "נמצאו רק דגמים דומים/ערכות, לא אותו דגם",
+   "action": "fetch_failed",
+   "reason": "",
    "offers": [
     {
      "url": "https://www.com4tech.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%aa-%d7%a6%d7%99%d7%a0%d7%95%d7%a8-4mp-easybasic-2-8-%d7%9e%d7%9e-ipc2124lb-adf2840km-h/",
@@ -901,13 +901,11 @@
      "url": "https://www.satsigma.co.il/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-uniview-ipc2124lb-sf28km-g-4mp-2-8mm/",
      "seller": "satsigma.co.il (related model IPC2124LB-SF28KM-G, out of stock)",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%aa-%d7%a6%d7%99%d7%a0%d7%95%d7%a8-uniview-ipc2124lb-sf28km-g-4mp-2-8mm/",
-     "price": 350,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-uniview-ipc2124lb-sf28km-g-4mp-2-8mm/"
     }
    ]
   },
@@ -1072,7 +1070,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/NVR301-08S3",
-     "price": 531,
+     "price": 534,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -1087,8 +1085,8 @@
    "lowSeller": null,
    "lowUrl": null,
    "target": null,
-   "action": "no_comparable",
-   "reason": "נמצאו רק דגמים דומים/ערכות, לא אותו דגם",
+   "action": "fetch_failed",
+   "reason": "",
    "offers": [
     {
      "url": "https://www.com4tech.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%aa-%d7%a6%d7%99%d7%a0%d7%95%d7%a8-%d7%90%d7%a0%d7%9c%d7%95%d7%92%d7%99%d7%aa-5mp-uac-b125-af28m-w-uniview/",
@@ -1102,13 +1100,11 @@
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-uniview-5mp-2-8mm-color-hunter/",
      "seller": "satsigma.co.il (related model UAC-B115-F28-W)",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-uniview-5mp-2-8mm-color-hunter/",
-     "price": 190,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-uniview-5mp-2-8mm-color-hunter/"
     }
    ]
   },
@@ -1121,8 +1117,8 @@
    "lowSeller": null,
    "lowUrl": null,
    "target": null,
-   "action": "no_comparable",
-   "reason": "נמצאו רק דגמים דומים/ערכות, לא אותו דגם",
+   "action": "fetch_failed",
+   "reason": "",
    "offers": [
     {
      "url": "https://www.com4tech.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%aa-%d7%9b%d7%99%d7%a4%d7%94-%d7%90%d7%a0%d7%9c%d7%95%d7%92%d7%99%d7%aa-5mp-uac-t125-af28m-w-uniview/",
@@ -1136,13 +1132,11 @@
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-uniview-5mp-2-8mm-color-hunter/",
      "seller": "satsigma.co.il (related model UAC-T115-F28-W)",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-uniview-5mp-2-8mm-color-hunter/",
-     "price": 190,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-uniview-5mp-2-8mm-color-hunter/"
     }
    ]
   },
@@ -1155,20 +1149,18 @@
    "lowSeller": null,
    "lowUrl": null,
    "target": null,
-   "action": "no_comparable",
-   "reason": "נמצאו רק דגמים דומים/ערכות, לא אותו דגם",
+   "action": "fetch_failed",
+   "reason": "",
    "offers": [
     {
      "url": "https://www.satsigma.co.il/product/%d7%9e%d7%9b%d7%a9%d7%99%d7%a8-%d7%94%d7%a7%d7%9c%d7%98%d7%94-xvr-uniview-4ch-xvr301-04q-1tb/",
      "seller": "satsigma.co.il (related model XVR301-04Q, bundled with 1TB HDD)",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%9b%d7%a9%d7%99%d7%a8-%d7%94%d7%a7%d7%9c%d7%98%d7%94-xvr-uniview-4ch-xvr301-04q-1tb/",
-     "price": 700,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%9b%d7%a9%d7%99%d7%a8-%d7%94%d7%a7%d7%9c%d7%98%d7%94-xvr-uniview-4ch-xvr301-04q-1tb/"
     },
     {
      "url": "https://connectvision.co.il/product/uniview-xvr301-g3-series-1tb/",
@@ -1189,20 +1181,18 @@
    "lowSeller": null,
    "lowUrl": null,
    "target": null,
-   "action": "no_comparable",
-   "reason": "נמצאו רק דגמים דומים/ערכות, לא אותו דגם",
+   "action": "fetch_failed",
+   "reason": "",
    "offers": [
     {
      "url": "https://www.satsigma.co.il/product/%d7%9e%d7%9b%d7%a9%d7%99%d7%a8-%d7%94%d7%a7%d7%9c%d7%98%d7%94-xvr-uniview-8ch-xvr301-08q3-1tb/",
      "seller": "satsigma.co.il (related model XVR301-08Q3, bundled with 1TB HDD)",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%9b%d7%a9%d7%99%d7%a8-%d7%94%d7%a7%d7%9c%d7%98%d7%94-xvr-uniview-8ch-xvr301-08q3-1tb/",
-     "price": 1100,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%9b%d7%a9%d7%99%d7%a8-%d7%94%d7%a7%d7%9c%d7%98%d7%94-xvr-uniview-8ch-xvr301-08q3-1tb/"
     },
     {
      "url": "https://connectvision.co.il/product/uniview-xvr301-g3-series-1tb/",
@@ -1312,13 +1302,11 @@
      "url": "https://smartimg.co.il/%D7%97%D7%A0%D7%95%D7%AA/%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A7%D7%95%D7%9D-%D7%95%D7%91%D7%A7%D7%A8%D7%AA-%D7%9B%D7%A0%D7%99%D7%A1%D7%94/%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A7%D7%95%D7%9D-%D7%9C%D7%91%D7%99%D7%AA-%D7%A4%D7%A8%D7%98%D7%99/%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A7%D7%95%D7%9D-%D7%A7%D7%99%D7%98-%D7%9E%D7%A6%D7%9C%D7%9E%D7%94-%D7%9E%D7%A1%D7%9A-%D7%95%D7%A7%D7%95%D7%93%D7%9F-visionnet/",
      "seller": "smartimg.co.il (VisionNet kit camera+screen+keypad)",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://smartimg.co.il/%D7%97%D7%A0%D7%95%D7%AA/%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A7%D7%95%D7%9D-%D7%95%D7%91%D7%A7%D7%A8%D7%AA-%D7%9B%D7%A0%D7%99%D7%A1%D7%94/%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A7%D7%95%D7%9D-%D7%9C%D7%91%D7%99%D7%AA-%D7%A4%D7%A8%D7%98%D7%99/%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A7%D7%95%D7%9D-%D7%A7%D7%99%D7%98-%D7%9E%D7%A6%D7%9C%D7%9E%D7%94-%D7%9E%D7%A1%D7%9A-%D7%95%D7%A7%D7%95%D7%93%D7%9F-visionnet/",
-     "price": 1900,
-     "method": "text-anywhere"
+     "finalUrl": "https://smartimg.co.il/%D7%97%D7%A0%D7%95%D7%AA/%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A7%D7%95%D7%9D-%D7%95%D7%91%D7%A7%D7%A8%D7%AA-%D7%9B%D7%A0%D7%99%D7%A1%D7%94/%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A7%D7%95%D7%9D-%D7%9C%D7%91%D7%99%D7%AA-%D7%A4%D7%A8%D7%98%D7%99/%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A7%D7%95%D7%9D-%D7%A7%D7%99%D7%98-%D7%9E%D7%A6%D7%9C%D7%9E%D7%94-%D7%9E%D7%A1%D7%9A-%D7%95%D7%A7%D7%95%D7%93%D7%9F-visionnet/"
     }
    ]
   },
@@ -1439,7 +1427,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=h-intercom&db3488717=9989136&db472705=7305163",
-     "price": 439,
+     "price": 465,
      "method": "text-anywhere"
     },
     {
@@ -1722,13 +1710,11 @@
      "url": "https://www.satsigma.co.il/product/%d7%a7%d7%99%d7%98-4-%d7%9e%d7%a6%d7%9c%d7%9e%d7%95%d7%aa-reolink-rlk8-1200d4-a-12mp/",
      "seller": "satsigma.co.il (NVS8-12MD4, 2TB)",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%a7%d7%99%d7%98-4-%d7%9e%d7%a6%d7%9c%d7%9e%d7%95%d7%aa-reolink-rlk8-1200d4-a-12mp/",
-     "price": 3590,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%d7%a7%d7%99%d7%98-4-%d7%9e%d7%a6%d7%9c%d7%9e%d7%95%d7%aa-reolink-rlk8-1200d4-a-12mp/"
     },
     {
      "url": "https://zbm.co.il/product/%D7%9E%D7%A2%D7%A8%D7%9B%D7%AA-nvr-%D7%9C-8-%D7%A2%D7%A8%D7%95%D7%A6%D7%99%D7%9D-12mp-%D7%9B%D7%95%D7%9C%D7%9C-%D7%93%D7%99%D7%A1%D7%A7-2tb/",
@@ -1823,24 +1809,22 @@
    "model": "DS-2CD1T47G2-LUF 4mm",
    "brand": "Hikvision",
    "ours": 745,
-   "low": 750,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-hikvision-4mp-colorvu-ds-2cd1t47g2-luf-4mm/",
+   "low": null,
+   "lowSeller": null,
+   "lowUrl": null,
    "target": null,
-   "action": "ok",
-   "reason": "",
+   "action": "no_comparable",
+   "reason": "נמצאו רק דגמים דומים/ערכות, לא אותו דגם",
    "offers": [
     {
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-hikvision-4mp-colorvu-ds-2cd1t47g2-luf-4mm/",
      "seller": "satsigma.co.il",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-hikvision-4mp-colorvu-ds-2cd1t47g2-luf-4mm/",
-     "price": 750,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-hikvision-4mp-colorvu-ds-2cd1t47g2-luf-4mm/"
     },
     {
      "url": "https://www.zap.co.il/model.aspx?modelid=1216139",
@@ -2095,7 +2079,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD1743G2-LIZU_28-12MM_",
-     "price": 633,
+     "price": 638,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2306,12 +2290,12 @@
    "model": "DS-2CD2183G2-IU 2.8mm",
    "brand": "Hikvision",
    "ours": 793,
-   "low": 1000,
+   "low": 720,
    "lowSeller": "signal-tec.co.il",
    "lowUrl": "https://www.signal-tec.co.il/product/ds-2cd2183g2-iu/",
-   "target": 995,
-   "action": "room_to_raise",
-   "reason": "הרצה עם --realign תיישר למעלה",
+   "target": 715,
+   "action": "applied",
+   "reason": "",
    "offers": [
     {
      "url": "https://www.com4tech.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%94-%d7%9b%d7%99%d7%a4%d7%94-8mp-ds-2cd2183g2-iu-%d7%a2%d7%93-30-%d7%9e-4k-hikvision/",
@@ -2330,7 +2314,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.signal-tec.co.il/product/ds-2cd2183g2-iu/",
-     "price": 1000,
+     "price": 720,
      "method": "structured"
     },
     {
@@ -2342,7 +2326,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2183G2-IU_28MM_",
-     "price": 854,
+     "price": 860,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2377,7 +2361,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2T87G3-LIS2UY/SRB_28MM_",
-     "price": 1219,
+     "price": 1348,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2454,7 +2438,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2955G0-ISU_105MM_",
-     "price": 1334,
+     "price": 1348,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -2500,13 +2484,11 @@
      "url": "https://uriel-system.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%90%D7%91%D7%98%D7%97%D7%94-%D7%98%D7%95%D7%A8%D7%98-5-%D7%9E%D7%92%D7%94-%D7%97%D7%91%D7%A8%D7%AA-hikvision-%D7%93%D7%92%D7%9Dds-2cd1353g0-i/",
      "seller": "uriel-system.co.il",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://uriel-system.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%90%D7%91%D7%98%D7%97%D7%94-%D7%98%D7%95%D7%A8%D7%98-5-%D7%9E%D7%92%D7%94-%D7%97%D7%91%D7%A8%D7%AA-hikvision-%D7%93%D7%92%D7%9Dds-2cd1353g0-i/",
-     "price": 762,
-     "method": "text-anywhere"
+     "finalUrl": "https://uriel-system.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%90%D7%91%D7%98%D7%97%D7%94-%D7%98%D7%95%D7%A8%D7%98-5-%D7%9E%D7%92%D7%94-%D7%97%D7%91%D7%A8%D7%AA-hikvision-%D7%93%D7%92%D7%9Dds-2cd1353g0-i/"
     }
    ]
   },
@@ -2579,20 +2561,18 @@
    "lowSeller": null,
    "lowUrl": null,
    "target": null,
-   "action": "no_comparable",
-   "reason": "נמצאו רק דגמים דומים/ערכות, לא אותו דגם",
+   "action": "fetch_failed",
+   "reason": "",
    "offers": [
     {
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-hikvison-5mp-colorvu-3-6mm-20m/",
      "seller": "satsigma.co.il (DS-2CE10KF0T-FS 3.6mm, אותו גוף ללא IR)",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-hikvison-5mp-colorvu-3-6mm-20m/",
-     "price": 250,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-hikvison-5mp-colorvu-3-6mm-20m/"
     },
     {
      "url": "https://www.com4tech.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%94-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-hikvision-3k-colorvu-audio-ds-2ce12kf0t-lfs-%D7%9E%D7%99%D7%A7%D7%A8%D7%A4%D7%95%D7%9F-%D7%9E%D7%95%D7%91%D7%A0%D7%94/",
@@ -2609,36 +2589,32 @@
    "model": "DS-2CE10KF0T-FS 3.6mm",
    "brand": "Hikvision",
    "ours": 245,
-   "low": 250,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-hikvison-5mp-colorvu-3-6mm-20m/",
+   "low": null,
+   "lowSeller": null,
+   "lowUrl": null,
    "target": null,
-   "action": "ok",
+   "action": "fetch_failed",
    "reason": "",
    "offers": [
     {
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-hikvison-5mp-colorvu-3-6mm-20m/",
      "seller": "satsigma.co.il",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-hikvison-5mp-colorvu-3-6mm-20m/",
-     "price": 250,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-hikvison-5mp-colorvu-3-6mm-20m/"
     },
     {
      "url": "https://www.satsigma.co.il/product/ds-2ce56h0t-itpf-2-8mm/",
      "seller": "satsigma.co.il (DS-2CE12KF0T-FS 3.6mm)",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/ds-2ce56h0t-itpf-2-8mm/",
-     "price": 285,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/ds-2ce56h0t-itpf-2-8mm/"
     }
    ]
   },
@@ -2651,8 +2627,8 @@
    "lowSeller": null,
    "lowUrl": null,
    "target": null,
-   "action": "no_comparable",
-   "reason": "נמצאו רק דגמים דומים/ערכות, לא אותו דגם",
+   "action": "fetch_failed",
+   "reason": "",
    "offers": [
     {
      "url": "https://www.com4tech.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%94-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-hikvision-3k-colorvu-audio-ds-2ce12kf0t-lfs-%D7%9E%D7%99%D7%A7%D7%A8%D7%A4%D7%95%D7%9F-%D7%9E%D7%95%D7%91%D7%A0%D7%94/",
@@ -2666,13 +2642,11 @@
      "url": "https://www.satsigma.co.il/product/ds-2ce56h0t-itpf-2-8mm/",
      "seller": "satsigma.co.il (DS-2CE12KF0T-FS 3.6mm)",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/ds-2ce56h0t-itpf-2-8mm/",
-     "price": 285,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/ds-2ce56h0t-itpf-2-8mm/"
     }
    ]
   },
@@ -2861,20 +2835,18 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 70,
+     "price": 119,
      "method": "text-anywhere"
     },
     {
      "url": "https://smartimg.co.il/%D7%97%D7%A0%D7%95%D7%AA/%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%95%D7%9E%D7%A2%D7%A8%D7%9B%D7%95%D7%AA-%D7%90%D7%91%D7%98%D7%97%D7%94/%D7%A9%D7%9E%D7%A2/%D7%9E%D7%A6%D7%9C%D7%9E%D7%94-%D7%90%D7%9C%D7%97%D7%95%D7%98%D7%99%D7%AA-tenda-cp3-pro/",
      "seller": "smartimg.co.il (דמיון חכם) – מבצע ₪240 במקום ₪260",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://smartimg.co.il/%D7%97%D7%A0%D7%95%D7%AA/%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%95%D7%9E%D7%A2%D7%A8%D7%9B%D7%95%D7%AA-%D7%90%D7%91%D7%98%D7%97%D7%94/%D7%A9%D7%9E%D7%A2/%D7%9E%D7%A6%D7%9C%D7%9E%D7%94-%D7%90%D7%9C%D7%97%D7%95%D7%98%D7%99%D7%AA-tenda-cp3-pro/",
-     "price": 240,
-     "method": "near-model-repeated"
+     "modelSeen": false,
+     "finalUrl": "https://smartimg.co.il/%D7%97%D7%A0%D7%95%D7%AA/%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%95%D7%9E%D7%A2%D7%A8%D7%9B%D7%95%D7%AA-%D7%90%D7%91%D7%98%D7%97%D7%94/%D7%A9%D7%9E%D7%A2/%D7%9E%D7%A6%D7%9C%D7%9E%D7%94-%D7%90%D7%9C%D7%97%D7%95%D7%98%D7%99%D7%AA-tenda-cp3-pro/"
     },
     {
      "url": "https://www.tomo.co.il/items/9530449",
@@ -2896,8 +2868,8 @@
    "brand": "",
    "ours": 1179,
    "low": 1189,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/?p=16984",
+   "lowSeller": "tomo.co.il",
+   "lowUrl": "https://www.tomo.co.il/items/8687035",
    "target": null,
    "action": "ok",
    "reason": "",
@@ -2914,13 +2886,11 @@
      "url": "https://www.satsigma.co.il/?p=16984",
      "seller": "satsigma.co.il",
      "note": "camera alone, 1189",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%94-%d7%97%d7%99%d7%a6%d7%95%d7%a0%d7%99%d7%aa-reolink-go-plus-4mp-4g/",
-     "price": 1189,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/?p=16984"
     },
     {
      "url": "https://www.tomo.co.il/items/8687035",
@@ -2942,8 +2912,8 @@
    "brand": "",
    "ours": 825,
    "low": 840,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/?p=23250",
+   "lowSeller": "tomo.co.il",
+   "lowUrl": "https://www.tomo.co.il/items/8438796",
    "target": 835,
    "action": "room_to_raise",
    "reason": "הרצה עם --realign תיישר למעלה",
@@ -2952,13 +2922,11 @@
      "url": "https://www.satsigma.co.il/?p=23250",
      "seller": "satsigma.co.il",
      "note": "camera alone, 830 on its own page (zap listing still 1095)",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%94-%d7%a2%d7%9d-%d7%a4%d7%90%d7%a0%d7%9c-%d7%a1%d7%95%d7%9c%d7%90%d7%a8%d7%99-reolink-go-plus-ultra-8mp/",
-     "price": 840,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/?p=23250"
     },
     {
      "url": "https://ksp.co.il/web/item/385310",
@@ -3021,24 +2989,22 @@
    "model": "Reolink Go PT Ultra",
    "brand": "",
    "ours": 1010,
-   "low": 1020,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/?p=20626",
+   "low": null,
+   "lowSeller": null,
+   "lowUrl": null,
    "target": null,
-   "action": "ok",
+   "action": "fetch_failed",
    "reason": "",
    "offers": [
     {
      "url": "https://www.satsigma.co.il/?p=20626",
      "seller": "satsigma.co.il",
      "note": "same config as ours: camera + Solar Panel 2, 1150",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%94-%d7%a2%d7%9d-%d7%a4%d7%90%d7%a0%d7%9c-%d7%a1%d7%95%d7%9c%d7%90%d7%a8%d7%99-reolink-go-pt-ultra-8mp/",
-     "price": 1020,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/?p=20626"
     }
    ]
   },
@@ -3100,12 +3066,12 @@
    "slug": "reolink-trackmix-lte",
    "model": "Reolink TrackMix LTE",
    "brand": "",
-   "ours": 1689,
+   "ours": 1540,
    "low": 1550,
    "lowSeller": "tomo.co.il",
    "lowUrl": "https://www.tomo.co.il/items/8853720",
-   "target": 1540,
-   "action": "applied",
+   "target": null,
+   "action": "ok",
    "reason": "",
    "offers": [
     {
@@ -3171,20 +3137,18 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/model.aspx?modelid=1208953",
-     "price": 3956,
+     "price": 3788,
      "method": "text-anywhere"
     },
     {
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-trackmix-lte-plus-4mp/",
      "seller": "satsigma.co.il",
      "note": "66W panel included",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-trackmix-lte-plus-4mp/",
-     "price": 4199,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-trackmix-lte-plus-4mp/"
     },
     {
      "url": "https://zbm.co.il/product/reolink-trackmix-lte-plus-2/",
@@ -3213,24 +3177,22 @@
    "model": "TrackMix Wired LTE",
    "brand": "Reolink",
    "ours": 1170,
-   "low": 1180,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-trackmix-4mp-4g-ptz-wired-lte/",
-   "target": null,
-   "action": "ok",
-   "reason": "",
+   "low": 1199,
+   "lowSeller": "kav-isr.com",
+   "lowUrl": "https://kav-isr.com/cameras/home-cameras/reolink-trackmix-wired-lte.html",
+   "target": 1189,
+   "action": "room_to_raise",
+   "reason": "הרצה עם --realign תיישר למעלה",
    "offers": [
     {
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-trackmix-4mp-4g-ptz-wired-lte/",
      "seller": "satsigma.co.il",
      "note": "1,180 (27/09/2026), +19 shipping",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-trackmix-4mp-4g-ptz-wired-lte/",
-     "price": 1180,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-trackmix-4mp-4g-ptz-wired-lte/"
     },
     {
      "url": "https://kav-isr.com/cameras/home-cameras/reolink-trackmix-wired-lte.html",
@@ -3294,13 +3256,11 @@
      "url": "https://www.satsigma.co.il/?p=24465",
      "seller": "satsigma.co.il",
      "note": "same config as ours, 1700",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%94-%d7%a2%d7%9d-%d7%a4%d7%90%d7%a0%d7%9c-%d7%a1%d7%95%d7%9c%d7%90%d7%a8%d7%99-reolink-go-ranger-pt-8mp/",
-     "price": 1700,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/?p=24465"
     }
    ]
   },
@@ -3310,8 +3270,8 @@
    "brand": "Reolink",
    "ours": 1289,
    "low": 1299,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A9%D7%91%D7%99%D7%9C-reolink-camovue-talon-pro-4k-4g/",
+   "lowSeller": "tomo.co.il",
+   "lowUrl": "https://www.tomo.co.il/items/8533552",
    "target": null,
    "action": "ok",
    "reason": "",
@@ -3328,25 +3288,21 @@
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A9%D7%91%D7%99%D7%9C-reolink-camovue-talon-pro-4k-4g/",
      "seller": "satsigma.co.il",
      "note": "camera only",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A9%D7%91%D7%99%D7%9C-reolink-camovue-talon-pro-4k-4g/",
-     "price": 1299,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A9%D7%91%D7%99%D7%9C-reolink-camovue-talon-pro-4k-4g/"
     },
     {
      "url": "https://www.zap.co.il/fs.aspx?pid=1214174850",
      "seller": "satsigma (via zap)",
      "note": "incl. shipping",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%aa-%d7%a9%d7%91%d7%99%d7%9c-reolink-camovue-talon-pro-4k-4g/",
-     "price": 1299,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%aa-%d7%a9%d7%91%d7%99%d7%9c-reolink-camovue-talon-pro-4k-4g/"
     },
     {
      "url": "https://www.tomo.co.il/items/8533552",
@@ -3449,24 +3405,22 @@
    "model": "Argus Eco PRO / B340",
    "brand": "Reolink",
    "ours": 539,
-   "low": 549,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/?p=24432",
+   "low": null,
+   "lowSeller": null,
+   "lowUrl": null,
    "target": null,
-   "action": "ok",
+   "action": "fetch_failed",
    "reason": "",
    "offers": [
     {
      "url": "https://www.satsigma.co.il/?p=24432",
      "seller": "satsigma.co.il",
      "note": "camera alone, 549",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%aa-%d7%90%d7%9c%d7%97%d7%95%d7%98%d7%99%d7%aa-%d7%97%d7%99%d7%a6%d7%95%d7%a0%d7%99%d7%aa-5-%d7%9e%d7%92%d7%94-%d7%a4%d7%99%d7%a7%d7%a1%d7%9c-reolink-argus-b340-wifi/",
-     "price": 549,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/?p=24432"
     },
     {
      "url": "https://www.lastprice.co.il/p/100058988",
@@ -3484,8 +3438,8 @@
    "brand": "Reolink",
    "ours": 679,
    "low": 820,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/?p=25320",
+   "lowSeller": "tomo.co.il",
+   "lowUrl": "https://www.tomo.co.il/items/7883514",
    "target": 810,
    "action": "room_to_raise",
    "reason": "הרצה עם --realign תיישר למעלה",
@@ -3522,13 +3476,11 @@
      "url": "https://www.satsigma.co.il/?p=25320",
      "seller": "satsigma.co.il",
      "note": "camera alone, 820",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%aa-reolink-argus-track-dual-lens-wifi/",
-     "price": 820,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/?p=25320"
     },
     {
      "url": "https://www.tomo.co.il/items/7883514",
@@ -3582,12 +3534,12 @@
    "slug": "reolink-e330",
    "model": "E330",
    "brand": "Reolink",
-   "ours": 274,
+   "ours": 245,
    "low": 250,
    "lowSeller": "tomo.co.il",
    "lowUrl": "https://www.tomo.co.il/items/8543517",
-   "target": 245,
-   "action": "applied",
+   "target": null,
+   "action": "ok",
    "reason": "",
    "offers": [
     {
@@ -3599,7 +3551,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 149,
+     "price": 119,
      "method": "text-anywhere"
     },
     {
@@ -3611,7 +3563,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 149,
+     "price": 119,
      "method": "text-anywhere"
     },
     {
@@ -3853,7 +3805,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 279,
+     "price": 299,
      "method": "text-anywhere"
     },
     {
@@ -3881,7 +3833,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 300,
+     "price": 299,
      "method": "text-anywhere"
     },
     {
@@ -3904,8 +3856,8 @@
    "brand": "Reolink",
    "ours": 374,
    "low": 399,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/product/reolink-video-doorbell-wifi-2k/",
+   "lowSeller": "tomo.co.il",
+   "lowUrl": "https://www.tomo.co.il/items/7895897",
    "target": 394,
    "action": "room_to_raise",
    "reason": "הרצה עם --realign תיישר למעלה",
@@ -3934,13 +3886,11 @@
      "url": "https://www.satsigma.co.il/product/reolink-video-doorbell-wifi-2k/",
      "seller": "satsigma.co.il",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/reolink-video-doorbell-wifi-2k/",
-     "price": 399,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/reolink-video-doorbell-wifi-2k/"
     },
     {
      "url": "https://www.zap.co.il/fs.aspx?pid=1188027572",
@@ -3985,24 +3935,22 @@
    "model": "CX410",
    "brand": "Reolink",
    "ours": 414,
-   "low": 300,
-   "lowSeller": "zap.co.il",
-   "lowUrl": "https://www.zap.co.il/model.aspx?modelid=1209389",
-   "target": 295,
-   "action": "review",
-   "reason": "ירידה של 29% דורשת אישור",
+   "low": 449,
+   "lowSeller": "tomo.co.il",
+   "lowUrl": "https://www.tomo.co.il/items/7884796",
+   "target": 444,
+   "action": "room_to_raise",
+   "reason": "הרצה עם --realign תיישר למעלה",
    "offers": [
     {
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-cx410-4mp-full-color/",
      "seller": "satsigma.co.il",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-cx410-4mp-full-color/",
-     "price": 449,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-cx410-4mp-full-color/"
     },
     {
      "url": "https://www.com4tech.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-ip-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-%D7%9E%D7%91%D7%99%D7%AA-%D7%A8%D7%99%D7%95%D7%9C%D7%99%D7%A0%D7%99%D7%A7-4mp-reolink-cx410/",
@@ -4021,7 +3969,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/model.aspx?modelid=1209389",
-     "price": 300,
+     "price": 729,
      "method": "near-model"
     },
     {
@@ -4042,12 +3990,12 @@
    "slug": "reolink-duo-3-poe",
    "model": "Duo 3 PoE",
    "brand": "Reolink",
-   "ours": 1054,
+   "ours": 985,
    "low": 990,
    "lowSeller": "tomo.co.il",
    "lowUrl": "https://www.tomo.co.il/items/8682573",
-   "target": 985,
-   "action": "applied",
+   "target": null,
+   "action": "ok",
    "reason": "",
    "offers": [
     {
@@ -4066,13 +4014,11 @@
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-reolink-duo-3v-poe-16mp/",
      "seller": "satsigma.co.il",
      "note": "Duo 3V PoE (turret variant, IK10) - NOT the same SKU",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-reolink-duo-3v-poe-16mp/",
-     "price": 950,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-reolink-duo-3v-poe-16mp/"
     },
     {
      "url": "https://www.tomo.co.il/items/8682573",
@@ -4116,13 +4062,11 @@
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-p327-5mp-poe/",
      "seller": "satsigma.co.il",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-p327-5mp-poe/",
-     "price": 395,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-p327-5mp-poe/"
     },
     {
      "url": "https://www.zap.co.il/model.aspx?modelid=1262316",
@@ -4181,12 +4125,12 @@
    "model": "P330M",
    "brand": "Reolink",
    "ours": 544,
-   "low": 300,
-   "lowSeller": "zbm.co.il (via zap)",
-   "lowUrl": "https://www.zap.co.il/model.aspx?modelid=1262321",
-   "target": 295,
-   "action": "review",
-   "reason": "ירידה של 46% דורשת אישור",
+   "low": 549,
+   "lowSeller": "tomo.co.il",
+   "lowUrl": "https://www.tomo.co.il/items/7877248",
+   "target": null,
+   "action": "ok",
+   "reason": "",
    "offers": [
     {
      "url": "https://www.zap.co.il/model.aspx?modelid=1262321",
@@ -4197,7 +4141,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/model.aspx?modelid=1262321",
-     "price": 300,
+     "price": 729,
      "method": "near-model"
     },
     {
@@ -4258,8 +4202,8 @@
    "brand": "Reolink",
    "ours": 494,
    "low": 499,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-reolink-p337-8mp-ik10-poe/",
+   "lowSeller": "tomo.co.il",
+   "lowUrl": "https://www.tomo.co.il/items/7877916",
    "target": null,
    "action": "ok",
    "reason": "",
@@ -4268,13 +4212,11 @@
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-reolink-p337-8mp-ik10-poe/",
      "seller": "satsigma.co.il",
      "note": "from site search listing",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-reolink-p337-8mp-ik10-poe/",
-     "price": 499,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-reolink-p337-8mp-ik10-poe/"
     },
     {
      "url": "https://www.zap.co.il/model.aspx?modelid=1262317",
@@ -4306,12 +4248,12 @@
    "slug": "reolink-p330",
    "model": "P330",
    "brand": "Reolink",
-   "ours": 374,
+   "ours": 355,
    "low": 360,
    "lowSeller": "tomo.co.il",
    "lowUrl": "https://www.tomo.co.il/items/8817226",
-   "target": 355,
-   "action": "applied",
+   "target": null,
+   "action": "ok",
    "reason": "",
    "offers": [
     {
@@ -4408,8 +4350,8 @@
    "brand": "Reolink",
    "ours": 584,
    "low": 589,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-reolink-p340-12mp-uhd-poe/",
+   "lowSeller": "tomo.co.il",
+   "lowUrl": "https://www.tomo.co.il/items/8687172",
    "target": null,
    "action": "ok",
    "reason": "",
@@ -4418,13 +4360,11 @@
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-reolink-p340-12mp-uhd-poe/",
      "seller": "satsigma.co.il",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-reolink-p340-12mp-uhd-poe/",
-     "price": 589,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-reolink-p340-12mp-uhd-poe/"
     },
     {
      "url": "https://www.zap.co.il/model.aspx?modelid=1262322",
@@ -4456,25 +4396,23 @@
    "slug": "reolink-p344",
    "model": "P344",
    "brand": "Reolink",
-   "ours": 535,
+   "ours": 525,
    "low": 530,
    "lowSeller": "tomo.co.il",
    "lowUrl": "https://www.tomo.co.il/items/7877989",
-   "target": 525,
-   "action": "applied",
+   "target": null,
+   "action": "ok",
    "reason": "",
    "offers": [
     {
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-p344-12mp-poe/",
      "seller": "satsigma.co.il",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-p344-12mp-poe/",
-     "price": 540,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-p344-12mp-poe/"
     },
     {
      "url": "https://www.zap.co.il/model.aspx?modelid=1262571",
@@ -4506,12 +4444,12 @@
    "slug": "reolink-p430",
    "model": "P430",
    "brand": "Reolink",
-   "ours": 634,
+   "ours": 595,
    "low": 600,
    "lowSeller": "tomo.co.il",
    "lowUrl": "https://www.tomo.co.il/items/7878102",
-   "target": 595,
-   "action": "applied",
+   "target": null,
+   "action": "ok",
    "reason": "",
    "offers": [
     {
@@ -4535,7 +4473,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 249,
+     "price": 220,
      "method": "text-anywhere"
     },
     {
@@ -4547,7 +4485,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 249,
+     "price": 220,
      "method": "text-anywhere"
     },
     {
@@ -4614,25 +4552,21 @@
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%9B%D7%A9%D7%99%D7%A8-%D7%94%D7%A7%D7%9C%D7%98%D7%94-reolink-rln16-410-8ch-poe-2tb/",
      "seller": "satsigma.co.il",
      "note": "RLN16 (N6MB01) WITHOUT HDD; 2TB +550 / 4TB +650",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%9B%D7%A9%D7%99%D7%A8-%D7%94%D7%A7%D7%9C%D7%98%D7%94-reolink-rln16-410-8ch-poe-2tb/",
-     "price": 1150,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%9B%D7%A9%D7%99%D7%A8-%D7%94%D7%A7%D7%9C%D7%98%D7%94-reolink-rln16-410-8ch-poe-2tb/"
     },
     {
      "url": "https://www.zap.co.il/fs.aspx?pid=1394616918",
      "seller": "satsigma (via zap)",
      "note": "incl. shipping",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%9b%d7%a9%d7%99%d7%a8-%d7%94%d7%a7%d7%9c%d7%98%d7%94-reolink-rln16-410-8ch-poe-2tb/",
-     "price": 1150,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%9b%d7%a9%d7%99%d7%a8-%d7%94%d7%a7%d7%9c%d7%98%d7%94-reolink-rln16-410-8ch-poe-2tb/"
     },
     {
      "url": "https://www.zap.co.il/fs.aspx?pid=1398091353",
@@ -4643,7 +4577,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 619,
+     "price": 418,
      "method": "text-anywhere"
     },
     {
@@ -4684,25 +4618,21 @@
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%9B%D7%A9%D7%99%D7%A8-%D7%94%D7%A7%D7%9C%D7%98%D7%94-reolink-nvs16-16ch-poe-4tb/",
      "seller": "satsigma.co.il",
      "note": "4TB included",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%9B%D7%A9%D7%99%D7%A8-%D7%94%D7%A7%D7%9C%D7%98%D7%94-reolink-nvs16-16ch-poe-4tb/",
-     "price": 1900,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%9B%D7%A9%D7%99%D7%A8-%D7%94%D7%A7%D7%9C%D7%98%D7%94-reolink-nvs16-16ch-poe-4tb/"
     },
     {
      "url": "https://www.zap.co.il/fs.aspx?pid=1258501165",
      "seller": "zap.co.il (single stores)",
      "note": "also 1850 at pid 1398091355",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%9b%d7%a9%d7%99%d7%a8-%d7%94%d7%a7%d7%9c%d7%98%d7%94-reolink-nvs16-16ch-poe-4tb/",
-     "price": 1900,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%9b%d7%a9%d7%99%d7%a8-%d7%94%d7%a7%d7%9c%d7%98%d7%94-reolink-nvs16-16ch-poe-4tb/"
     },
     {
      "url": "https://kav-isr.com/cameras/kits/reolink-rlk16-810b8-a.html",
@@ -4740,13 +4670,11 @@
      "url": "https://www.satsigma.co.il/product/%D7%A7%D7%99%D7%98-8-%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-reolink-rlk16-820d8a-8mp/",
      "seller": "satsigma.co.il",
      "note": "4TB included",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%A7%D7%99%D7%98-8-%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-reolink-rlk16-820d8a-8mp/",
-     "price": 4750,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%A7%D7%99%D7%98-8-%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-reolink-rlk16-820d8a-8mp/"
     },
     {
      "url": "https://kav-isr.com/cameras/kits/reolink-rlk16-820d8-a.html",
@@ -4871,36 +4799,32 @@
    "model": "NVS36",
    "brand": "Reolink",
    "ours": 1295,
-   "low": 1300,
-   "lowSeller": "satsigma (via zap)",
-   "lowUrl": "https://www.zap.co.il/fs.aspx?pid=1214180294",
-   "target": null,
-   "action": "ok",
-   "reason": "",
+   "low": 1399,
+   "lowSeller": "tomo.co.il",
+   "lowUrl": "https://www.tomo.co.il/items/9311656",
+   "target": 1394,
+   "action": "room_to_raise",
+   "reason": "הרצה עם --realign תיישר למעלה",
    "offers": [
     {
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%9B%D7%A9%D7%99%D7%A8-%D7%94%D7%A7%D7%9C%D7%98%D7%94-reolink-rln36-36-channel/",
      "seller": "satsigma.co.il",
      "note": "sold as RLN36 (N5MB01 = same hardware as NVS36), no HDD; coupon reo -60",
-     "ok": true,
+     "ok": false,
      "comparable": false,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%9B%D7%A9%D7%99%D7%A8-%D7%94%D7%A7%D7%9C%D7%98%D7%94-reolink-rln36-36-channel/",
-     "price": 1300,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%9B%D7%A9%D7%99%D7%A8-%D7%94%D7%A7%D7%9C%D7%98%D7%94-reolink-rln36-36-channel/"
     },
     {
      "url": "https://www.zap.co.il/fs.aspx?pid=1214180294",
      "seller": "satsigma (via zap)",
      "note": "RLN36",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
      "modelSeen": false,
-     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%9b%d7%a9%d7%99%d7%a8-%d7%94%d7%a7%d7%9c%d7%98%d7%94-reolink-rln36-36-channel/",
-     "price": 1300,
-     "method": "structured"
+     "finalUrl": "https://www.satsigma.co.il/product/%d7%9e%d7%9b%d7%a9%d7%99%d7%a8-%d7%94%d7%a7%d7%9c%d7%98%d7%94-reolink-rln36-36-channel/"
     },
     {
      "url": "https://zbm.co.il/?p=262702",
@@ -4919,7 +4843,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 620,
+     "price": 499,
      "method": "text-anywhere"
     },
     {
@@ -5146,8 +5070,8 @@
    "brand": "Reolink",
    "ours": 45,
    "low": 89,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/product/%D7%A7%D7%95%D7%A4%D7%A1%D7%AA-%D7%94%D7%92%D7%91%D7%94%D7%94-%D7%9C%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-reolink-b10/",
+   "lowSeller": "kav-isr.com",
+   "lowUrl": "https://kav-isr.com/cameras/ip-security-cameras/%D7%A7%D7%95%D7%A4%D7%A1%D7%AA-%D7%94%D7%92%D7%91%D7%94%D7%94-%D7%9C%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-reolink-b10.html",
    "target": 84,
    "action": "room_to_raise",
    "reason": "הרצה עם --realign תיישר למעלה",
@@ -5156,13 +5080,11 @@
      "url": "https://www.satsigma.co.il/product/%D7%A7%D7%95%D7%A4%D7%A1%D7%AA-%D7%94%D7%92%D7%91%D7%94%D7%94-%D7%9C%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-reolink-b10/",
      "seller": "satsigma.co.il",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%A7%D7%95%D7%A4%D7%A1%D7%AA-%D7%94%D7%92%D7%91%D7%94%D7%94-%D7%9C%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-reolink-b10/",
-     "price": 89,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%A7%D7%95%D7%A4%D7%A1%D7%AA-%D7%94%D7%92%D7%91%D7%94%D7%94-%D7%9C%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-reolink-b10/"
     },
     {
      "url": "https://kav-isr.com/cameras/ip-security-cameras/%D7%A7%D7%95%D7%A4%D7%A1%D7%AA-%D7%94%D7%92%D7%91%D7%94%D7%94-%D7%9C%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-reolink-b10.html",
@@ -5204,8 +5126,8 @@
    "brand": "Reolink",
    "ours": 80,
    "low": 85,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/product/%D7%A7%D7%95%D7%A4%D7%A1%D7%AA-%D7%94%D7%92%D7%91%D7%94%D7%94-%D7%9C%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-reolink-d20/",
+   "lowSeller": "tomo.co.il",
+   "lowUrl": "https://www.tomo.co.il/items/7895320",
    "target": null,
    "action": "ok",
    "reason": "",
@@ -5214,13 +5136,11 @@
      "url": "https://www.satsigma.co.il/product/%D7%A7%D7%95%D7%A4%D7%A1%D7%AA-%D7%94%D7%92%D7%91%D7%94%D7%94-%D7%9C%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-reolink-d20/",
      "seller": "satsigma.co.il",
      "note": "",
-     "ok": true,
+     "ok": false,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.satsigma.co.il/product/%D7%A7%D7%95%D7%A4%D7%A1%D7%AA-%D7%94%D7%92%D7%91%D7%94%D7%94-%D7%9C%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-reolink-d20/",
-     "price": 85,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.satsigma.co.il/product/%D7%A7%D7%95%D7%A4%D7%A1%D7%AA-%D7%94%D7%92%D7%91%D7%94%D7%94-%D7%9C%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-reolink-d20/"
     },
     {
      "url": "https://kav-isr.com/cameras/ip-security-cameras/%D7%A7%D7%95%D7%A4%D7%A1%D7%AA-%D7%94%D7%92%D7%91%D7%94%D7%94-%D7%9C%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-reolink-d20.html",

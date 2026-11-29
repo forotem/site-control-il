@@ -1784,7 +1784,7 @@ export const storeProducts: StoreProduct[] = [
     "title": "מצלמת כיפה IP חסינת ונדליזם Hikvision AcuSense 8MP 4K עם מיקרופון DS-2CD2183G2-IU 2.8 מ\"מ",
     "category": "ip",
     "categoryName": "מצלמות IP",
-    "price": 793,
+    "price": 715,
     "specs": [
       "רזולוציה 8MP / 4K (3840×2160), חיישן 1/2.8\" CMOS, WDR 120dB",
       "עדשה קבועה 2.8 מ\"מ, זווית אופקית כ-102°",

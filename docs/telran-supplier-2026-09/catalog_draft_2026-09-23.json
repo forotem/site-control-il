@@ -2951,16 +2951,16 @@
         "comparable": false
       }
     ],
-    "market_low_ils": 798,
+    "market_low_ils": 720,
     "market_typical_ils": 880,
     "price_basis": "exact",
-    "recommended_price_ils": 793,
+    "recommended_price_ils": 715,
     "estimated_cost_ils": 577,
     "estimated_margin_ils": 192,
     "foreign_prices_note": "US retail ~$195-275 (a1security.org $194.85 for 4mm; networkcamerastore $274.83 black 2.8mm).",
     "notes": "Widely stocked in Israel; typical retail 800-900 ILS incl. VAT. Senetic price converted from ex-VAT.",
     "batch": 2,
-    "pricing_note": "סורק מתחרים 2026-09-24: הזול 798 (com4tech.co.il), הוזל ל-788 | סורק מתחרים 2026-10-03: הזול 798 (com4tech.co.il), הוזל ל-793"
+    "pricing_note": "סורק מתחרים 2026-09-24: הזול 798 (com4tech.co.il), הוזל ל-788 | סורק מתחרים 2026-10-03: הזול 798 (com4tech.co.il), הוזל ל-793 | סורק מתחרים 2026-11-29: הזול 720 (signal-tec.co.il), הוזל ל-715"
   },
   {
     "cost_source": "estimate",

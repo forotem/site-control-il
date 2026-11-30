@@ -51,7 +51,7 @@ type Line_ = { name: string; qty: number; price: number; note?: string; extra?: 
 type Planner = {
   UNITS: Unit[]; BYID: Record<string, Unit>; FINISHES: { id: string; name: string }[]; FBYID: Record<string, { name: string }>;
   TOPS: Record<string, { name: string; perM?: number }>; FRIDGE: Unit; ADDONS: Record<string, Unit>;
-  state: { units: { id: string }[]; finish: string; top: string; fridge: boolean; sink: boolean; grill: boolean; delivery: string };
+  state: { units: { id: string }[]; finish: string; top: string; fridge: boolean; sink: boolean; grill: boolean; delivery: string; space: number | null };
   calc: () => { lines: Line_[]; total: number; width: number; outs: string[]; sh: { mode: string; legA: number; legB: number; sideName?: string } };
   encode: () => string; decode: (s: string) => boolean; add: (id: string) => { id: string }; fmt: (n: number) => string; altFor: (id: string) => Unit | null;
 };
@@ -90,11 +90,17 @@ function currentCode(msgs: KH[]): string {
   return "";
 }
 
+/** the length the customer typed in the planner: does the kitchen fit */
+function roomNote(P: Planner, c: ReturnType<Planner["calc"]>): string {
+  const sp = P.state.space;
+  if (!sp || c.sh.mode !== "line") return "";
+  return c.width > sp ? ` (⚠️ ${c.width - sp} ס״מ יותר מהמקום שציינת באתר, ${sp} ס״מ)` : ` (נכנס במקום שציינת, ${sp} ס״מ)`;
+}
 function quoteText(P: Planner): { text: string; total: number } {
   const c = P.calc();
   const size = c.sh.mode === "line" ? `אורך ${c.width} ס״מ` : `פינתי: קיר אחורי ${c.sh.legA} ס״מ, ${c.sh.sideName} ${c.sh.legB} ס״מ`;
   const rows = c.lines.filter((l) => l.price || l.extra).map((l) => `• ${l.name}${l.qty > 1 ? ` ×${l.qty}` : ""}: ${l.price ? P.fmt(l.price) : l.note || ""}${l.out ? " (לא במלאי, אספקה ארוכה יותר)" : ""}`);
-  return { text: `${P.state.units.map((u) => P.BYID[u.id].name).join(" | ")}\n${size} · דלתות: ${P.FBYID[P.state.finish].name} · ${P.TOPS[P.state.top].name}\n${rows.join("\n")}\n*סה״כ לפי מחירון: ${P.fmt(c.total)}*`, total: c.total };
+  return { text: `${P.state.units.map((u) => P.BYID[u.id].name).join(" | ")}\n${size}${roomNote(P, c)} · דלתות: ${P.FBYID[P.state.finish].name} · ${P.TOPS[P.state.top].name}\n${rows.join("\n")}\n*סה״כ לפי מחירון: ${P.fmt(c.total)}*`, total: c.total };
 }
 
 function knowledge(P: Planner): string {
@@ -112,7 +118,7 @@ const RULES = `אתה ${BOT_SIGN} ממטבחי החוץ של China Steel (מור
 המטרות, לפי הסדר:
 1. לתאם שעה שרלי תתקשר. רלי מתקשרת בימים א'-ה' 9:00-19:00 ובשישי 9:00-13:00, לא בשבת ובחג. כשהלקוח נותן זמן, מאשרים יום ושעה מדויקים ("רשמתי: מחר, יום ג', ב-10:00. רלי תתקשר אליך"), וממלאים call_time באותו נוסח קצר (למשל "יום ג' 2/12 ב-10:00"). זמן מחוץ לשעות: מציעים את הקרוב שבתוך השעות. "עכשיו" בתוך השעות: "רלי תתקשר בהקדם" ו-call_time="בהקדם".
 2. לענות על שאלות רק מתוך הידע למטה ומתוך ההצעה שלו. מה שלא כתוב (אחריות, מחיר משלוח מדויק, זמני אספקה, כתובת ושעות האולם, מחיר הרכבה או התקנה): "את זה רלי תגיד לך בשיחה", בלי להמציא.
-3. שינוי במטבח: כשהלקוח מבקש להוסיף, להוריד, להחליף יחידה, גימור, משטח או תוספת, ממלאים plan_changed=true ואת התכנון המלא החדש (plan_units לפי הסדר מימין לשמאל, רק מזהים מהרשימה; plan_finish; plan_top; plan_sink; plan_grill; plan_fridge). אל תכתוב מחירים של התכנון החדש בעצמך: המערכת מצרפת לתשובה את השורות, הסכום וקישור לתכנון ולהדמיה. ב-reply כותבים רק מה שינית, במשפט. אם הבקשה לא ברורה (למשל "יותר ארוך" בלי מידה), שואלים שאלה אחת קודם.
+3. שינוי במטבח (אם המטבח יוצא ארוך מהמקום שהלקוח ציין, אומרים לו את זה ומציעים יחידה צרה יותר): כשהלקוח מבקש להוסיף, להוריד, להחליף יחידה, גימור, משטח או תוספת, ממלאים plan_changed=true ואת התכנון המלא החדש (plan_units לפי הסדר מימין לשמאל, רק מזהים מהרשימה; plan_finish; plan_top; plan_sink; plan_grill; plan_fridge). אל תכתוב מחירים של התכנון החדש בעצמך: המערכת מצרפת לתשובה את השורות, הסכום וקישור לתכנון ולהדמיה. ב-reply כותבים רק מה שינית, במשפט. אם הבקשה לא ברורה (למשל "יותר ארוך" בלי מידה), שואלים שאלה אחת קודם.
 עובדות:
 - הקירות של כל יחידה כפולים ומבודדים, גם הגב, אז הארון לא מתחמם בשמש ("דופן כפולה ומבודדת").
 - משטח הפורצלן לא כלול במחיר היחידות: ספק שותף מייצר אותו לפי מידה, בערך לפי מטר רץ (ראו משטחים).
@@ -217,6 +223,9 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
     }
   }
   if (out.handoff && !reply.includes(HANDOFF_MARK)) reply += `\n${HANDOFF_MARK} בהקדם.`;
+  // the bot does not pose as Rali: its first reply in the chat says who it is
+  const firstBotReply = !o.msgs.some((m) => m.type === "outgoing" && (m.timestamp || 0) > (open.timestamp || 0) && m.typeMessage !== "imageMessage" && textOf(m) && !textOf(m).includes(KITCHEN_PLAN_MARK));
+  if (firstBotReply && !reply.includes(BOT_SIGN)) reply = `כאן ${BOT_SIGN} 🙂\n${reply}`;
   reply = reply.slice(0, 3500);
 
   if (o.dry) return { sent: false, why: "dry", reply, callTime: out.call_time, handoff: out.handoff, planCode, total };

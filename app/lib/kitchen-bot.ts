@@ -3,9 +3,12 @@
 // הם ירצו משהו אחר או שאלות או שינוי בהצעת מחיר ובתמונת המטבח". אישר: "מאשר תעלה".
 //
 // מתי הבוט עונה (חוק-על: קו אחד, כמה עסקים. הבוט לא מנחש לאיזה עסק הפנייה):
-//  - רק בשיחה שאנחנו פתחנו בהודעת הפתיחה עם הכרטיס של מטבח מתוכנן (KITCHEN_PLAN_MARK, app/api/whatsapp/kitchen).
+//  - רק בשיחה שאנחנו פתחנו בהודעת הפתיחה עם הכרטיס של מטבח מתוכנן (KITCHEN_PLAN_MARK, app/api/whatsapp/kitchen),
+//    או (רותם 30.11.2026, "כן, תבנה") בשיחה שהלקוח פתח בכפתור "שליחת ההצעה בווצאפ" של האתר: ההודעה שלו מתחילה
+//    ב-KITCHEN_WA_MARK ונגמרת בקישור לתכנון (#cfg=). רוב הלידים מגיעים כך. בשיחה כזאת הבוט מתחיל רק כשרלי לא כתבה
+//    ללקוח הזה מהטלפון ב-14 הימים שלפני ההצעה, ורק עד START_WINDOW_H שעות מההצעה (לא נכנס לשיחות ישנות).
 //    כל שיחה אחרת בקו של רלי (מצלמות, מטבחים בלי תכנון, מספרים מוכרים) לא נוגעת בו.
-//  - רלי כתבה בשיחה מהטלפון אחרי הפתיחה (sendByApi=false): השיחה שלה, הבוט שותק לתמיד.
+//  - רלי כתבה בשיחה מהטלפון אחרי הפתיחה או ההצעה (sendByApi=false): השיחה שלה, הבוט שותק לתמיד.
 //  - הבוט העביר לרלי (HANDOFF_MARK): שותק לתמיד.
 //  - לא בשבת ובחג, עד MAX_PER_DAY תשובות ביום, רק על ההודעה האחרונה וכשהיא עוד לא נענתה.
 // שם: "דני מצ'יינה סטיל" (רותם 30.11.2026). לא מספר מיוזמתו שהוא בוט, אבל לא משקר כשלקוח שואל ישירות.
@@ -21,6 +24,9 @@ import { hourIL, il, restDay } from "./il-time";
 export const KITCHEN_PLAN_MARK = "ראיתי שתכננת מטבח באתר שלנו";
 const CODE_RE = /קוד התכנון: ([0-9A-Za-z.\-~]{3,160})/;
 const LINK_RE = /#cfg=([0-9A-Za-z.\-~%]{3,240})/;
+/** the start of the message the site's WhatsApp quote button writes (chinasteel-kitchens js/app.js planText) */
+export const KITCHEN_WA_MARK = "תכננתי מטבח חוץ באתר China Steel";
+const START_WINDOW_H = 6;
 export const HANDOFF_MARK = "רלי תחזור אליך";
 const BOT_SIGN = "דני מצ'יינה סטיל"; // רותם 30.11.2026: "השם של הבוט זה דני מציינה סטייל"
 const MAX_PER_DAY = 8;
@@ -30,19 +36,31 @@ export type KH = { idMessage?: string; timestamp?: number; type?: string; typeMe
 const textOf = (m: KH) => String(m.textMessage || m.extendedTextMessage?.text || m.caption || "");
 const said = (m: KH) => textOf(m) || (m.typeMessage === "audioMessage" ? "[הודעה קולית]" : m.typeMessage === "imageMessage" ? "[תמונה]" : m.typeMessage ? `[${m.typeMessage}]` : "");
 
-/** האם הבוט עונה בשיחה הזאת עכשיו. msgs ממוינות לפי זמן */
-export function kitchenChatState(msgs: KH[], now = new Date()): { ok: boolean; why: string } {
-  const open = [...msgs].reverse().find((m) => m.type === "outgoing" && textOf(m).includes(KITCHEN_PLAN_MARK));
+const isOpening = (m: KH) => m.type === "outgoing" && textOf(m).includes(KITCHEN_PLAN_MARK);
+const isSiteQuote = (m: KH) => m.type === "incoming" && textOf(m).includes(KITCHEN_WA_MARK) && LINK_RE.test(textOf(m));
+/** where the bot's conversation starts: the latest card opening we sent, or the latest quote the customer sent from the site */
+const startOf = (msgs: KH[]) => [...msgs].reverse().find((m) => isOpening(m) || isSiteQuote(m));
+
+/** האם הבוט עונה בשיחה הזאת עכשיו. msgs ממוינות לפי זמן. test: השיחה של רותם עם הקו של רלי, שבה רלי כותבת לו */
+export function kitchenChatState(msgs: KH[], now = new Date(), test = false): { ok: boolean; why: string } {
+  const open = startOf(msgs);
   if (!open) return { ok: false, why: "not a kitchen plan chat" };
-  const after = msgs.filter((m) => (m.timestamp || 0) >= (open.timestamp || 0));
+  const at = open.timestamp || 0;
+  const after = msgs.filter((m) => (m.timestamp || 0) >= at);
   if (after.some((m) => m.type === "outgoing" && m.sendByApi === false)) return { ok: false, why: "rali wrote in the chat" };
   if (after.some((m) => m.type === "outgoing" && textOf(m).includes(HANDOFF_MARK))) return { ok: false, why: "handed to rali" };
   const last = msgs[msgs.length - 1];
   if (!last || last.type !== "incoming") return { ok: false, why: "already answered" };
+  if (open.type === "incoming" && !test) {
+    // a customer Rali is already talking to stays with her, also when he sends a new quote from the site
+    if (msgs.some((m) => m.type === "outgoing" && m.sendByApi === false && (m.timestamp || 0) < at && (m.timestamp || 0) > at - 14 * 86400)) return { ok: false, why: "rali talks with this customer" };
+    const botStarted = after.some((m) => m.type === "outgoing");
+    if (!botStarted && now.getTime() / 1000 - at > START_WINDOW_H * 3600) return { ok: false, why: "site quote too old to start" };
+  }
   if (restDay(now)) return { ok: false, why: "shabbat" };
   const dayStart = now.getTime() / 1000 - 24 * 3600;
   const botToday = after.filter((m) => m.type === "outgoing" && m.sendByApi !== false && (m.timestamp || 0) > dayStart && textOf(m) && !textOf(m).includes(KITCHEN_PLAN_MARK)).length;
-  if (botToday >= MAX_PER_DAY + 1) return { ok: false, why: "daily cap" }; // +1: כיתוב הכרטיס של הפתיחה
+  if (botToday >= MAX_PER_DAY + (open.type === "outgoing" ? 1 : 0)) return { ok: false, why: "daily cap" }; // +1: כיתוב הכרטיס של הפתיחה
   return { ok: true, why: "" };
 }
 
@@ -81,10 +99,10 @@ async function loadPlanner(): Promise<Planner> {
   return P;
 }
 
-/** הקוד של התכנון האחרון בשיחה: קישור שהבוט שלח, או קוד התכנון מהפתיחה */
+/** הקוד של התכנון האחרון בשיחה: קישור שהבוט שלח, קוד התכנון מהפתיחה, או הקישור בהצעה שהלקוח שלח מהאתר */
 function currentCode(msgs: KH[]): string {
   for (const m of [...msgs].reverse()) {
-    if (m.type !== "outgoing") continue;
+    if (m.type !== "outgoing" && !isSiteQuote(m)) continue;
     const t = textOf(m), l = LINK_RE.exec(t) || CODE_RE.exec(t);
     if (l) return decodeURIComponent(l[1]);
   }
@@ -123,7 +141,8 @@ function knowledge(P: Planner): string {
   return `## יחידות (מזהה | שם | רוחב | מחיר | סוג | מה בפנים)\n${u}\n\n## גימורי דלתות (finish)\n${f}\n\n## משטחים (top)\n${t}\n\n## תוספות לתוך היחידות (כל אחת נכנסת לפי הדגל שלה)\n${a}. sink=true מוסיף כיור וברז לכל ארון כיור, grill=true מוסיף מנגל פחמים לכל תחנת מנגל, fridge=true מוסיף מקרר לכל נישת מקרר.`;
 }
 
-const RULES = `אתה ${BOT_SIGN} (צוות מטבחי החוץ של China Steel: מורגל, יבואן, אולם תצוגה בראשון לציון). אתה כותב בווצאפ מהקו של הצוות, ללקוח שתכנן מטבח באתר ושלחנו לו את ההדמיה והצעת המחיר. רלי מהצוות היא זו שמתקשרת וסוגרת את ההזמנה.
+const RULES = `אתה ${BOT_SIGN} (צוות מטבחי החוץ של China Steel: מורגל, יבואן, אולם תצוגה בראשון לציון). אתה כותב בווצאפ מהקו של הצוות, ללקוח שתכנן מטבח באתר: או שהשאיר פרטים ושלחנו לו את ההדמיה והצעת המחיר, או ששלח לנו בעצמו את ההצעה מהאתר. רלי מהצוות היא זו שמתקשרת וסוגרת את ההזמנה.
+- כשהלקוח שלח את ההצעה מהאתר וזו התשובה הראשונה: מודים לו, אומרים שקיבלנו את התכנון, מתייחסים במשפט למה שבולט בו (למשל שהמטבח ארוך מהמקום שציין, יחידה שלא במלאי, או שמשטח הפורצלן בתשלום נפרד), ושואלים מתי נוח לו שרלי תתקשר. לא חוזרים על כל השורות והמחירים: הם כבר אצלו.
 - בתשובה הראשונה שלך בשיחה מציגים את עצמך בשם ("היי, כאן דני מצ'יינה סטיל"). אחר כך לא חוזרים על זה. לא מספרים מיוזמתך שאתה בוט או עוזר דיגיטלי. אבל אם הלקוח שואל ישירות אם הוא מדבר עם בוט, עם מחשב או עם בן אדם, לא משקרים: "אני עוזר דיגיטלי של הצוות, ורלי, נציגה אנושית, תתקשר אליך לסגור את הפרטים". לעולם לא טוענים שאתה בן אדם.
 - עברית, קצר וחם, כמו בווצאפ: 1-4 משפטים, בלי רשימות ארוכות ובלי כותרות. פונים בגוף שני, בלי להניח מגדר כשלא ברור.
 - רק מטבחי החוץ של China Steel. שאלה על עסק אחר (למשל מצלמות) או על משהו שאינו מטבח: מעבירים לרלי.
@@ -197,7 +216,7 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
   const before = quoteText(P);
 
   // השיחה מהפתיחה ואילך, בתורות (רצף הודעות מאותו צד מתאחד)
-  const open = [...o.msgs].reverse().find((m) => m.type === "outgoing" && textOf(m).includes(KITCHEN_PLAN_MARK))!;
+  const open = startOf(o.msgs)!;
   const conv: { role: "user" | "model"; text: string }[] = [];
   for (const m of o.msgs.filter((x) => (x.timestamp || 0) >= (open.timestamp || 0))) {
     const role = m.type === "incoming" ? "user" : "model";

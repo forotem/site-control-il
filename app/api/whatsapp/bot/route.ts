@@ -214,7 +214,7 @@ export async function POST(req: NextRequest) {
     const ms = [...(h || [])].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
     const lastIn = [...ms].reverse().find((m) => m.type === "incoming");
     if (!lastIn || (n.idMessage && lastIn.idMessage !== n.idMessage) || !/^\s*בדיקה/.test(textOf(lastIn))) return NextResponse.json({ ok: true, skip: "chat" });
-    const st = kitchenChatState(ms as KH[]);
+    const st = kitchenChatState(ms as KH[], new Date(), true);
     if (!st.ok) return NextResponse.json({ ok: true, skip: `kitchen test: ${st.why}` });
     const r = await kitchenTurn({ msgs: ms as KH[], phone, name: "רותם", test: true, budgetMs: maxDuration * 1000 - (Date.now() - t0) - 3000 });
     return NextResponse.json({ ok: true, kitchen: { sent: r.sent, why: r.why } });
@@ -282,7 +282,8 @@ export async function POST(req: NextRequest) {
       recentAlerts.set(`${phone}:${ref}`, Date.now());
       await notifyTeam(`🟢 ליד ווצאפ ממודעת גוגל (${localPhone(phone)})`, `${n.senderData?.senderName || "לקוח"}\n${siteSourceOf(textOf(pre))}\n${ref}\nרלי עונה מהטלפון. בטבלה שלה: "Google Ads" במצב, ובמקור אם זה לקוח חדש.`).catch(() => undefined);
     }
-    // בוט מטבחי החוץ (30.11.2026): רק בשיחה שפתחנו עם הכרטיס של מטבח מתוכנן, ורק כשרלי עוד לא כתבה בה (app/lib/kitchen-bot.ts)
+    // בוט מטבחי החוץ (30.11.2026): רק בשיחה שפתחנו עם הכרטיס של מטבח מתוכנן, או שהלקוח פתח בהצעה מכפתור הווצאפ של
+    // האתר, ורק כשרלי עוד לא כתבה בה (app/lib/kitchen-bot.ts)
     const kst = kitchenChatState(msgs as KH[], nowDate);
     const kleft = maxDuration * 1000 - (Date.now() - t0);
     if (kst.ok && kleft > 20000) {

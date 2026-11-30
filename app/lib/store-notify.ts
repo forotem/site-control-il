@@ -84,6 +84,25 @@ export async function sendWhatsAppId(to: string, message: string, line: Line = "
   return r?.idMessage || null;
 }
 
+/** תמונה או קובץ בווצאפ (sendFileByUpload, דרך כתובת ה-media של הקו). מחזיר את מזהה ההודעה, או null.
+ *  נוסף 30.11.2026 לכרטיס של מטבחי החוץ (ההדמיה והצעת המחיר שהלקוח תכנן) */
+export async function sendWhatsAppFile(to: string, data: Uint8Array, fileName: string, mime: string, caption = "", line: Line = "ops", timeoutMs = 20_000): Promise<string | null> {
+  const c = greenCreds(line);
+  if (!c) return null;
+  try {
+    const fd = new FormData();
+    fd.append("chatId", chatIdOf(to));
+    if (caption) fd.append("caption", caption);
+    fd.append("file", new Blob([new Uint8Array(data) as Uint8Array<ArrayBuffer>], { type: mime }), fileName);
+    const res = await fetch(`${c.media}/waInstance${c.id}/sendFileByUpload/${c.token}`, { method: "POST", body: fd, cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) { console.warn(`greenapi ${c.line} sendFileByUpload HTTP ${res.status}`, (await res.text().catch(() => "")).slice(0, 300)); return null; }
+    return ((await res.json()) as { idMessage?: string }).idMessage || null;
+  } catch (e) {
+    console.error(`greenapi ${c.line} sendFileByUpload failed`, e);
+    return null;
+  }
+}
+
 /** הודעת ווצאפ (GreenAPI). מחזיר true אם נשלחה */
 export async function sendWhatsApp(to: string, message: string, line: Line = "ops"): Promise<boolean> {
   return Boolean(await sendWhatsAppId(to, message, line));

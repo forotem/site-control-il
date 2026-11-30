@@ -33,6 +33,7 @@ import { SYSTEM, askGemini, verifyReply, LEAD_TYPE_HE, INSTALL_HE, type Msg } fr
 import { storeProducts, productName } from "../../../data/store-catalog";
 import { productBySlug, productFacts, productsMentioned } from "../../../data/store-knowledge";
 import { SITE_OFFER } from "../../../data/site-offer";
+import { kitchenChatState, kitchenTurn, type KH } from "../../../lib/kitchen-bot";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -205,6 +206,19 @@ export async function POST(req: NextRequest) {
   if (n.typeWebhook !== "incomingMessageReceived") return NextResponse.json({ ok: true });
   const chatId = String(n.senderData?.chatId || "");
   const phone = chatId.replace(/@c\.us$/, "");
+  // בדיקה של בוט מטבחי החוץ (30.11.2026): רותם כותב מהמספר העסקי לקו של רלי, "בדיקה" בתחילת ההודעה, אחרי פתיחת בדיקה
+  // עם כרטיס. רק זה: כל הודעה אחרת של רותם לקו של רלי נשארת בלי תשובה ובלי רישום, כמו קודם
+  if (hookLine === "customer" && phone === OPS_WA && n.typeWebhook === "incomingMessageReceived") {
+    await new Promise((r) => setTimeout(r, DEBOUNCE_MS));
+    const h = await greenApi<H[]>("getChatHistory", { chatId, count: 40 }, undefined, "customer");
+    const ms = [...(h || [])].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    const lastIn = [...ms].reverse().find((m) => m.type === "incoming");
+    if (!lastIn || (n.idMessage && lastIn.idMessage !== n.idMessage) || !/^\s*בדיקה/.test(textOf(lastIn))) return NextResponse.json({ ok: true, skip: "chat" });
+    const st = kitchenChatState(ms as KH[]);
+    if (!st.ok) return NextResponse.json({ ok: true, skip: `kitchen test: ${st.why}` });
+    const r = await kitchenTurn({ msgs: ms as KH[], phone, name: "רותם", test: true, budgetMs: maxDuration * 1000 - (Date.now() - t0) - 3000 });
+    return NextResponse.json({ ok: true, kitchen: { sent: r.sent, why: r.why } });
+  }
   // קבוצות (גם קבוצת ההזמנות SUPPLIER_GROUP) נופלות כבר בבדיקת @c.us. אלי נוסף 7.10.2026: הוא עונה במקום עידן, לא ליד
   // רותם ורלי מתכתבים בין שני הקווים: זו לא שיחה עם לקוח
   if (!/^\d{11,13}@c\.us$/.test(chatId) || phone === IDAN_WA || phone === ELI_WA || phone === OPS_WA || phone === CUSTOMER_WA) return NextResponse.json({ ok: true, skip: "chat" });
@@ -268,7 +282,14 @@ export async function POST(req: NextRequest) {
       recentAlerts.set(`${phone}:${ref}`, Date.now());
       await notifyTeam(`🟢 ליד ווצאפ ממודעת גוגל (${localPhone(phone)})`, `${n.senderData?.senderName || "לקוח"}\n${siteSourceOf(textOf(pre))}\n${ref}\nרלי עונה מהטלפון. בטבלה שלה: "Google Ads" במצב, ובמקור אם זה לקוח חדש.`).catch(() => undefined);
     }
-    return NextResponse.json({ ok: true, skip: "rali line: no bot replies", recorded: ok });
+    // בוט מטבחי החוץ (30.11.2026): רק בשיחה שפתחנו עם הכרטיס של מטבח מתוכנן, ורק כשרלי עוד לא כתבה בה (app/lib/kitchen-bot.ts)
+    const kst = kitchenChatState(msgs as KH[], nowDate);
+    const kleft = maxDuration * 1000 - (Date.now() - t0);
+    if (kst.ok && kleft > 20000) {
+      const r = await kitchenTurn({ msgs: msgs as KH[], phone, name: n.senderData?.senderName, budgetMs: kleft - 3000 }).catch((e) => { console.error("kitchen bot", e instanceof Error ? e.message : e); return { sent: false, why: "error" }; });
+      return NextResponse.json({ ok: true, skip: "rali line: no bot replies", recorded: ok, kitchen: { sent: r.sent, why: r.why } });
+    }
+    return NextResponse.json({ ok: true, skip: "rali line: no bot replies", recorded: ok, ...(kst.why !== "not a kitchen plan chat" ? { kitchen: { sent: false, why: kst.why } } : {}) });
   }
 
   // 1. רק לידים מהאתר של Site-Control (או שיחה שפתחנו בהודעת פתיחה)

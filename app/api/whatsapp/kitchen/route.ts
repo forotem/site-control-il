@@ -7,10 +7,15 @@
 //          בשיחה; תקרה יומית. התקרה המחייבת (יום + כתובת IP) נעולה ב-Apps Script של הטבלה, כאן רק גיבוי.
 //  notify: הודעה לרותם על ליד חדש ("אותי אפשר לעדכן בוואטסאפ הפרטי שלי"). היעד קבוע: המספר של רותם.
 // הנתיב לא נוגע בלידים של Site-Control, בטבלה של רלי או בטל. הנוסח לא מכיל את הסימנים של isOpeningMessage.
+// 30.11.2026, רותם: "שהם מרכיבים מטבח ומשאירים פרטים שזה ישלח להם בווצאפ את התמונה של המטבח שהם ביקשו כולל הצעת
+// המחיר". אתר המטבחים שולח כרטיס JPEG אחד (ההדמיה בתלת-ממד + שורות ההצעה, נבנה בדפדפן של הלקוח). כשיש כרטיס, הפתיחה
+// היא טקסט (עם OPEN_MARK, לתקרה היומית) ואחריו הכרטיס עם שאלה מתי להתקשר. גם ההודעה לרותם מקבלת את הכרטיס.
+// בדיקה (test=true): רק למספר של רותם, בלי בדיקת "כבר בשיחה" ובלי התקרה, כדי שאפשר יהיה לבדוק בלי לקוח אמיתי.
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "crypto";
-import { CUSTOMER_WA, ELI_WA, IDAN_WA, OPS_WA, customerLineReady, greenApi, israeliMobile, sendWhatsAppId } from "../../../lib/store-notify";
+import { CUSTOMER_WA, ELI_WA, IDAN_WA, OPS_WA, customerLineReady, greenApi, israeliMobile, sendWhatsAppFile, sendWhatsAppId } from "../../../lib/store-notify";
 import { il, restDay } from "../../../lib/il-time";
+import { KITCHEN_PLAN_MARK } from "../../../lib/kitchen-bot";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +26,21 @@ const KITCHEN_KEY_SHA256 = "957eff5ba76d16794719675b20dbaff82f3629141b0b2fb409af
 /** מופיע בכל הודעת פתיחה של המטבחים: לפיו נספרת התקרה היומית */
 const OPEN_MARK = "ממטבחי החוץ של China Steel";
 const OPENING = `היי, כאן רלי ${OPEN_MARK}. ראיתי שהשארת פרטים באתר שלנו.\nאני זמינה כאן בווצאפ לכל שאלה על המטבח, המידות והמחיר. מתי נוח לך שאתקשר?`;
+/** פתיחה כשהלקוח תכנן מטבח: הטקסט, ואחריו הכרטיס עם CARD_CAPTION */
+// "קוד התכנון" הוא התכנון עצמו (המזהים של היחידות והבחירות, בלי שום טקסט של הלקוח): הבוט (app/lib/kitchen-bot.ts) קורא
+// אותו מהשיחה כדי לחשב שינויים. כך לא צריך לשמור את התכנון בשום מקום אחר
+const OPENING_PLAN = (code: string) => `היי, כאן רלי ${OPEN_MARK}. ${KITCHEN_PLAN_MARK}, אז הנה ההדמיה והצעת המחיר שלו.${code ? `\nקוד התכנון: ${code}` : ""}`;
+const planCodeOf = (v: unknown) => (typeof v === "string" && /^[0-9A-Za-z.\-~]{3,160}$/.test(v) ? v : "");
+const CARD_CAPTION = "מתי נוח לך שאתקשר לעבור על זה יחד? ואם תרצה לשנות משהו במטבח או במחיר, אפשר לכתוב לי כאן.";
 const PER_DAY = 8;
+/** הכרטיס מאתר המטבחים: JPEG ב-data URL, עד ~1MB. null אם אין או שזה לא JPEG תקין */
+function cardOf(v: unknown): Uint8Array | null {
+  if (typeof v !== "string" || v.length > 1_450_000) return null;
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+=*)$/.exec(v);
+  if (!m) return null;
+  const buf = Buffer.from(m[1], "base64");
+  return buf.length > 1000 && buf[0] === 0xff && buf[1] === 0xd8 ? new Uint8Array(buf) : null;
+}
 
 type H = { timestamp?: number; textMessage?: unknown; extendedTextMessage?: { text?: string } };
 const textOf = (m: H) => String(m.textMessage || m.extendedTextMessage?.text || "");
@@ -36,10 +55,12 @@ function authorized(body: Record<string, unknown>): boolean {
   return Boolean(want && got) && same(got, want);
 }
 
-async function sendKitchenOpening(phone: string): Promise<{ sent: boolean; status: string }> {
+async function sendKitchenOpening(phone: string, card: Uint8Array | null = null, test = false, code = ""): Promise<{ sent: boolean; status: string }> {
   const mobile = israeliMobile(phone);
   if (!mobile || mobile === IDAN_WA || mobile === ELI_WA || mobile === CUSTOMER_WA) return { sent: false, status: "לא נשלחה: לא מספר נייד של לקוח" };
+  if (test && mobile !== OPS_WA) return { sent: false, status: "לא נשלחה: בדיקה רק למספר של רותם" };
   if (!customerLineReady()) return { sent: false, status: "לא נשלחה: הקו של רלי לא מחובר. לכתוב ללקוח ידנית" };
+  if (test) return deliver(mobile, card, "בדיקה: ", code);
   if (restDay()) return { sent: false, status: "לא נשלחה: שבת או חג. לכתוב ללקוח אחרי" };
   // מספר שאין בו ווצאפ (טעות הקלדה, מספר מומצא): לא שולחים. הודעות למספרים כאלה הן מה שמסכן את הקו
   const wa = await greenApi<{ existsWhatsapp?: boolean }>("checkWhatsapp", { phoneNumber: Number(mobile) }, undefined, "customer", 7000);
@@ -51,9 +72,17 @@ async function sendKitchenOpening(phone: string): Promise<{ sent: boolean; statu
   const out = await greenApi<H[]>("lastOutgoingMessages", undefined, { minutes: 1440 }, "customer", 7000);
   if (!out) return { sent: false, status: "לא נשלחה: לא הצלחנו לבדוק את התקרה היומית. לכתוב ללקוח ידנית" };
   if (out.filter((m) => textOf(m).includes(OPEN_MARK)).length >= PER_DAY) return { sent: false, status: `לא נשלחה: הגענו לתקרה של ${PER_DAY} הודעות פתיחה ביממה. לכתוב ללקוח ידנית` };
-  const id = await sendWhatsAppId(mobile, OPENING, "customer");
-  if (!id) return { sent: false, status: "לא נשלחה: שגיאה בווצאפ. לכתוב ללקוח ידנית" };
-  return { sent: true, status: `נשלחה ${il(new Date(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }, "en-GB").replace(",", "")}` };
+  return deliver(mobile, card, "", code);
+}
+
+/** שולח את הפתיחה: עם כרטיס = טקסט + הכרטיס; בלי = ההודעה הקבועה. אם הכרטיס נכשל, הטקסט כבר יצא, אז הסטטוס אומר את זה */
+async function deliver(mobile: string, card: Uint8Array | null, prefix = "", code = ""): Promise<{ sent: boolean; status: string }> {
+  const at = il(new Date(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }, "en-GB").replace(",", "");
+  const id = await sendWhatsAppId(mobile, card ? OPENING_PLAN(code) : OPENING, "customer");
+  if (!id) return { sent: false, status: `${prefix}לא נשלחה: שגיאה בווצאפ. לכתוב ללקוח ידנית` };
+  if (!card) return { sent: true, status: `${prefix}נשלחה ${at}` };
+  const cardId = await sendWhatsAppFile(mobile, card, "kitchen.jpg", "image/jpeg", CARD_CAPTION, "customer");
+  return { sent: true, status: cardId ? `${prefix}נשלחה ${at}, עם ההדמיה והצעת המחיר` : `${prefix}נשלחה ${at}, אבל הכרטיס עם ההדמיה לא יצא. לשלוח ללקוח ידנית` };
 }
 
 export async function POST(req: NextRequest) {
@@ -61,7 +90,7 @@ export async function POST(req: NextRequest) {
   try { body = JSON.parse(await req.text()); } catch { return NextResponse.json({ error: "bad request" }, { status: 400 }); }
   if (!body || typeof body !== "object" || !authorized(body)) return NextResponse.json({ error: "not found" }, { status: 404 });
   if (body.action === "open") {
-    const r = await sendKitchenOpening(String(body.phone ?? "").slice(0, 20));
+    const r = await sendKitchenOpening(String(body.phone ?? "").slice(0, 20), cardOf(body.image), body.test === true, planCodeOf(body.plan));
     return NextResponse.json({ ok: true, ...r });
   }
   if (body.action === "notify") {
@@ -69,6 +98,8 @@ export async function POST(req: NextRequest) {
     if (!text) return NextResponse.json({ error: "bad request" }, { status: 400 });
     // מהקו של רלי למספר של רותם (הודעה מהמספר של רותם לעצמו לא מצלצלת). הבוט מדלג על הודעות מהקו של רלי
     const sent = Boolean(await sendWhatsAppId(OPS_WA, text, "customer"));
+    const card = cardOf(body.image);
+    if (sent && card) await sendWhatsAppFile(OPS_WA, card, "kitchen.jpg", "image/jpeg", "ההדמיה והצעת המחיר של הליד", "customer");
     return NextResponse.json({ ok: sent, sent });
   }
   return NextResponse.json({ error: "bad action" }, { status: 400 });

@@ -17,6 +17,20 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    id: '71',
+    title: 'ערכת מצלמות Reolink 4K: סקירה והשוואה מלאה לבחירה נכונה',
+    slug: 'reolink-4k-camera-kit-review-comparison-2026',
+    excerpt: 'מתלבטים איזו ערכת מצלמות Reolink 4K לקנות? סקירה והשוואה מקיפה בין דגמים, מונחים מקצועיים ותרחישים ישראליים שיעזרו לכם לבחור. באתר Site-Control....',
+    content: '', // Content is rendered in page.tsx
+    author: 'צוות Site-Control',
+    date: '2026-11-30',
+    category: 'מדריכי קנייה',
+    image: '/blog-images/reolink-4k-camera-kit-review-comparison-2026/hero.webp',
+    seoTitle: 'ערכת מצלמות Reolink 4K: סקירה והשוואה מלאה לבחירה נכונה',
+    seoDescription: 'מתלבטים איזו ערכת מצלמות Reolink 4K לקנות? סקירה והשוואה מקיפה בין דגמים, מונחים מקצועיים ותרחישים ישראליים שיעזרו לכם לבחור. באתר Site-Control.',
+    keywords: []
+  },
+  {
     id: '70',
     title: 'כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן?',
     slug: 'how-many-security-cameras-home-placement-2026',

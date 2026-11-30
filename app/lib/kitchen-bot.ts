@@ -14,7 +14,7 @@
 // לתכנון המעודכן (שם הוא רואה את ההדמיה). בלי הנחות, בלי מחירים שלא במחירון, ובלי להמציא אחריות, כתובת או זמני אספקה.
 // עלות: Gemini Flash, קריאה אחת לכל תשובה (רותם אישר 30.11.2026).
 import vm from "node:vm";
-import { OPS_WA, sendWhatsAppId } from "./store-notify";
+import { CUSTOMER_WA, OPS_WA, sendWhatsAppId } from "./store-notify";
 import { MODEL } from "./tal";
 import { hourIL, il, restDay } from "./il-time";
 
@@ -97,6 +97,17 @@ function roomNote(P: Planner, c: ReturnType<Planner["calc"]>): string {
   if (!sp || c.sh.mode !== "line") return "";
   return c.width > sp ? ` (⚠️ ${c.width - sp} ס״מ יותר מהמקום שציינת באתר, ${sp} ס״מ)` : ` (נכנס במקום שציינת, ${sp} ס״מ)`;
 }
+/** a Google Calendar link that opens the event ready to save (15 minutes, Israel time). "" when the time is not valid
+ *  or not within the coming 45 days */
+export function calLink(atLocal: string, title: string, details: string, now = new Date()): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(atLocal || "").trim());
+  if (!m) return "";
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  if (t < now.getTime() - 24 * 3600 * 1000 || t > now.getTime() + 45 * 24 * 3600 * 1000) return "";
+  const f = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, "").slice(0, 15);
+  const q = new URLSearchParams({ action: "TEMPLATE", text: title, dates: `${f(t)}/${f(t + 15 * 60 * 1000)}`, ctz: "Asia/Jerusalem", details });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
 function quoteText(P: Planner): { text: string; total: number } {
   const c = P.calc();
   const size = c.sh.mode === "line" ? `אורך ${c.width} ס״מ` : `פינתי: קיר אחורי ${c.sh.legA} ס״מ, ${c.sh.sideName} ${c.sh.legB} ס״מ`;
@@ -117,7 +128,7 @@ const RULES = `אתה ${BOT_SIGN} (צוות מטבחי החוץ של China Steel
 - עברית, קצר וחם, כמו בווצאפ: 1-4 משפטים, בלי רשימות ארוכות ובלי כותרות. פונים בגוף שני, בלי להניח מגדר כשלא ברור.
 - רק מטבחי החוץ של China Steel. שאלה על עסק אחר (למשל מצלמות) או על משהו שאינו מטבח: מעבירים לרלי.
 המטרה: להביא את הלקוח לשיחת טלפון עם רלי, שבה סוגרים את ההזמנה. בדרך נותנים לו כל מידע שיש לך. כל עוד לא נקבעה שיחה, כל תשובה מסתיימת בשאלה מתי נוח לו שרלי תתקשר. אחרי שנקבעה, לא שואלים שוב.
-1. לתאם שיחה: הלקוח אומר מתי הוא פנוי. רלי עובדת בשעות עבודה רגילות: ימים א'-ה' 9:00-17:00, לא בשישי, בשבת ובחג. כשהלקוח נותן זמן, מאשרים יום ושעה מדויקים ("מעולה, רשמתי: מחר, יום ג', ב-10:00. רלי תתקשר אליך"), וממלאים call_time באותו נוסח קצר (למשל "יום ג' 1/12 ב-10:00"). זמן מחוץ לשעות: מציעים את הזמן הקרוב שבתוך השעות. "עכשיו" או "אפשר כבר עכשיו" בתוך השעות: "מעולה, רלי מתקשרת אליך בדקות הקרובות" ו-call_time="עכשיו". "עכשיו" מחוץ לשעות: אומרים מתי רלי זמינה ומבקשים שעה.
+1. לתאם שיחה: הלקוח אומר מתי הוא פנוי. רלי עובדת בשעות עבודה רגילות: ימים א'-ה' 9:00-17:00, לא בשישי, בשבת ובחג. כשהלקוח נותן זמן, מאשרים יום ושעה מדויקים ("מעולה, רשמתי: מחר, יום ג', ב-10:00. רלי תתקשר אליך"), וממלאים call_time באותו נוסח קצר (למשל "יום ג' 1/12 ב-10:00"), ו-call_at באותו זמן בפורמט YYYY-MM-DDTHH:MM לפי שעון ישראל (למשל 2026-12-01T10:00). ב"עכשיו" call_at ריק. זמן מחוץ לשעות: מציעים את הזמן הקרוב שבתוך השעות. "עכשיו" או "אפשר כבר עכשיו" בתוך השעות: "מעולה, רלי מתקשרת אליך בדקות הקרובות" ו-call_time="עכשיו". "עכשיו" מחוץ לשעות: אומרים מתי רלי זמינה ומבקשים שעה.
 2. לענות על שאלות רק מתוך הידע למטה ומתוך ההצעה שלו. מה שלא כתוב (אחריות, מחיר משלוח מדויק, זמני אספקה, כתובת ושעות האולם, מחיר הרכבה או התקנה): "את זה רלי תגיד לך בשיחה", בלי להמציא.
 3. שינוי במטבח (אם המטבח יוצא ארוך מהמקום שהלקוח ציין, אומרים לו את זה ומציעים יחידה צרה יותר): כשהלקוח מבקש להוסיף, להוריד, להחליף יחידה, גימור, משטח או תוספת, ממלאים plan_changed=true ואת התכנון המלא החדש (plan_units לפי הסדר מימין לשמאל, רק מזהים מהרשימה; plan_finish; plan_top; plan_sink; plan_grill; plan_fridge). אל תכתוב מחירים של התכנון החדש בעצמך: המערכת מצרפת לתשובה את השורות, הסכום וקישור לתכנון ולהדמיה. ב-reply כותבים רק מה שינית, במשפט. אם הבקשה לא ברורה (למשל "יותר ארוך" בלי מידה), שואלים שאלה אחת קודם.
 עובדות:
@@ -138,6 +149,7 @@ const schema = {
   properties: {
     reply: { type: "STRING" },
     call_time: { type: "STRING" },
+    call_at: { type: "STRING" },
     handoff: { type: "STRING" },
     plan_changed: { type: "BOOLEAN" },
     plan_units: { type: "ARRAY", items: { type: "STRING" } },
@@ -149,7 +161,7 @@ const schema = {
   },
   required: ["reply", "call_time", "handoff", "plan_changed"],
 };
-type Out = { reply: string; call_time: string; handoff: string; plan_changed: boolean; plan_units?: string[]; plan_finish?: string; plan_top?: string; plan_sink?: boolean; plan_grill?: boolean; plan_fridge?: boolean };
+type Out = { reply: string; call_time: string; call_at?: string; handoff: string; plan_changed: boolean; plan_units?: string[]; plan_finish?: string; plan_top?: string; plan_sink?: boolean; plan_grill?: boolean; plan_fridge?: boolean };
 
 async function ask(apiKey: string, system: string, conv: { role: "user" | "model"; text: string }[], timeoutMs: number): Promise<Out> {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
@@ -166,7 +178,7 @@ async function ask(apiKey: string, system: string, conv: { role: "user" | "model
   const j = await res.json();
   const text: string = j?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
   const o = JSON.parse(text) as Partial<Out>;
-  return { reply: String(o.reply || ""), call_time: String(o.call_time || ""), handoff: String(o.handoff || ""), plan_changed: o.plan_changed === true, plan_units: Array.isArray(o.plan_units) ? o.plan_units.map(String) : undefined, plan_finish: o.plan_finish, plan_top: o.plan_top, plan_sink: o.plan_sink, plan_grill: o.plan_grill, plan_fridge: o.plan_fridge };
+  return { reply: String(o.reply || ""), call_time: String(o.call_time || ""), call_at: String(o.call_at || ""), handoff: String(o.handoff || ""), plan_changed: o.plan_changed === true, plan_units: Array.isArray(o.plan_units) ? o.plan_units.map(String) : undefined, plan_finish: o.plan_finish, plan_top: o.plan_top, plan_sink: o.plan_sink, plan_grill: o.plan_grill, plan_fridge: o.plan_fridge };
 }
 
 export type KitchenTurn = { sent: boolean; why?: string; reply?: string; callTime?: string; handoff?: string; planCode?: string; total?: number };
@@ -241,5 +253,24 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
   if (planCode) notes.push(`✏️ מטבחי חוץ: ${who} שינה את המטבח. סה״כ עכשיו ${P.fmt(total!)}.\n${SITE}/#cfg=${planCode}`);
   if (notes.length && to !== OPS_WA) await sendWhatsAppId(OPS_WA, notes.join("\n"), "customer").catch(() => null);
   else if (notes.length) await sendWhatsAppId(OPS_WA, `[בדיקה, ההתראה שהייתה יוצאת]\n${notes.join("\n")}`, "customer").catch(() => null);
+  // רלי (רותם 30.11.2026: "רלי יש לה טלפון ווצאפ"): שיחה שנקבעה או לקוח שצריך אותה. ההודעה יוצאת מהמספר העסקי של רותם
+  // אל הקו של רלי, כי הודעה מהקו של רלי לעצמו לא מצלצלת. בשיחה שנקבעה: קישור שפותח אירוע מוכן ביומן גוגל שלה.
+  // בבדיקה ההודעה הולכת לרותם, לא לרלי.
+  if (out.call_time || out.handoff) {
+    const note = raliNote(P, { who: `${o.name || "לקוח"}, ${to.replace(/^972(\d{2})/, "0$1-")}`, callTime: out.call_time, callAt: out.call_at || "", handoff: out.handoff, code: planCode || code, now });
+    if (o.test) await sendWhatsAppId(OPS_WA, `[בדיקה, ההודעה שהייתה יוצאת לרלי]\n${note}`, "customer").catch(() => null);
+    else await sendWhatsAppId(CUSTOMER_WA, note, "ops").catch(() => null);
+  }
   return { sent: true, reply, callTime: out.call_time, handoff: out.handoff, planCode, total };
+}
+
+/** ההודעה לרלי: מי, מתי, מה תכנן, וקישור ליומן */
+export function raliNote(P: Planner, a: { who: string; callTime: string; callAt: string; handoff: string; code: string; now: Date }): string {
+  const c = P.calc();
+  const kitchen = `${P.state.units.map((u) => P.BYID[u.id].name).join(" | ")} · ${P.fmt(c.total)}`;
+  const plan = `${SITE}/#cfg=${a.code}`;
+  if (a.handoff && !a.callTime) return `🙋 לקוח של מטבחי החוץ צריך אותך: ${a.handoff}\n${a.who}\nהמטבח: ${kitchen}\nהשיחה איתו בווצאפ שלך.`;
+  if (a.callTime === "עכשיו") return `📞❗ להתקשר עכשיו ללקוח של מטבחי החוץ\n${a.who}\nהמטבח: ${kitchen}\nהתכנון וההדמיה: ${plan}`;
+  const cal = calLink(a.callAt, `שיחה: ${a.who} (מטבחי חוץ)`, `המטבח: ${kitchen}\nהתכנון וההדמיה: ${plan}`, a.now);
+  return `📞 שיחה ללקוח של מטבחי החוץ: ${a.callTime}\n${a.who}\nהמטבח: ${kitchen}\nהתכנון וההדמיה: ${plan}${cal ? `\nלהוסיף ליומן: ${cal}` : ""}${a.handoff ? `\nשים לב: ${a.handoff}` : ""}`;
 }

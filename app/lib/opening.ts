@@ -8,12 +8,14 @@
 // - תקרה יומית (OPENINGS_PER_DAY, ברירת מחדל 10) ועד 3 פתיחות בשעה מאותה כתובת IP. הספירה המחייבת משותפת לכל
 //   המופעים של Vercel ונעולה (Apps Script של הטבלה, פעולת reserve), כדי שגל בקשות במקביל לא יעבור אותה;
 // - הודעה אחת, קצרה, בלי קישורים;
-// - לא בשבת ובחג, ולא למי שכבר מדבר איתנו בווצאפ (שיחה עם הודעה ב-3 הימים האחרונים).
+// - לא למי שכבר מדבר איתנו בווצאפ (שיחה עם הודעה ב-3 הימים האחרונים). גם בשבת ובחג (רותם 2.12.2026: "אם ליד השאיר
+//   פרטים, שהבוט ידבר איתו קרוב לזמן שהשאיר פרטים, גם אם זה בשבת ובחגים"); עד אז פתיחה שנחסמה בשבת לא יצאה אף פעם.
 // אבטחה (בדיקות 20.10.2026): הטופס והצ'אט פתוחים לכל אחד, אז אף מילה שהלקוח הקליד לא נכנסת להודעה: לא שם, לא בקשה.
 // מה ביקש ומאיפה הגיע מוצגים רק מתוך רשימות סגורות (NEED_LABELS, SOURCES). שם פרטי רק כשרלי הזינה אותו בטבלה.
 import { customerLineReady, greenApi, israeliMobile, sendWhatsAppId } from "./store-notify";
-import { restDay } from "./il-time";
 import { sheetReady, sheetReserveOpening, sheetReleaseOpening } from "./leads-sheet";
+import { restDay } from "./il-time";
+import { CUSTOMER_LINE_BOT } from "./rali-line";
 
 /** מופיע בכל הודעת פתיחה. רותם 20.10.2026 (ערב): הפתיחה בשם רלי, מהטלפון הישיר שלה ("לא צריך לכתוב שהוא העוזר
  *  האישי של רותם גולן... פשוט שהוא ירשום בתור רלי"). */
@@ -90,6 +92,18 @@ function firstName(name?: string): string {
   return /^[א-ת][א-ת'"׳״]{1,11}$/.test(f) && !/^(לקוח|לקוחה|בדיקה)$/.test(f) ? f : "";
 }
 
+/** שאלת הבירור של הפתיחה, לפי מה שהלקוח סימן בטופס (מילות מפתח בלבד: שום מילה שלו לא נכנסת להודעה) */
+function openingQuestion(needs: string[]): string {
+  const t = needs.join(" ");
+  if (/אינטרקום|intercom|קודן|בקרת כניסה/.test(t)) return "זה לבית פרטי או לבניין, ויש היום אינטרקום ישן שמחליפים?";
+  if (/סולארי|solar|4G|אתר בנייה|מחסן \/ אתר/.test(t)) return "איפה המצלמה צריכה לעמוד, ויש שם חשמל או קליטה סלולרית?";
+  if (/שדרוג|analog|מקליט|recorders/.test(t)) return "איזו מערכת יש היום, וכמה מצלמות מחוברות אליה?";
+  if (/התקנה/.test(t)) return "באיזה יישוב, ומה צריך להתקין שם?";
+  if (/עסק|משרד|חנות|\bip\b/.test(t)) return "איזה עסק זה, וכמה נקודות בערך צריך לכסות?";
+  if (/מצלמ|בית|דירה|וילה|kits|wifi/.test(t)) return "זה לבית או לעסק, וכמה נקודות בערך רוצים לכסות (כניסה, חניה, חצר)?";
+  return "מה חשוב לך לאבטח, ואיפה (בית, עסק או שטח פתוח)?";
+}
+
 export function openingText(lead: OpeningLead): string {
   const name = firstName(lead.trustedName);
   const raw = (lead.needs || []).map((x) => String(x || "").trim()).filter(Boolean);
@@ -99,11 +113,15 @@ export function openingText(lead: OpeningLead): string {
   // לענות לך על שאלות. מתי נוח לך שאני אתקשר?" (בלי מס' פנייה ובלי שאלת בירור: הודעה אנושית וקצרה)
   const about = shown ? ` לגבי ${shown}` : "";
   const where = source && !/באתר/.test(source) ? ` ב${source}` : "";
+  // רותם 2.12.2026: הבוט מנהל את השיחה ("לחמם אותו, להבין מה הוא צריך"), ולכן הפתיחה נגמרת בשאלת בירור אחת שקל לענות
+  // עליה, לפי מה שביקש, ולא ב"מתי נוח לך שאתקשר?" (שהשאירה כל ליד מחכה לשיחה). מי שביקש שיחה חוזרת נשאל גם מתי נוח.
   return [
     lead.callback
       ? `היי${name ? ` ${name}` : ""}, ראיתי שביקשת שנחזור אליך${about}. ${INTRO_MARK}, ו${OPEN_MARK}.`
       : `היי${name ? ` ${name}` : ""}, ראיתי שהשארת פרטים${where}${about}. ${INTRO_MARK}, ו${OPEN_MARK}.`,
-    "אני זמינה כאן בווצאפ ואשמח לענות על כל שאלה. מתי נוח לך שאתקשר?",
+    !CUSTOMER_LINE_BOT ? "אני זמינה כאן בווצאפ ואשמח לענות על כל שאלה. מתי נוח לך שאתקשר?"
+      : lead.callback ? `מתי נוח לך שאתקשר? ובינתיים אפשר גם לכתוב לי כאן: ${openingQuestion(raw)}`
+      : `כדי שאתאים לך בדיוק מה שצריך: ${openingQuestion(raw)}`,
   ].join("\n");
 }
 
@@ -126,7 +144,8 @@ export async function sendOpening(lead: OpeningLead, opts: { ip?: string; deadli
   const mobile = israeliMobile(lead.phone);
   if (!mobile) return { sent: false, status: "לא נשלחה: לא מספר נייד" };
   if (!customerLineReady()) return { sent: false, status: "לא נשלחה: הקו של רלי עוד לא מחובר" };
-  if (restDay(now)) return { sent: false, status: "לא נשלחה: שבת או חג (לסמן שוב אחרי)" };
+  // בשבת ובחג הפתיחה יוצאת רק כשהבוט מנהל את השיחה (אחרת הלקוח עונה ואין מי שיענה לו עד יום ראשון)
+  if (!CUSTOMER_LINE_BOT && restDay(now)) return { sent: false, status: "לא נשלחה: שבת או חג (לסמן שוב אחרי)" };
   const t = now.getTime();
   const timeLeft = () => (opts.deadlineMs ? opts.deadlineMs - Date.now() : 30_000);
   const callTimeout = () => Math.max(1000, Math.min(8000, timeLeft() - 1500));

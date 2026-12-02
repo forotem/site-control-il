@@ -415,7 +415,9 @@ function doPost(e) {
     const r = findRow(sh, C, body.phone);
     if (!r) return json({ handler: "", at: 0 });
     const at = sh.getRange(r, C["מי מטפל עודכן"]).getValue();
-    return json({ handler: String(sh.getRange(r, C["מי מטפל"]).getValue() || ""), at: at instanceof Date ? at.getTime() : Number(at) || 0 });
+    // 2.12.2026: גם "איפה זה עומד" ו"הערות" של רלי, כדי שהבוט ימשיך את השיחה לפי מה שהיא סיכמה (ולא יענה לליד שסגרה)
+    const cell = (name) => (C[name] ? String(sh.getRange(r, C[name]).getValue() || "").slice(0, 500) : "");
+    return json({ handler: String(sh.getRange(r, C["מי מטפל"]).getValue() || ""), at: at instanceof Date ? at.getTime() : Number(at) || 0, mine: cell("איפה זה עומד"), notes: cell("הערות") });
   }
   return json({ error: "bad action" });
 }

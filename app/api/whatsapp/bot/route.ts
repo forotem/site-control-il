@@ -9,10 +9,12 @@
 // כללי בטיחות (האינסטנס משותף גם למערכת הלידים של TimelapseIT, ובטלפון של רותם יש שיחות אחרות):
 // 1. רק שיחה פרטית שיש בה הודעה נכנסת מכפתור באתר של Site-Control (site-wa-prefills). לא TimelapseIT,
 //    לא עידן ולא אלי (טלרן, מ-7.10.2026), לא קבוצות (כולל קבוצת ההזמנות מול הספק), לא אנשי קשר אחרים.
-// 2. בקו של רלי: רלי כתבה בשיחה מהטלפון היום = השיחה שלה, טל שותק עד מחר. העמודה "מי מטפל" בטבלה גוברת: "רלי" = טל
-//    תמיד שותק, "טל" = טל חוזר לענות (אחרי 10 דקות שקט). במספר של רותם, כמו קודם:
+// 2. בקו של רלי (מ-2.12.2026): רלי כתבה בשיחה מהטלפון = טל שותק 30 דקות מההודעה האחרונה שלה ואז ממשיך. העמודה
+//    "מי מטפל" בטבלה גוברת: "רלי" = טל תמיד שותק, "טל" = טל חוזר לענות אחרי 10 דקות שקט. ליד שרלי סימנה "נסגר" או
+//    "לא רלוונטי" נשאר שלה. במספר של רותם, כמו קודם:
 //    רותם כתב בשיחה מהטלפון (sendByApi=false) ב-10 הדקות האחרונות: הבוט שותק (רותם 6.10.2026: "הלקוח ממשיך לדבר איתי, למה הבוט לא עונה לו?" = טל ממשיך כשרותם לא באמצע שיחה). רותם "לוקח" שיחה פשוט כשהוא כותב בה.
-// 3. לא בשבת ובחג (שישי/ערב חג מ-16:00 עד מוצאי שבת/חג 20:00).
+// 3. שבת וחג (שישי/ערב חג מ-16:00 עד מוצאי שבת/חג 20:00): במספר של רותם לא עונים. בקו של רלי עונים גם אז (רותם
+//    2.12.2026), אבל שום דבר לא יוצא לקבוצה (רלי לא עובדת): מה שצריך אותה נשמר ב"מצב (אוטומטי)" בטבלה עם הסיומת HELD.
 // 4. עונה רק על ההודעה הנכנסת האחרונה, אחרי המתנה קצרה (לקוחות שולחים כמה הודעות ברצף), ורק אם עוד לא
 //    נענתה. כך גם שליחה חוזרת של אותו webhook (GreenAPI מנסה שוב אחרי דקה) לא יוצרת תשובה כפולה.
 // 5. עד 10 תשובות של הבוט לשיחה ביממה.
@@ -34,6 +36,7 @@ import { storeProducts, productName } from "../../../data/store-catalog";
 import { productBySlug, productFacts, productsMentioned } from "../../../data/store-knowledge";
 import { SITE_OFFER } from "../../../data/site-offer";
 import { kitchenChatState, kitchenTurn, type KH } from "../../../lib/kitchen-bot";
+import { CUSTOMER_LINE_BOT } from "../../../lib/rali-line";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,8 +45,21 @@ export const maxDuration = 60;
 const BOT_MODE: "live" | "dry" | "off" = "live";
 // הקו של רלי: הבוט לא עונה ללקוחות (רותם 20.10.2026 בלילה: "אין צורך שהבוט יענה... מי שיענה לו בעצם זאת רלי האמיתית
 // שהטלפון אצלה"). מהקו יוצאות רק הודעת הפתיחה (/api/whatsapp/open) והודעת המעקב האחת (rali-followup.js). הודעה נכנסת
-// רק נרשמת בטבלה של רלי, גם בשבת. true מחזיר את טל לקו הזה (בשם רלי, RALI_VOICE).
-const CUSTOMER_LINE_REPLIES = false;
+// רק נרשמת בטבלה של רלי, גם בשבת. true מחזיר את טל לקו הזה (בשם רלי, RALI_VOICE): הבוט מנהל את השיחה, בכל שעה וגם
+// בשבת (רותם 2.12.2026). המתג עצמו, וההסבר המלא, ב-app/lib/rali-line.ts (משותף עם הודעת הפתיחה).
+const CUSTOMER_LINE_REPLIES = CUSTOMER_LINE_BOT;
+// רלי כתבה בשיחה מהטלפון: הבוט שותק 30 דקות מההודעה האחרונה שלה ואז ממשיך (עד 2.12.2026: שותק עד מחר, ולקוחות
+// נשארו בלי מענה אחרי שעות העבודה שלה). "מי מטפל" = רלי בטבלה נועל את השיחה לרלי בלבד.
+const RALI_GRACE_MINUTES = 30;
+// שיחות טלפון עם רלי: א'-ה' 09:00-14:00 (רותם 2.12.2026: "רלי עובדת בשעות העבודה, עד איזה 2-3")
+const RALI_CALL_FROM = 9;
+const RALI_CALL_TO = 14;
+const RALI_CALLS = `א'-ה' ${String(RALI_CALL_FROM).padStart(2, "0")}:00-${RALI_CALL_TO}:00`;
+// מי שכתב ישירות למספר של רלי בלי כפתור מהאתר ובלי הודעת פתיחה: הבוט עונה רק כשברור שזו פנייה של Site-Control
+// (הקו משרת כמה עסקים, והבוט לא מנחש לאיזה עסק הפנייה). אחרת רק רישום בטבלה, ורלי עונה.
+const DIRECT_RE = /מצלמ|אינטרקום|אינטרקם|אבטח|אזעק|קודן|מקליט|reolink|ריאולינק|hikvision|היקוויז|היקויז|nvr|dvr|סולארי/i;
+/** סיומת ל"מצב (אוטומטי)" בטבלה כשההתראה לקבוצה לא יצאה כי שבת או חג: סיכום הבוקר של יום העבודה הבא מציג אותה */
+const HELD = " · מחכה ליום העבודה";
 const SITE = "https://www.site-control-il.com";
 const DEBOUNCE_MS = 12_000;
 const ROTEM_ACTIVE_MINUTES = 10;
@@ -53,6 +69,7 @@ const phoneLabel = (line: Line) => lineNumber(line).replace(/^972(\d{2})/, "0$1-
 // רותם כתב בשיחה ב-30 הדקות האחרונות = "רותם כאן", טל לא אומר מתי הוא יהיה זמין (7.10.2026: טל כתב "9-10 בבוקר" כשרותם היה בשיחה)
 const ROTEM_HERE_MINUTES = 30;
 const MAX_BOT_REPLIES_PER_DAY = 10;
+const MAX_BOT_REPLIES_PER_DAY_CUSTOMER = 20; // הבוט מנהל שיחה שלמה בקו של רלי
 const INTRO_MARK = "העוזר הדיגיטלי של Site-Control";
 const STOCK_MARK = "📦 בדיקת מלאי:";
 const READY_MARK = "🟢 טל: לקוח מוכן לקנות";
@@ -61,8 +78,22 @@ const VERIFY_FAIL_MARK = "בלי בדיקה של הבודק";
 const VERIFY_MARK = "🔎 הבודק";
 const NOTIFY_COOLDOWN_MS = 60 * 60 * 1000;
 
-type H = { idMessage?: string; timestamp?: number; type?: string; typeMessage?: string; textMessage?: string; extendedTextMessage?: { text?: string }; caption?: string; sendByApi?: boolean };
+type H = { idMessage?: string; timestamp?: number; type?: string; typeMessage?: string; textMessage?: string; extendedTextMessage?: { text?: string; title?: string; description?: string; sourceType?: string }; caption?: string; sendByApi?: boolean };
 const textOf = (m: H) => m.textMessage || m.extendedTextMessage?.text || m.caption || "";
+/** הודעה שנשלחה מכפתור הווצאפ של מודעת מטא: GreenAPI מעביר את כותרת המודעה והטקסט שלה. הרבה לקוחות שולחים את הודעת
+ *  ברירת המחדל של מטא ("שלום! אפשר לקבל מידע נוסף על זה?", גם בערבית ובאנגלית), בלי הטקסט המוכן שלנו: בשבוע של
+ *  30.11.2026 יותר מחצי מהפניות בקו של רלי נרשמו "ישירות למספר של רלי" בגלל זה. מזהים רק מודעה של Site-Control
+ *  (מצלמות, אינטרקום), לא של העסקים האחרים שעל הקו (מטבחי חוץ, מסגרייה). */
+const KITCHEN_AD_RE = /מטבח|צ'יינה|china\s*steel|מסגרי|פרגול|גגון/i;
+function ourAd(m: H): { title: string; text: string } | null {
+  const x = m.extendedTextMessage;
+  if (m.type !== "incoming" || !x || x.sourceType !== "ad") return null;
+  const title = String(x.title || "").replace(/\s+/g, " ").trim().slice(0, 120);
+  const text = String(x.description || "").trim().slice(0, 700);
+  return DIRECT_RE.test(`${title} ${text}`) && !KITCHEN_AD_RE.test(`${title} ${text}`) ? { title, text } : null;
+}
+/** מאיפה הגיעה ההודעה הראשונה: כפתור באתר (לפי הטקסט המוכן) או מודעת מטא */
+const srcOf = (m: H): string => siteSourceOf(textOf(m)) || (ourAd(m) ? `מודעת מטא: ${ourAd(m)!.title || "בלי כותרת"}` : "");
 const localPhone = (p: string) => p.replace(/^972/, "0");
 
 /** בדיקה ידנית (?dry=1) עם מפתח ה-admin של הכלים המקומיים: מחזיר את התשובה בלי לשלוח */
@@ -92,6 +123,20 @@ function idanHours(now = new Date()): { open: boolean; next: string } {
   return { open, next };
 }
 
+/** מתי רלי זמינה לשיחת טלפון: א'-ה' 09:00-14:00, לא בחג. open = עכשיו; next = מתי השיחה הקרובה כשסגור */
+function raliHours(now = new Date()): { open: boolean; next: string } {
+  const workDay = (d: Date) => ["Sun", "Mon", "Tue", "Wed", "Thu"].includes(il(d, { weekday: "short" })) && !CHAG.includes(dayIL(d));
+  const hour = hourIL(now);
+  const from = `${String(RALI_CALL_FROM).padStart(2, "0")}:00`;
+  if (workDay(now) && hour >= RALI_CALL_FROM && hour < RALI_CALL_TO) return { open: true, next: `היום עד ${RALI_CALL_TO}:00` };
+  if (workDay(now) && hour < RALI_CALL_FROM) return { open: false, next: `היום מ-${from}` };
+  for (let i = 1; i <= 10; i++) {
+    const d = new Date(now.getTime() + i * 24 * 3600 * 1000);
+    if (workDay(d)) return { open: false, next: i === 1 ? `מחר מ-${from}` : `ב${il(d, { weekday: "long" }, "he-IL")} מ-${from}` };
+  }
+  return { open: false, next: `ביום העבודה הבא מ-${from}` };
+}
+
 /** כללי הערוץ לפי הקו. בקו של רלי "רותם" (מי שעונה מהטלפון) הוא רלי; רותם נשאר מי ששולח חשבונית ומאשר מחיר */
 const whatsappRules = (line: Line) => line === "customer" ? WHATSAPP_RULES_OPS
   .replace(/אתה טל, העוזר של רותם גולן[^\n]*/, `ההודעות כאן יוצאות בווצאפ מהטלפון הישיר של רלי מהצוות (${phoneLabel("customer")}), ללקוח שפנה מהאתר, מהצ'אט או מפייסבוק. רלי עצמה נכנסת לשיחה כשהיא פנויה; עד אז כותבים בשמה (ראו "בקו של רלי" למטה).`)
@@ -105,6 +150,8 @@ const whatsappRules = (line: Line) => line === "customer" ? WHATSAPP_RULES_OPS
   .replace(/- כשרותם חוזר לשיחה, [^\n]*/, "- כשרלי כותבת בעצמה מהטלפון, ממשיכים ממה שהיא כתבה, באותו קול ובלי לסתור אותה.")
   .replace('- שורה שמתחילה ב-"[רותם מהטלפון]" היא הודעה שרותם כתב בעצמו מהטלפון, לא אתה:', '- שורה שמתחילה ב-"[רלי מהטלפון]" היא הודעה שרלי מהצוות כתבה בעצמה מהטלפון, לא אתה:')
   .replace("מחיר שרותם כבר כתב ללקוח בשיחה הזאת מחייב", "מחיר שרלי או רותם כבר כתבו ללקוח בשיחה הזאת מחייב")
+  .replace("א'-ה' 08:00-18:00, ו' 08:00-14:00", `שיחות טלפון ${RALI_CALLS}; בווצאפ עונים בכל שעה`)
+  .replace("ומוסיפים שאם נוח יותר לדבר בטלפון, רלי מהצוות יכולה להתקשר.", "")
   + RALI_VOICE
   : WHATSAPP_RULES_OPS;
 
@@ -118,7 +165,15 @@ const RALI_VOICE = `
 - הצגה עצמית רק כשההקשר אומר שעוד לא הוצגת בשיחה: שורה ראשונה "היי, ${RALI_INTRO} 🙂", ואחריה עניין. אחרי שהוצגת לא חוזרים על זה.
 - כל מקום בכללים שכתוב שרלי, רותם או "מישהו מהצוות" יחזרו או יתקשרו: כאן זו את. "אשמח להתקשר אליך, מתי נוח?", "אבדוק ואחזור אליך". אומרים בכנות מתי את זמינה לפי שעות הפעילות שבהקשר. עידן מהיבואן נשאר מי שמתקשר לחיוב של לקוח שסגר, ורותם (המנהל) נשאר מי ששולח חשבונית ומאשר מחיר מיוחד.
 - שורה שמתחילה ב-"[רלי מהטלפון]" היא הודעה שרלי כתבה בעצמה. ממשיכים ממנה באותו קול, בלי לסתור אותה ובלי לחזור עליה.
-- כנות: אם הלקוח שואל ישירות אם הוא מדבר עם בוט, עם AI או עם בן אדם, לא משקרים: "אני העוזרת הדיגיטלית של רלי בטלפון הזה. רלי רואה את כל השיחה ונכנסת אליה בעצמה. רוצה שהיא תתקשר אליך?". לא מעלים את זה בלי ששאלו.`;
+- כנות: אם הלקוח שואל ישירות אם הוא מדבר עם בוט, עם AI או עם בן אדם, לא משקרים: "אני העוזרת הדיגיטלית של רלי בטלפון הזה. רלי רואה את כל השיחה ונכנסת אליה בעצמה. רוצה שהיא תתקשר אליך?". לא מעלים את זה בלי ששאלו.
+
+# בקו של רלי: את מנהלת את השיחה בעצמך (רותם 2.12.2026; גובר על "מתאם שיחות" ועל "אם נוח יותר לדבר בטלפון" למעלה)
+- את מנהלת את השיחה מההתחלה ועד שהלקוח יודע מה הוא קונה: מבררת את הצורך (מה רוצים לאבטח, בית או עסק, יישוב, יש חשמל ואינטרנט במקום, מי מתקין), מסבירה בפשטות, ומציעה פתרון מתאים עם מחיר וקישור. לא מחכים לשיחת טלפון כדי להתקדם, ולא עונים "אחזור אליך" על דבר שכתוב בקטלוג, בעובדות המאומתות או בידע.
+- חלופות: כשיש, מציגים גם חלופה אחת ליד ההמלצה, במשפט אחד שמסביר את ההבדל (זולה יותר, בלי כבלים, מקליטה 24/7, עם סוללה). הלקוח לא יודע מה קיים, ולכן מספרים לו.
+- מעניינים את הלקוח גם במה שלא שאל, רק כשזה באמת מתאים לו, ודבר אחד בכל הודעה: כרטיס זיכרון, סים, ענן, מצלמה נוספת לנקודה שהזכיר, אינטרקום למי שדיבר על הכניסה, התקנה למי שאין לו מתקין.
+- שיחת טלפון היא לא ברירת המחדל ולא מציעים אותה בכל הודעה. מציעים אותה כשהלקוח מבקש לדבר, כשצריך הצעת מחיר להתקנה, הנחה או כמות, או כשהלקוח מתלבט אחרי שכבר קיבל את כל המידע. שיחות טלפון רק בשעות שבהקשר ("שיחות טלפון עם רלי"): מציעים זמן רק בתוכן, ושואלים איזו שעה נוחה. לקוח שמבקש שעה מחוץ להן: אומרים בפשטות מתי כן אפשר, וממשיכים לעזור לו כאן בינתיים. אחרי שהלקוח אישר זמן: escalate "לחזור ל{שם} ב{יום ושעה}: {מה הוא רוצה, ומה כבר סוכם איתו}".
+- שאלה שאין עליה תשובה בקטלוג, בעובדות או בידע: לא מנחשים. "אני בודקת וחוזרת אליך {מתי, לפי ההקשר}", והשאלה המדויקת בשדה escalate. ממשיכים בינתיים בשאר השיחה, לא עוצרים אותה.
+- שבת וחג: עונים כרגיל בווצאפ. מה שדורש את הצוות (שיחת טלפון, בדיקת מלאי מול היבואן, הצעת מחיר להתקנה, חיוב) יקרה ביום העבודה הבא, ואומרים את זה בפשטות לפי ההקשר, בלי להתנצל.`;
 
 const WHATSAPP_RULES_OPS = `
 
@@ -222,8 +277,11 @@ export async function POST(req: NextRequest) {
   // קבוצות (גם קבוצת ההזמנות SUPPLIER_GROUP) נופלות כבר בבדיקת @c.us. אלי נוסף 7.10.2026: הוא עונה במקום עידן, לא ליד
   // רותם ורלי מתכתבים בין שני הקווים: זו לא שיחה עם לקוח
   if (!/^\d{11,13}@c\.us$/.test(chatId) || phone === IDAN_WA || phone === ELI_WA || phone === OPS_WA || phone === CUSTOMER_WA) return NextResponse.json({ ok: true, skip: "chat" });
-  const recordOnly = hookLine === "customer" && !CUSTOMER_LINE_REPLIES; // רישום בטבלה הוא לא הודעה ללקוח: גם בשבת
-  if (restDay(nowDate) && !dry && !recordOnly) return NextResponse.json({ ok: true, skip: "shabbat" });
+  // שבת וחג: במספר של רותם לא עונים. בקו של רלי הבוט עונה גם אז, חוץ מפולואפ יזום (רותם 2.12.2026: "אם ליד השאיר
+  // פרטים, שהבוט ידבר איתו קרוב לזמן שהשאיר פרטים, גם אם זה בשבת ובחגים. אם צריך את רלי אז לא בשבתות וחגים").
+  // ב-kick הקו נקבע רק אחרי קריאת השיחה, ולכן הבדיקה חוזרת שם.
+  const rest = restDay(nowDate);
+  if (rest && !dry && hookLine === "ops") return NextResponse.json({ ok: true, skip: "shabbat" });
 
   if (!dry && !kick) await new Promise((r) => setTimeout(r, DEBOUNCE_MS));
   // getChatHistory של GreenAPI נכשל לפעמים (502 / רשימה ריקה) לשיחה שבטוח יש בה הודעות: עד 3 ניסיונות
@@ -236,7 +294,7 @@ export async function POST(req: NextRequest) {
     return h;
   };
   // ליד של Site-Control: הודעה נכנסת מכפתור באתר, או (בקו של רלי בלבד) שיחה שנפתחה בהודעת פתיחה מאיתנו (app/lib/opening.ts)
-  const leadStart = (h: H[], l: Line) => h.find((m) => m.type === "incoming" && siteSourceOf(textOf(m))) || (l === "customer" ? h.find(isOpeningMessage) : undefined);
+  const leadStart = (h: H[], l: Line) => h.find((m) => m.type === "incoming" && siteSourceOf(textOf(m))) || (l === "customer" ? h.find(isOpeningMessage) || h.find((m) => ourAd(m)) : undefined);
   // הקו בפועל: בלי הגדרה נפרדת לקו של רלי, "customer" שולח מהמספר של רותם, אז גם הכללים והשמות של רותם
   let line: Line = hookLine || askedLine || "customer";
   if (line === "customer" && !customerLineReady()) line = "ops";
@@ -252,11 +310,19 @@ export async function POST(req: NextRequest) {
   if (!history?.length) return NextResponse.json({ ok: true, skip: "no history" });
   const msgs = [...history].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
   const human = HUMAN[line];
+  if (rest && !dry && (line === "ops" || followUp)) return NextResponse.json({ ok: true, skip: "shabbat" });
 
   // הקו של רלי בלי בוט: רלי עונה מהטלפון. כאן רק נרשם בטבלה שלה מי כתב ומה (שורה חדשה לפונה חדש, גם מי שכתב ישירות
   // למספר שבמודעות), בלי Gemini ובלי תשובה. גם kick (מלאי, פולואפ אחרי הצעה) לא שולח כלום בקו הזה.
-  if (line === "customer" && !CUSTOMER_LINE_REPLIES) {
-    if (dry || kick) return NextResponse.json({ ok: true, skip: "rali line: no bot replies" });
+  // כשהמתג דלוק נשארים כאן רק: שיחת מטבח (צ'יינה סטיל: בוט המטבחים ורלי), ומי שכתב ישירות למספר בלי שום סימן
+  // שזו פנייה של Site-Control (DIRECT_RE). כל השאר ממשיך לבוט למטה.
+  const kst = line === "customer" ? kitchenChatState(msgs as KH[], nowDate) : { ok: false, why: "not a kitchen plan chat" };
+  const kitchenChat = kst.why !== "not a kitchen plan chat";
+  const camBot = line !== "customer" || CUSTOMER_LINE_REPLIES || dry;
+  const knownLead = Boolean(leadStart(msgs, line)) || Boolean(trustedLead);
+  const directLead = line === "customer" && !knownLead && !kitchenChat && msgs.some((m) => m.type === "incoming" && DIRECT_RE.test(textOf(m)));
+  if (line === "customer" && (kitchenChat || !camBot || (!knownLead && !directLead))) {
+    if (dry || kick) return NextResponse.json({ ok: true, skip: kitchenChat ? "kitchen chat" : !camBot ? "rali line: no bot replies" : "not a site lead" });
     // 2.11.2026: ההודעה הנכנסת האחרונה, לא האחרונה בשיחה: מאז 6a314ca גם יוצאות בהיסטוריה, ותשובה של רלי בתוך ה-debounce ביטלה את הרישום
     const lastMsg = [...msgs].reverse().find((m) => m.type === "incoming");
     if (!lastMsg || (n.idMessage && lastMsg.idMessage !== n.idMessage)) return NextResponse.json({ ok: true, skip: "rali line: not the latest message" });
@@ -270,7 +336,7 @@ export async function POST(req: NextRequest) {
     const ok = await sheetUpsert({
       phone,
       name: n.senderData?.senderName,
-      source: first?.type === "outgoing" ? undefined : `ווצאפ: ${pre ? siteSourceOf(textOf(pre)) : "ישירות למספר של רלי"}${google ? " · Google Ads" : ""}`,
+      source: first?.type === "outgoing" ? undefined : `ווצאפ: ${pre ? srcOf(pre) : "ישירות למספר של רלי"}${google ? " · Google Ads" : ""}`,
       ref,
       status: google ? "💬 הלקוח כתב (Google Ads): רלי עונה מהטלפון" : "💬 הלקוח כתב: רלי עונה מהטלפון",
       lastMessage: said.slice(0, 300),
@@ -280,11 +346,10 @@ export async function POST(req: NextRequest) {
     const left = maxDuration * 1000 - (Date.now() - t0);
     if (google && ref && pre && (lastMsg.timestamp || 0) - (pre.timestamp || 0) < 600 && left > 20000 && !(await alertedRecently(phone, ref, Date.now()))) {
       recentAlerts.set(`${phone}:${ref}`, Date.now());
-      await notifyTeam(`🟢 ליד ווצאפ ממודעת גוגל (${localPhone(phone)})`, `${n.senderData?.senderName || "לקוח"}\n${siteSourceOf(textOf(pre))}\n${ref}\nרלי עונה מהטלפון. בטבלה שלה: "Google Ads" במצב, ובמקור אם זה לקוח חדש.`).catch(() => undefined);
+      await notifyTeam(`🟢 ליד ווצאפ ממודעת גוגל (${localPhone(phone)})`, `${n.senderData?.senderName || "לקוח"}\n${srcOf(pre)}\n${ref}\nרלי עונה מהטלפון. בטבלה שלה: "Google Ads" במצב, ובמקור אם זה לקוח חדש.`).catch(() => undefined);
     }
     // בוט מטבחי החוץ (30.11.2026): רק בשיחה שפתחנו עם הכרטיס של מטבח מתוכנן, או שהלקוח פתח בהצעה מכפתור הווצאפ של
     // האתר, ורק כשרלי עוד לא כתבה בה (app/lib/kitchen-bot.ts)
-    const kst = kitchenChatState(msgs as KH[], nowDate);
     const kleft = maxDuration * 1000 - (Date.now() - t0);
     if (kst.ok && kleft > 20000) {
       const r = await kitchenTurn({ msgs: msgs as KH[], phone, name: n.senderData?.senderName, budgetMs: kleft - 3000 }).catch((e) => { console.error("kitchen bot", e instanceof Error ? e.message : e); return { sent: false, why: "error" }; });
@@ -297,7 +362,7 @@ export async function POST(req: NextRequest) {
   const start = leadStart(msgs, line);
   const prefill = start?.type === "incoming" ? start : undefined;
   const opened = start?.type === "outgoing" ? start : undefined;
-  if (!start && !trustedLead) return NextResponse.json({ ok: true, skip: "not a site lead" });
+  if (!start && !trustedLead && !directLead) return NextResponse.json({ ok: true, skip: "not a site lead" });
   // 4. עונים רק כשההודעה האחרונה בשיחה היא נכנסת (אין עדיין תשובה אחריה)
   const last = msgs[msgs.length - 1];
   if (last.type !== "incoming" && !proactive) return NextResponse.json({ ok: true, skip: "already answered" });
@@ -306,28 +371,26 @@ export async function POST(req: NextRequest) {
   // 2. בן אדם בשיחה (רלי בקו שלה, רותם במספר העסקי): כתב מהטלפון (sendByApi=false)
   const now = nowDate.getTime() / 1000;
   const rotemWrote = (minutes: number) => msgs.some((m) => m.type === "outgoing" && m.sendByApi === false && now - (m.timestamp || 0) < minutes * 60);
-  const rotemRecent = rotemWrote(ROTEM_ACTIVE_MINUTES);
-  if (rotemRecent && !dry && !proactive) return NextResponse.json({ ok: true, skip: `${line === "customer" ? "rali" : "rotem"} active` });
-  // בקו של רלי: העמודה "מי מטפל" בטבלה, ואם היא ריקה, רלי שכתבה היום = השיחה שלה עד מחר (רותם 20.10.2026: "רלי תוכל
-  // להתערב בשיחה במקום טל"). "טל" מחזיר את השיחה לטל עד שרלי כותבת בה שוב אחרי השינוי. כשהטבלה לא ענתה בזמן (null)
-  // נזהרים: אם רלי כתבה אי פעם בשיחה הזאת, טל לא עונה.
+  // בקו של רלי (2.12.2026): רלי כתבה מהטלפון = הבוט שותק RALI_GRACE_MINUTES מההודעה האחרונה שלה, ואז ממשיך מאיפה שהיא
+  // הפסיקה (עד אז: שותק עד מחר). העמודה "מי מטפל" בטבלה: "רלי" נועל את השיחה לרלי (גם תשובת מלאי לא יוצאת), "טל"
+  // מקצר את ההמתנה ל-10 דקות. ליד שרלי סימנה "נסגר" או "לא רלוונטי" ב"איפה זה עומד" נשאר שלה. כשהטבלה לא ענתה בזמן
+  // (null) נזהרים: אם רלי כתבה בשיחה ביממה האחרונה, הבוט לא עונה.
   const looked = line === "customer" && !sim ? await sheetHandler(phone) : { handler: "" as const, at: 0 };
   const handler = looked?.handler || "";
+  const raliStatus = ((looked && "mine" in looked ? looked.mine : "") || "").trim();
+  const raliNotes = ((looked && "notes" in looked ? looked.notes : "") || "").replace(/\s+/g, " ").trim();
   const humanMsgs = msgs.filter((m) => m.type === "outgoing" && m.sendByApi === false);
-  const humanToday = humanMsgs.some((m) => dayIL(new Date((m.timestamp || 0) * 1000)) === dayIL(nowDate));
-  const humanSinceHandBack = looked ? humanMsgs.some((m) => (m.timestamp || 0) * 1000 > looked.at) : false;
-  // "רלי" חוסם הכול (גם תשובת מלאי); חריג המלאי רק לכללי "רלי כתבה היום"
-  const humanHolds = line === "customer" && (
-    handler === "רלי"
-    || (!stockResult && (
-      (handler === "טל" ? humanSinceHandBack && humanToday : humanToday)
-      || (!looked && humanMsgs.length > 0)
-    ))
-  );
-  if (!dry && humanHolds) return NextResponse.json({ ok: true, skip: handler === "רלי" ? "sheet: rali handles" : !looked ? "sheet unavailable, rali was in this chat" : "rali took the chat today" });
+  const rotemRecent = rotemWrote(line === "customer" && handler !== "טל" ? RALI_GRACE_MINUTES : ROTEM_ACTIVE_MINUTES);
+  const hold = line !== "customer" ? ""
+    : handler === "רלי" ? "sheet: rali handles"
+    : raliStatus === "נסגר" || raliStatus === "לא רלוונטי" ? `sheet: ${raliStatus}`
+    : !looked && !stockResult && humanMsgs.some((m) => now - (m.timestamp || 0) < 24 * 3600) ? "sheet unavailable, rali was in this chat today"
+    : "";
+  const skipWhy = hold || (rotemRecent && !proactive ? `${line === "customer" ? "rali" : "rotem"} active` : "");
+  if (skipWhy && !dry) return NextResponse.json({ ok: true, skip: skipWhy });
   // 5. תקרה יומית
   const botToday = msgs.filter((m) => m.type === "outgoing" && m.sendByApi && textOf(m) && now - (m.timestamp || 0) < 24 * 3600).length;
-  if (botToday >= MAX_BOT_REPLIES_PER_DAY && !dry) return NextResponse.json({ ok: true, skip: "daily cap" });
+  if (botToday >= (line === "customer" ? MAX_BOT_REPLIES_PER_DAY_CUSTOMER : MAX_BOT_REPLIES_PER_DAY) && !dry) return NextResponse.json({ ok: true, skip: "daily cap" });
 
   // השיחה כקלט לטל: נכנס = לקוח, יוצא (רותם או מערכת) = הצד שלנו. הודעות רצופות מאותו צד מאוחדות.
   const conv: Msg[] = [];
@@ -357,7 +420,11 @@ export async function POST(req: NextRequest) {
   const nowIL = il(nowDate, { weekday: "long", hour: "2-digit", minute: "2-digit" }, "he-IL");
   const ctx: string[] = [`השעה עכשיו בישראל: ${nowIL}.`, opened
     ? "הלקוח השאיר פרטים (בטופס באתר, בצ'אט או ברשת חברתית), ואתה פתחת את השיחה בהודעת הפתיחה שבראש השיחה: היא אומרת מאיפה הגיע, מה ביקש ומה שאלת אותו. ממשיכים משם, ולא שואלים שוב מה שכבר נשאל."
-    : `הלקוח פנה מהאתר (${prefill ? siteSourceOf(textOf(prefill)) : trustedLead?.source || "כפתור ווצאפ"}).`];
+    : directLead ? "הלקוח כתב ישירות למספר של רלי (מהמודעות או מהאתר), בלי הודעה מוכנה מכפתור: עוד לא ידוע מה הוא מחפש."
+    : `הלקוח פנה ${prefill && !siteSourceOf(textOf(prefill)) ? "ממודעה שלנו" : "מהאתר"} (${prefill ? srcOf(prefill) : trustedLead?.source || "כפתור ווצאפ"}).`];
+  // המודעה שהלקוח לחץ עליה (כותרת וטקסט, כפי שמטא מעבירה): כך יודעים על איזה מוצר הוא שואל גם כשכתב רק "אפשר מידע נוסף?"
+  const ad = msgs.map(ourAd).find(Boolean);
+  if (ad) ctx.push(`הלקוח לחץ על מודעה שלנו בפייסבוק או באינסטגרם${ad.title ? `, "${ad.title}"` : ""}. זה מה שכתוב בה (לידיעה, כדי לדעת מה הוא ראה; המחירים והמפרט המחייבים הם אלה שבקטלוג):\n"""\n${ad.text}\n"""\n"על זה" או "המצלמה הזאת" בהודעה שלו = המוצר שבמודעה.`);
   const fromPage = prefill ? storeProducts.find((p) => textOf(prefill).includes(p.title)) : undefined;
   if (fromPage) ctx.push(`הוא כתב מדף המוצר ${productName(fromPage)} [${fromPage.slug}], מחיר באתר ${fromPage.price ? `${fromPage.price} ₪` : "לפי פנייה"}.`);
   const waitedH = (now - (last.timestamp || now)) / 3600;
@@ -368,6 +435,13 @@ export async function POST(req: NextRequest) {
   ctx.push(line === "customer"
     ? (rotemWrote(ROTEM_HERE_MINUTES) ? "רלי כתבה בשיחה הזאת ב-30 הדקות האחרונות: רלי כאן. לא אומרים מתי היא תהיה זמינה." : "רלי לא כתבה בשיחה הזאת ב-30 הדקות האחרונות: אם צריך אותה, אומרים בכנות מתי היא זמינה לפי השעה.")
     : (rotemWrote(ROTEM_HERE_MINUTES) ? "רותם כתב בשיחה הזאת ב-30 הדקות האחרונות: רותם כאן. לא אומרים מתי הוא יהיה זמין." : "רותם לא כתב בשיחה הזאת ב-30 הדקות האחרונות: אם צריך אותו, אומרים בכנות מתי הוא זמין לפי השעה."));
+  if (line === "customer") {
+    const rali = raliHours(nowDate);
+    ctx.push(`שיחות טלפון עם רלי: ${RALI_CALLS}. ${rali.open ? `עכשיו בתוך השעות (${rali.next}): אפשר להציע שיחה היום.` : `עכשיו מחוץ לשעות: השיחה הקרובה ${rali.next}.`} בווצאפ עונים בכל שעה.`);
+    if (rest) ctx.push(`עכשיו שבת או חג: עונים כרגיל, אבל שיחת טלפון, בדיקת מלאי, הצעת מחיר להתקנה וחיוב יקרו רק ביום העבודה הבא (${rali.next}). לקוח שרוצה לשלם עכשיו: אוספים את הפרטים, אומרים שנחזור אליו ${rali.next} לסגירה, ובשדה escalate כותבים "לסגור ביום העבודה הבא: {מה קונה, כמות, מחיר האתר, איסוף או משלוח לאיזה יישוב, שם}" ולא "תשלום:".`);
+    const noted = [raliStatus && raliStatus !== "חדש" ? `מצב "${raliStatus.slice(0, 40)}"` : "", raliNotes ? `הערות: "${raliNotes.slice(0, 300)}"` : ""].filter(Boolean).join(", ");
+    if (noted) ctx.push(`רלי רשמה בטבלה על הלקוח הזה: ${noted}. ממשיכים בהתאם, ולא סותרים את מה שרלי סיכמה איתו.`);
+  }
   if (handler === "טל") ctx.push("רלי החזירה את השיחה אליך (בטבלה): ממשיכים מאיפה שהיא הפסיקה, בלי לחזור על מה שהיא כבר אמרה.");
   const paid = PAID_RE.test(lastUserText);
   if (paid) ctx.push("הלקוח כתב ששילם או שסגר את העסקה: לא מוכרים יותר ולא מציעים תוספות. רק תודה קצרה, רותם ישלח את המסמך למייל, ובקשה לפרטים שחסרים למסמך (שם לחשבונית, ח.פ. אם זה עסק, מייל) אם עוד לא נמסרו. לא נוקבים סכום. escalate מתחיל ב\"נסגר:\".");
@@ -427,13 +501,24 @@ export async function POST(req: NextRequest) {
   const marker = data.intent === "ready" ? READY_MARK : ASK_MARK;
   const newFact = NEW_FACT_RE.test(lastUserText);
   const suppressed = wantAlert && !newFact && (await alertedRecently(phone, marker, nowDate.getTime()));
-  if (dry) return NextResponse.json({ ok: true, dry: true, simulated: Boolean(sim), text, escalate: data.escalate, intent: data.intent, stock_check: data.stock_check, followUp: followUp?.step, alert: wantAlert ? (suppressed ? "suppressed (sent in the last hour)" : "would send") : "none", verifierAsk, lead_type: data.lead_type, install: data.install, verify: check, facts, ctx, build: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "local" });
+  // ?dry=1&tokens=1: כמה טוקנים שוקל הפרומפט (countTokens של Gemini, בלי עלות), כדי לאמוד עלות לתשובה
+  let promptTokens: number | undefined;
+  if (dry && req.nextUrl.searchParams.get("tokens") === "1") {
+    promptTokens = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:countTokens`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: `${SYSTEM}${whatsappRules(line)}\n\n# הקשר נוכחי\n${ctx.join("\n")}${facts ? `\n\n${facts}` : ""}\n${conv.map((m) => m.content).join("\n")}` }] }] }),
+    }).then((r) => r.json()).then((j) => Number(j?.totalTokens) || undefined).catch(() => undefined);
+  }
+  if (dry) return NextResponse.json({ ok: true, dry: true, simulated: Boolean(sim), line, direct: directLead, wouldSkip: skipWhy || undefined, promptTokens, text, escalate: data.escalate, intent: data.intent, stock_check: data.stock_check, followUp: followUp?.step, alert: wantAlert ? (suppressed ? "suppressed (sent in the last hour)" : "would send") : "none", verifierAsk, lead_type: data.lead_type, install: data.install, verify: check, facts, ctx, build: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "local" });
   // בקשת בדיקת מלאי: הודעה מסומנת לווצאפ של רותם (לעצמו). הכלי המקומי (stock-check.js) קורא אותה, שואל את עידן
   // בשעות העבודה שלו, ומחזיר את התשובה לכאן עם stockResult. רותם 5.10.2026: "לא להציק לו סתם, רק בשעות עבודה".
   // 7.10.2026: הסימון נשאר בקבוצה הפנימית (SC_GROUP), לא בקבוצת ההזמנות מול הספק. לספק יוצאת רק השאלה המנוסחת
   // של הכלי המקומי, דרך /api/whatsapp/to-idan (שמעכשיו שולח לקבוצת ההזמנות).
   const stockProduct = data.stock_check ? productBySlug(data.stock_check.trim().replace(/^\[|\]$/g, "")) : undefined;
-  if (stockProduct && !proactive) {
+  // שבת וחג בקו של רלי: שום דבר לא יוצא לקבוצה. הסימון נשמר ב"מצב (אוטומטי)" בטבלה (HELD), וסיכום הבוקר של יום
+  // העבודה הבא (הכלי המקומי) מציג אותו לרלי ושולח את בדיקות המלאי שחיכו
+  const held = line === "customer" && rest;
+  if (stockProduct && !proactive && !held) {
     await sendWhatsAppId(SC_GROUP, `${STOCK_MARK} ${phone} ${stockProduct.slug}
 לקוח: ${n.senderData?.senderName || localPhone(phone)}
 מוצר: ${productName(stockProduct)}${stockProduct.sku ? ` (מק"ט ${stockProduct.sku})` : ""} · מחיר באתר ${stockProduct.price ? `${stockProduct.price} ₪` : "לפי פנייה"}
@@ -451,7 +536,9 @@ export async function POST(req: NextRequest) {
   const corrections = check.issues.filter((i) => i.kind === "fact" || i.kind === "policy");
   const correctionsText = corrections.map((i) => `• ${i.what}${i.fix ? ` ← ${i.fix}` : ""}`).join("\n");
   const verifierVerb = check.changed ? "תיקן את טל" : "סימן בעיה אצל טל (בלי לשנות את התשובה)";
-  if (corrections.length && !(wantAlert && !suppressed) && !(await alertedRecently(phone, VERIFY_MARK, nowDate.getTime()))) {
+  if (held) {
+    // לא כותבים לקבוצה בשבת ובחג
+  } else if (corrections.length && !(wantAlert && !suppressed) && !(await alertedRecently(phone, VERIFY_MARK, nowDate.getTime()))) {
     recentAlerts.set(`${phone}:${VERIFY_MARK}`, nowDate.getTime());
     await sendWhatsAppId(SC_GROUP, `${VERIFY_MARK} ${verifierVerb} (${localPhone(phone)}):\n${correctionsText}`).catch(() => undefined);
   } else if (check.error && !(await alertedRecently("", VERIFY_FAIL_MARK, nowDate.getTime()))) {
@@ -461,9 +548,9 @@ export async function POST(req: NextRequest) {
     await sendWhatsAppId(SC_GROUP, `⚠️ טל ענה ל-${localPhone(phone)} ${VERIFY_FAIL_MARK} (${reason}). התראה אחת בשעה.`).catch(() => undefined);
   }
   const takeOver = line === "customer"
-    ? `כדי לקחת את השיחה: רלי פשוט כותבת לו מהטלפון שלה (${phoneLabel("customer")}). מאותו רגע טל לא עונה בשיחה הזאת עד מחר.${sheetReady() ? ` להחזיר לטל לפני כן: בטבלה, "מי מטפל" = טל. לקחת לגמרי: "מי מטפל" = רלי.` : ""}`
+    ? `כדי להיכנס לשיחה: רלי פשוט כותבת לו מהטלפון שלה (${phoneLabel("customer")}). הבוט שותק ${RALI_GRACE_MINUTES} דקות אחרי כל הודעה שלה, ואז ממשיך.${sheetReady() ? ` לקחת את השיחה לגמרי: בטבלה, "מי מטפל" = רלי.` : ""}`
     : `השיחה במספר של רותם (${phoneLabel("ops")}). כדי לקחת אותה: פשוט לכתוב לו מהטלפון. טל מחכה 10 דקות אחרי כל הודעה שלך ואז ממשיך.`;
-  if (wantAlert && !suppressed) {
+  if (wantAlert && !suppressed && !held) {
     recentAlerts.set(`${phone}:${marker}`, nowDate.getTime());
     const lastIn = textOf(last).slice(0, 300);
     const ref = prefill ? waRefOf(textOf(prefill)) : null;
@@ -477,11 +564,11 @@ export async function POST(req: NextRequest) {
   await sheetUpsert({
     phone,
     name: n.senderData?.senderName,
-    source: opened ? undefined : `ווצאפ: ${prefill ? siteSourceOf(textOf(prefill)) : trustedLead?.source || "כפתור באתר"}${line === "ops" ? " (במספר של רותם)" : ""}`,
+    source: opened ? undefined : `ווצאפ: ${prefill ? srcOf(prefill) : trustedLead?.source || (directLead ? "ישירות למספר של רלי" : "כפתור באתר")}${line === "ops" ? " (במספר של רותם)" : ""}${prefill && isGoogleRef(waRefOf(textOf(prefill)) || undefined) ? " · Google Ads" : ""}`,
     ref: prefill ? waRefOf(textOf(prefill)) || undefined : undefined,
     tal: data.lead_summary || undefined,
     leadType: `${LEAD_TYPE_HE[data.lead_type]} | התקנה: ${INSTALL_HE[data.install]}`,
-    status: !id ? "טל לא הצליח לשלוח" : /^תשלום:/.test(escalation) ? "🟢 מוכן לשלם (עבר לעידן)" : /^נסגר:/.test(escalation) ? "✅ נסגר" : data.intent === "ready" ? "🟢 מוכן לקנות" : escalation || verifierAsk ? `❓ טל צריך את רלי: ${(escalation || verifierAsk).slice(0, 200)}` : "טל בשיחה",
+    status: `${!id ? "טל לא הצליח לשלוח" : /^תשלום:/.test(escalation) ? "🟢 מוכן לשלם (עבר לעידן)" : /^נסגר:/.test(escalation) ? "✅ נסגר" : data.intent === "ready" ? "🟢 מוכן לקנות" : escalation || verifierAsk ? `❓ טל צריך את רלי: ${(escalation || verifierAsk).slice(0, 200)}` : stockProduct && !proactive ? `📦 בדיקת מלאי: ${productName(stockProduct)} [${stockProduct.slug}]` : "טל בשיחה"}${id && held && (wantAlert || (stockProduct && !proactive)) ? HELD : ""}`,
     lastMessage: textOf(last).slice(0, 300),
   }, Math.min(5000, Math.max(1000, maxDuration * 1000 - (Date.now() - t0) - 2000)));
   return NextResponse.json({ ok: Boolean(id), sent: Boolean(id), line, alert: wantAlert ? (suppressed ? "suppressed" : "sent") : "none" });

@@ -97,10 +97,11 @@ export async function sheetReleaseOpening(r: OpeningReservation, timeoutMs = 300
 /** מי מטפל בליד לפי העמודה "מי מטפל" שרלי שולטת בה: "רלי" = טל לא עונה; "טל" = טל עונה גם אחרי שרלי כתבה, עד שהיא
  *  כותבת שוב בשיחה (at = מתי העמודה שונתה, מילישניות); "" = לפי ברירת המחדל. null = לא הצלחנו לבדוק (הטבלה מחוברת אבל
  *  לא ענתה בזמן): הבוט נזהר. כשהטבלה לא מחוברת בכלל: { handler: "", at: 0 }. */
-export async function sheetHandler(phone: string): Promise<{ handler: Handler; at: number } | null> {
+export async function sheetHandler(phone: string): Promise<{ handler: Handler; at: number; mine?: string; notes?: string } | null> {
   if (!cfg()) return { handler: "", at: 0 };
-  const r = await call<{ handler?: string; at?: number }>({ action: "handler", phone }, 6000);
+  const r = await call<{ handler?: string; at?: number; mine?: string; notes?: string }>({ action: "handler", phone }, 6000);
   if (!r || typeof r.handler !== "string") return null;
   const h = r.handler.trim();
-  return { handler: h === "טל" || h === "רלי" ? h : "", at: Number(r.at) || 0 };
+  // mine = "איפה זה עומד", notes = "הערות": העמודות של רלי (מ-2.12.2026, בגרסת Apps Script שמחזירה אותן). הבוט ממשיך לפיהן
+  return { handler: h === "טל" || h === "רלי" ? h : "", at: Number(r.at) || 0, mine: typeof r.mine === "string" ? r.mine : undefined, notes: typeof r.notes === "string" ? r.notes : undefined };
 }

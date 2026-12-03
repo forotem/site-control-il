@@ -26,7 +26,7 @@ const wdIL = (d: Date) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].inde
 const workDay = (d: Date) => wdIL(d) <= 4 && !CHAG.includes(dayIL(d));
 const working = (d: Date) => workDay(d) && hourIL(d) >= 9 && hourIL(d) < 17;
 /** תשובה שלא מחכה למענה: תודה, אוקיי, לא תודה, אימוג'י */
-const CLOSING = /^(תודה( רבה)?|אוקי+|אוקיי+|בסדר( גמור)?|מעולה|סבבה|לא תודה|לא מעוניינ?ת?|👍|🙏|ok|okay)[\s.!🙏👍]*$/i;
+const CLOSING = /^((תודה( רבה)?|אוקי+|אוקיי+|בסדר( גמור)?|מעולה|סבבה|טוב|יופי|לא תודה|תודה,? לא|לא כרגע|לא עכשיו|אולי בהמשך|לא רלוונטי|לא מעוניינ?ת?|ok|okay)[\s.!,🙏👍]*)+$|^[\s.\-!?,…🙏👍❤️😊🙂]*$/i;
 
 export type Chat = { phone: string; name: string; msgs: TM[]; kind: KitchenKind; startAt: number; lastIn?: TM; lastOut?: TM; raliWrote: boolean; botReplies: number; booked: ReturnType<typeof bookedCall> };
 

@@ -15,14 +15,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "crypto";
 import { CUSTOMER_WA, ELI_WA, IDAN_WA, OPS_WA, customerLineReady, greenApi, israeliMobile, sendWhatsAppFile, sendWhatsAppId } from "../../../lib/store-notify";
 import { il, restDay } from "../../../lib/il-time";
-import { KITCHEN_PLAN_MARK } from "../../../lib/kitchen-bot";
+import { KITCHEN_KEY_SHA256, KITCHEN_PLAN_MARK } from "../../../lib/kitchen-bot";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 /** SHA-256 של המפתח של אתר המטבחים (המפתח עצמו רק ב-Vercel של chinasteel-kitchens). אותו ערך כמו ב-Code.gs */
-const KITCHEN_KEY_SHA256 = "957eff5ba76d16794719675b20dbaff82f3629141b0b2fb409af5b8db9c0d6c5";
 /** מופיע בכל הודעת פתיחה של המטבחים: לפיו נספרת התקרה היומית */
 const OPEN_MARK = "ממטבחי החוץ של China Steel";
 const OPENING = `היי, כאן רלי ${OPEN_MARK}. ראיתי שהשארת פרטים באתר שלנו.\nאני זמינה כאן בווצאפ לכל שאלה על המטבח, המידות והמחיר. מתי נוח לך שאתקשר?`;

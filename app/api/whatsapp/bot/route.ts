@@ -41,7 +41,7 @@ import { CUSTOMER_LINE_BOT } from "../../../lib/rali-line";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 120; // 60 עד 3.12.2026: התמונה של מטבחי החוץ מצוירת בשרת בכ-25 שניות, אחרי התשובה
 
 const BOT_MODE: "live" | "dry" | "off" = "live";
 // הקו של רלי: הבוט לא עונה ללקוחות (רותם 20.10.2026 בלילה: "אין צורך שהבוט יענה... מי שיענה לו בעצם זאת רלי האמיתית

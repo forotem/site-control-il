@@ -120,7 +120,7 @@ const CHANNEL_GUIDE: Record<string, string> = {
   email: "ערוץ: מייל בשם רותם (פולואפ להצעת מחיר). אין מי שיבדוק שאלות שנוספות כאן: עובדה לא מאומתת פשוט מושמטת מהמייל, בלי להבטיח בדיקה ובלי להוסיף שאלות חדשות (גם לא על התקנה). שאלת אפיון או התקנה שמופיעה בטיוטה: מסירים (policy), כי הלקוח כבר קיבל הצעה. escalate ריק.",
 };
 
-export async function verifyReply(apiKey: string, o: { system: string; context: string; facts: string; messages: Msg[]; draft: Out; timeoutMs?: number; channel?: "whatsapp" | "site" | "email"; model?: string }): Promise<Verdict> {
+export async function verifyReply(apiKey: string, o: { system: string; context: string; facts: string; messages: Msg[]; draft: Out; timeoutMs?: number; channel?: "whatsapp" | "site" | "email"; model?: string; thinkingBudget?: number }): Promise<Verdict> {
   const started = Date.now();
   // model: בקו של רלי הבודק רץ על המודל המהיר (ראו RALI_VERIFY_MODEL בנתיב הבוט); בשאר הערוצים VERIFY_MODEL
   const model = o.model || VERIFY_MODEL;
@@ -139,7 +139,7 @@ export async function verifyReply(apiKey: string, o: { system: string; context: 
       maxOutputTokens: 4000,
       responseMimeType: "application/json",
       responseSchema: verifySchema,
-      ...(model.startsWith("gemini-2.5") ? { thinkingConfig: { thinkingBudget: 1024 } } : {}),
+      ...(model.startsWith("gemini-2.5") ? { thinkingConfig: { thinkingBudget: o.thinkingBudget ?? 1024 } } : {}),
     },
   };
   const ctl = new AbortController();

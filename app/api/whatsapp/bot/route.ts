@@ -31,7 +31,7 @@ import { CHAG, il, dayIL, hourIL, restDay } from "../../../lib/il-time";
 import { isOpeningMessage, INTRO_MARK as RALI_INTRO } from "../../../lib/opening";
 import { sheetHandler, sheetReady, sheetUpsert } from "../../../lib/leads-sheet";
 import { isGoogleRef, siteSourceOf, waRefOf } from "../../../lib/site-wa-prefills";
-import { SYSTEM, askGemini, verifyReply, LEAD_TYPE_HE, INSTALL_HE, type Msg } from "../../../lib/tal";
+import { SYSTEM, MODEL, VERIFY_MODEL, askGemini, verifyReply, LEAD_TYPE_HE, INSTALL_HE, type Msg } from "../../../lib/tal";
 import { storeProducts, productName } from "../../../data/store-catalog";
 import { productBySlug, productFacts, productsMentioned } from "../../../data/store-knowledge";
 import { SITE_OFFER } from "../../../data/site-offer";
@@ -69,7 +69,11 @@ const phoneLabel = (line: Line) => lineNumber(line).replace(/^972(\d{2})/, "0$1-
 // רותם כתב בשיחה ב-30 הדקות האחרונות = "רותם כאן", טל לא אומר מתי הוא יהיה זמין (7.10.2026: טל כתב "9-10 בבוקר" כשרותם היה בשיחה)
 const ROTEM_HERE_MINUTES = 30;
 const MAX_BOT_REPLIES_PER_DAY = 10;
-const MAX_BOT_REPLIES_PER_DAY_CUSTOMER = 20; // הבוט מנהל שיחה שלמה בקו של רלי
+const MAX_BOT_REPLIES_PER_DAY_CUSTOMER = 20;
+// הבודק בקו של רלי רץ על המודל המהיר (רותם אישר 3.12.2026). בבדיקה על יבש של 2.12.2026 הבודק על gemini-2.5-pro לא
+// סיים ב-25 שניות ב-8 מתוך 15 תשובות, ואז התשובה יוצאת בלי בדיקה בכלל; כל קריאה שוקלת כ-53 אלף טוקנים, כ-0.30 ₪
+// לתשובה עם pro מול כ-0.11 ₪ עם flash. ?dry=1&verifier=pro / flash משווה בין השניים על אותה שיחה.
+const RALI_VERIFY_MODEL = MODEL; // הבוט מנהל שיחה שלמה בקו של רלי
 const INTRO_MARK = "העוזר הדיגיטלי של Site-Control";
 const STOCK_MARK = "📦 בדיקת מלאי:";
 const READY_MARK = "🟢 טל: לקוח מוכן לקנות";
@@ -142,7 +146,7 @@ const whatsappRules = (line: Line) => line === "customer" ? WHATSAPP_RULES_OPS
   .replace(/אתה טל, העוזר של רותם גולן[^\n]*/, `ההודעות כאן יוצאות בווצאפ מהטלפון הישיר של רלי מהצוות (${phoneLabel("customer")}), ללקוח שפנה מהאתר, מהצ'אט או מפייסבוק. רלי עצמה נכנסת לשיחה כשהיא פנויה; עד אז כותבים בשמה (ראו "בקו של רלי" למטה).`)
   .replace("אם נוח יותר לדבר בטלפון, רותם יכול להתקשר.", "אם נוח יותר לדבר בטלפון, רלי מהצוות יכולה להתקשר.")
   .replace("אתה גם מתאם שיחות של רותם.", "אתה גם מתאם שיחות של רלי.")
-  .replace("מציעים שמישהו מהצוות יחזור אליו (רותם או מישהו מהצוות שלנו;", "מציעים שרלי מהצוות תחזור אליו (")
+  .replace("מציעים שמישהו מהצוות יחזור אליו (רותם או מישהו מהצוות שלנו;", "מציעים לחזור אליו בטלפון (")
   .replace(/אומרים בכנות מתי רותם זמין לפי השעה עכשיו/, "אומרים בכנות מתי רלי זמינה לפי השעה עכשיו")
   .replace(/למשל באחת בלילה: "[^"]*"/, `למשל באחת בלילה: "בשעה כזאת אני כבר לא זמינה לשיחה, אבל בבוקר אתקשר אליך. מתי נוח לך?"`)
   .replace("כדי שרותם יקבל תזכורת.", "כדי שרלי תקבל תזכורת.")
@@ -173,6 +177,9 @@ const RALI_VOICE = `
 - מעניינים את הלקוח גם במה שלא שאל, רק כשזה באמת מתאים לו, ודבר אחד בכל הודעה: כרטיס זיכרון, סים, ענן, מצלמה נוספת לנקודה שהזכיר, אינטרקום למי שדיבר על הכניסה, התקנה למי שאין לו מתקין.
 - שיחת טלפון היא לא ברירת המחדל ולא מציעים אותה בכל הודעה. מציעים אותה כשהלקוח מבקש לדבר, כשצריך הצעת מחיר להתקנה, הנחה או כמות, או כשהלקוח מתלבט אחרי שכבר קיבל את כל המידע. שיחות טלפון רק בשעות שבהקשר ("שיחות טלפון עם רלי"): מציעים זמן רק בתוכן, ושואלים איזו שעה נוחה. לקוח שמבקש שעה מחוץ להן: אומרים בפשטות מתי כן אפשר, וממשיכים לעזור לו כאן בינתיים. אחרי שהלקוח אישר זמן: escalate "לחזור ל{שם} ב{יום ושעה}: {מה הוא רוצה, ומה כבר סוכם איתו}".
 - שאלה שאין עליה תשובה בקטלוג, בעובדות או בידע: לא מנחשים. "אני בודקת וחוזרת אליך {מתי, לפי ההקשר}", והשאלה המדויקת בשדה escalate. ממשיכים בינתיים בשאר השיחה, לא עוצרים אותה.
+- גוף ראשון תמיד: את רלי. לא כותבים "רלי תחזור אליך", "רלי תתקשר" או "מישהו מהצוות יחזור": כותבים "אחזור אליך", "אתקשר אליך", "אבדוק". השם "רלי" מופיע רק בשורת ההצגה, ובתשובת הכנות למי ששואל אם זה בוט.
+- הודעה קולית, תמונה או קובץ (בשיחה הם מופיעים כ"[הודעה קולית]", "[תמונה]"): אי אפשר לשמוע או לראות אותם כאן, ולא מעמידים פנים שכן. עונים על מה שכן נכתב, ומוסיפים בפשטות: "לא הצלחתי להאזין להקלטה, אפשר לכתוב לי בכמה מילים?" (או "לא הצלחתי לפתוח את התמונה"). אם ההודעה האחרונה היא רק הקלטה או תמונה, בשדה escalate כותבים "הלקוח שלח הודעה קולית / תמונה שלא נבדקה".
+- בדיקת מלאי (stock_check) רק כשהלקוח שאל אם יש במלאי, שאל על זמן אספקה, או אמר שהוא רוצה לקנות. לא על שאלת מחיר או בקשת פרטים.
 - שבת וחג: עונים כרגיל בווצאפ. מה שדורש את הצוות (שיחת טלפון, בדיקת מלאי מול היבואן, הצעת מחיר להתקנה, חיוב) יקרה ביום העבודה הבא, ואומרים את זה בפשטות לפי ההקשר, בלי להתנצל.`;
 
 const WHATSAPP_RULES_OPS = `
@@ -478,7 +485,9 @@ export async function POST(req: NextRequest) {
   catch (e) { console.error("wa bot gemini", e instanceof Error ? e.message : e); return NextResponse.json({ ok: false, error: "gemini" }, { status: 200 }); }
   // הבודק (רותם 16.10.2026): מודל חזק יותר בודק כל עובדה בטיוטה מול המפרט, הקטלוג וההקשר, ומתקן לפני השליחה.
   // תקציב: 25 שניות, אבל לא יותר ממה שנשאר עד maxDuration פחות 10 שניות לשליחה ולהתראות (אחרי debounce, היסטוריה וטיוטה)
-  const check = await verifyReply(apiKey, { system: `${SYSTEM}${whatsappRules(line)}`, context: ctx.join("\n"), facts, messages: conv, draft: data, timeoutMs: Math.min(25_000, maxDuration * 1000 - (Date.now() - t0) - 10_000), channel: "whatsapp" });
+  const askedVerifier = dry ? req.nextUrl.searchParams.get("verifier") : null;
+  const verifyModel = askedVerifier === "pro" ? VERIFY_MODEL : askedVerifier === "flash" ? MODEL : line === "customer" ? RALI_VERIFY_MODEL : VERIFY_MODEL;
+  const check = await verifyReply(apiKey, { system: `${SYSTEM}${whatsappRules(line)}`, context: ctx.join("\n"), facts, messages: conv, draft: data, timeoutMs: Math.min(25_000, maxDuration * 1000 - (Date.now() - t0) - 10_000), channel: "whatsapp", model: verifyModel });
   if (!check.ok) {
     // שורת ההצגה הראשונה (INTRO_MARK) חייבת להישאר, אחרת בתור הבא טל יציג את עצמו שוב
     const introLine = data.reply.split("\n")[0];

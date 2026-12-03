@@ -120,9 +120,10 @@ const CHANNEL_GUIDE: Record<string, string> = {
   email: "ערוץ: מייל בשם רותם (פולואפ להצעת מחיר). אין מי שיבדוק שאלות שנוספות כאן: עובדה לא מאומתת פשוט מושמטת מהמייל, בלי להבטיח בדיקה ובלי להוסיף שאלות חדשות (גם לא על התקנה). שאלת אפיון או התקנה שמופיעה בטיוטה: מסירים (policy), כי הלקוח כבר קיבל הצעה. escalate ריק.",
 };
 
-export async function verifyReply(apiKey: string, o: { system: string; context: string; facts: string; messages: Msg[]; draft: Out; timeoutMs?: number; channel?: "whatsapp" | "site" | "email" }): Promise<Verdict> {
+export async function verifyReply(apiKey: string, o: { system: string; context: string; facts: string; messages: Msg[]; draft: Out; timeoutMs?: number; channel?: "whatsapp" | "site" | "email"; model?: string }): Promise<Verdict> {
   const started = Date.now();
-  const model = VERIFY_MODEL;
+  // model: בקו של רלי הבודק רץ על המודל המהיר (ראו RALI_VERIFY_MODEL בנתיב הבוט); בשאר הערוצים VERIFY_MODEL
+  const model = o.model || VERIFY_MODEL;
   const timeoutMs = o.timeoutMs ?? 25_000;
   // הנתיב כבר קרוב ל-maxDuration של Vercel (debounce, היסטוריה, הטיוטה): עדיף טיוטה בלי בדיקה מאשר לקוח בלי תשובה
   if (timeoutMs < 5_000) return { ok: true, verified: false, changed: false, reply: o.draft.reply, escalate: "", issues: [], model, ms: 0, error: "no time budget" };

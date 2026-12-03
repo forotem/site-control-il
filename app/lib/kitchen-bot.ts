@@ -385,21 +385,24 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
   }
 
   // שיחה: נקבעת פעם אחת. שעה חדשה רק כשההודעה האחרונה של הלקוח מדברת על זמן. היום והתאריך מחושבים כאן
-  let callLabel = "", callAt = "", callNow = false, askHours = false;
+  let callLabel = "", callAt = "", callNow = false, askHours = false, refused = "";
   const moved = Boolean(booked);
   if ((out.call_time === "עכשיו" || out.call_at) && !out.handoff && (!booked || TIME_WORDS.test(lastText))) {
     if (out.call_time === "עכשיו" && !out.call_at) {
-      if (!worksNow(now)) askHours = true;
+      if (!worksNow(now)) { askHours = true; refused = "עכשיו"; }
       else if (!(booked && !booked.past && booked.label === "מיד אחרי ההודעה")) callNow = true;
     } else {
       const slot = callSlot(out.call_at || "", now);
-      if (!slot?.inHours) askHours = true;
+      if (!slot?.inHours) { askHours = true; refused = slot?.label || ""; }
       else if (!booked || booked.at !== slot.at) { callLabel = slot.label; callAt = out.call_at || ""; }
     }
   }
   if (callNow) reply += `\n${BOOKED_MARK} רלי מתקשרת אליך בדקות הקרובות.`;
   else if (callLabel) reply += `\n${BOOKED_MARK} ${callLabel}. רלי תתקשר אליך.`;
-  else if (askHours && !booked) reply += `\nרלי זמינה בימים א'-ה' בין 9:00 ל-17:00. באיזה יום ושעה נוח לך?`;
+  else if (askHours && !booked) {
+    const why = refused === "עכשיו" ? "רלי לא זמינה כרגע. " : refused ? `ב${refused} רלי לא עובדת. ` : "";
+    reply = `${reply.replace(/^(מעולה|מצוין|סגור|בשמחה|אין בעיה|רשמתי)[^\n]{0,12}(\n|$)/, "").trim()}\n${why}היא זמינה בימים א'-ה' בין 9:00 ל-17:00. באיזה יום ושעה נוח לך?`.trim();
+  }
   const callTime = callNow ? "עכשיו" : callLabel;
 
   if (out.handoff && !reply.includes(HANDOFF_MARK)) reply += `\n${HANDOFF_MARK} בהקדם.`;
@@ -415,6 +418,7 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
   const image = lastIn?.typeMessage === "imageMessage";
   const notes: string[] = [];
   if (callTime) notes.push(callTime === "עכשיו" ? `📞❗ מטבחי חוץ: ${who} פנוי עכשיו. רלי מתקשרת בדקות הקרובות.` : `📞 מטבחי חוץ: ${who} ${moved ? "שינה את שעת השיחה:" : "ביקש שרלי תתקשר"} ${callTime}.`);
+  if (askHours && !booked) notes.push(`🕘 מטבחי חוץ: ${who} ביקש שיחה ${refused || "בזמן לא ברור"}, מחוץ לשעות של רלי. דני ביקש ממנו זמן אחר, ושום שיחה לא נקבעה.`);
   if (out.handoff) notes.push(`🙋 מטבחי חוץ: ${who} צריך את רלי: ${out.handoff}`);
   if (planCode) notes.push(`✏️ מטבחי חוץ: ${who} ${!before ? "קיבל תכנון מדני" : out.objection ? "קיבל מדני גרסה זולה יותר" : "שינה את המטבח"}. סה״כ עכשיו ${P.fmt(total!)}.\n${SITE}/#cfg=${planCode}`);
   if (out.ready) notes.push(`🔥 מטבחי חוץ: ${who} רוצה להתקדם להזמנה.${out.summary ? ` ${out.summary}` : ""}`);

@@ -1,0 +1,19 @@
+// הבדיקות המתוזמנות של בוט מטבחי החוץ (app/lib/kitchen-tick.ts): תזכורת לרלי לפני שיחה, "דיברת איתו?" שעתיים אחריה,
+// לקוח שמחכה לתשובה, והסיכום היומי לרותם. נקרא כל רבע שעה מ-Vercel cron (vercel.json). אין כאן שום הודעה ללקוח.
+// הרשאה: CRON_SECRET כשהוא מוגדר ב-Vercel (Vercel שולח אותו ב-Authorization). בלעדיו: רק קריאה של Vercel cron לפי
+// ה-user-agent. זה לא סוד, אבל הנתיב לא מחזיר שום מידע ולא שולח דבר פעמיים, כך שקריאה זרה לא משיגה כלום.
+import { NextRequest, NextResponse } from "next/server";
+import { kitchenTick } from "../../../../lib/kitchen-tick";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+export async function GET(req: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  const ok = secret ? req.headers.get("authorization") === `Bearer ${secret}` : /^vercel-cron\//.test(req.headers.get("user-agent") || "");
+  if (!ok) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const r = await kitchenTick().catch((e) => { console.error("kitchen tick", e instanceof Error ? e.message : e); return { ok: false, why: "error", sent: 0 }; });
+  if (!r.ok) console.warn("kitchen tick:", r.why);
+  return NextResponse.json({ ok: r.ok, sent: r.sent || 0 });
+}

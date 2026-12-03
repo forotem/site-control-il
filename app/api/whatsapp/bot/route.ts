@@ -1,4 +1,5 @@
-// טל בווצאפ: עונה ללידים של Site-Control. מ-20.10.2026 מהקו של רלי (050-8277907, GREEN_CUSTOMER_*), ורלי נכנסת
+// טל בווצאפ: עונה ללידים של Site-Control. מ-3.12.2026 הוא מנהל את השיחה בקו של רלי בשמה, בכל שעה וגם בשבת
+// (המתג וההסבר: app/lib/rali-line.ts). מ-20.10.2026 מהקו של רלי (050-8277907, GREEN_CUSTOMER_*), ורלי נכנסת
 // לשיחה במקומו (רותם: "האוטומציה של טל עוברת לטלפון של רלי... ורלי תוכל להתערב בשיחה במקום טל, היא תברר את הצורך").
 // שיחות שעוד רצות על המספר העסקי של רותם (050-2256866) ממשיכות שם: כל webhook מזוהה לפי הטוקן שלו, וטל עונה מאותו קו.
 // לפני כן: עונה מהמספר העסקי 050-2256866 כשרותם לא זמין (לילה, עסוק).
@@ -405,7 +406,14 @@ export async function POST(req: NextRequest) {
     : !looked && !stockResult && humanMsgs.some((m) => now - (m.timestamp || 0) < 24 * 3600) ? "sheet unavailable, rali was in this chat today"
     : "";
   const skipWhy = hold || (rotemRecent && !proactive ? `${line === "customer" ? "rali" : "rotem"} active` : "");
-  if (skipWhy && !dry) return NextResponse.json({ ok: true, skip: skipWhy });
+  if (skipWhy && !dry) {
+    // הבוט שותק כי השיחה אצל רלי: ההודעה של הלקוח עדיין נרשמת בטבלה שלה (כמו כשהבוט היה כבוי), כדי ש"הודעה אחרונה"
+    // ו"עודכן" יתעדכנו והתזכורת לרלי (rali-followup.js) תמשיך לעבוד גם על לקוח ישן שחזר
+    if (line === "customer" && !proactive && last.type === "incoming") {
+      await sheetUpsert({ phone, name: n.senderData?.senderName, status: "💬 הלקוח כתב: רלי עונה מהטלפון", lastMessage: (textOf(last) || (last.typeMessage ? `[${last.typeMessage}]` : "")).slice(0, 300) }, Math.min(6000, Math.max(1000, maxDuration * 1000 - (Date.now() - t0) - 2000))).catch(() => false);
+    }
+    return NextResponse.json({ ok: true, skip: skipWhy });
+  }
   // 5. תקרה יומית
   const botToday = msgs.filter((m) => m.type === "outgoing" && m.sendByApi && textOf(m) && now - (m.timestamp || 0) < 24 * 3600).length;
   if (botToday >= (line === "customer" ? MAX_BOT_REPLIES_PER_DAY_CUSTOMER : MAX_BOT_REPLIES_PER_DAY) && !dry) return NextResponse.json({ ok: true, skip: "daily cap" });

@@ -35,7 +35,10 @@ export async function GET(req: NextRequest) {
   const count = Math.min(300, Math.max(1, Number(req.nextUrl.searchParams.get("count")) || 200));
   // 20.10.2026: ליד יכול להיות בקו של רלי או במספר של רותם. קודם הקו של רלי; הקבוצה והצ'אט של רותם עם עצמו רק במספר שלו
   const textOf = (m: Msg) => m.textMessage || m.extendedTextMessage?.text || "";
-  const isLead = (h: Msg[]) => h.some((m) => (m.type === "incoming" && siteSourceOf(textOf(m))) || isOpeningMessage(m));
+  // 3.12.2026: גם מי שלחץ על מודעת מטא ושלח את הודעת ברירת המחדל ("אפשר לקבל מידע נוסף על זה?") הוא ליד: GreenAPI מסמן
+  // את ההודעה sourceType "ad". בלי זה handoff.js (העברה לעידן לחיוב) מקבל 403 על לידים ממודעות שהבוט כבר מנהל איתם שיחה
+  const fromAd = (m: Msg) => m.type === "incoming" && (m.extendedTextMessage as { sourceType?: string } | undefined)?.sourceType === "ad";
+  const isLead = (h: Msg[]) => h.some((m) => (m.type === "incoming" && siteSourceOf(textOf(m))) || isOpeningMessage(m) || fromAd(m));
   // ?line=customer|ops: הקו שבו lead-send שלח (הוא מחזיר line), כדי שבדיקת הסטטוס (?ids=) תיקרא מאותו קו
   const asked = req.nextUrl.searchParams.get("line");
   const candidates: Line[] = self || !customerLineReady() ? ["ops"] : asked === "customer" || asked === "ops" ? [asked] : ["customer", "ops"];

@@ -73,7 +73,18 @@ const MAX_BOT_REPLIES_PER_DAY_CUSTOMER = 20;
 // הבודק בקו של רלי רץ על המודל המהיר (רותם אישר 3.12.2026). בבדיקה על יבש של 2.12.2026 הבודק על gemini-2.5-pro לא
 // סיים ב-25 שניות ב-8 מתוך 15 תשובות, ואז התשובה יוצאת בלי בדיקה בכלל; כל קריאה שוקלת כ-53 אלף טוקנים, כ-0.30 ₪
 // לתשובה עם pro מול כ-0.11 ₪ עם flash. ?dry=1&verifier=pro / flash משווה בין השניים על אותה שיחה.
-const RALI_VERIFY_MODEL = MODEL; // הבוט מנהל שיחה שלמה בקו של רלי
+const RALI_VERIFY_MODEL = MODEL;
+/** הנחיות לבודק בקו של רלי, מצורפות להקשר שהוא מקבל. נכתבו אחרי הבדיקה על יבש של 3.12.2026: הבודק המהיר תיקן
+ *  טעויות אמיתיות ("סים 4K" במקום 4G), אבל גם כתב "אני בודק" בלשון זכר, מחק חלופות ומחירים נכונים, והחליף שאלת
+ *  בירור טובה בשאלת ההתקנה. */
+const RALI_VERIFY_NOTE = `
+לבודק, בקו של רלי (מחייב):
+- מתקנים רק את מה ששגוי. כל מה שנכון בטיוטה נשאר כמו שהוא: מחירים, חלופות, הסברים ושאלת הבירור. לא מקצרים ולא מנסחים מחדש תשובה נכונה.
+- ההודעה בשם רלי, בגוף ראשון ובלשון נקבה: "אני בודקת", "מבינה", "אחזור אליך". לא "אני בודק", לא "אדאג שנתקשר", לא "רלי תחזור אליך".
+- שורת ההצגה ("היי, אני רלי מ-Site-Control") רק כשההקשר אומר "עוד לא הצגת את עצמך". כשכתוב שכבר הוצגת, לא מוסיפים אותה, וזו לא בעיה שהיא חסרה.
+- לא משנים את לשון הפנייה ללקוח (זכר או נקבה) שבטיוטה.
+- שאלת האפיון (מי מתקין) חסרה: זו לא סיבה להחליף שאלת בירור אחרת שכבר בטיוטה. שאלה אחת בהודעה מספיקה; שאלת ההתקנה תישאל בהודעה הבאה.
+- עד שלושה מוצרים בתשובה זה בסדר, כשהלקוח ביקש חלופות או אמר שיקר לו.`; // הבוט מנהל שיחה שלמה בקו של רלי
 const INTRO_MARK = "העוזר הדיגיטלי של Site-Control";
 const STOCK_MARK = "📦 בדיקת מלאי:";
 const READY_MARK = "🟢 טל: לקוח מוכן לקנות";
@@ -466,7 +477,9 @@ export async function POST(req: NextRequest) {
   }
   // בקו של רלי ההצגה היא "אני רלי מ-Site-Control" (גם בהודעת הפתיחה); שיחות ישנות עם "העוזר הדיגיטלי" נחשבות מוצגות
   const introMark = line === "customer" ? RALI_INTRO : INTRO_MARK;
-  const introduced = msgs.some((m) => m.type === "outgoing" && (textOf(m).includes(INTRO_MARK) || textOf(m).includes(RALI_INTRO)));
+  // בקו של רלי: אם רלי כבר כתבה בשיחה מהטלפון, הלקוח יודע עם מי הוא מדבר. הצגה עצמית באמצע שיחה כזאת מוזרה
+  // (בבדיקה על יבש של 3.12.2026 הבודק הוסיף "היי, אני רלי" אחרי שרלי כבר ענתה ללקוח שלוש פעמים)
+  const introduced = msgs.some((m) => m.type === "outgoing" && (textOf(m).includes(INTRO_MARK) || textOf(m).includes(RALI_INTRO))) || (line === "customer" && humanMsgs.length > 0);
   // שאלת האפיון (כלל 12) נשאלת פעם אחת בשיחה, גם אם הלקוח לא ענה (רותם: "לא חופר")
   if (msgs.some((m) => m.type === "outgoing" && /מי שיתקין|מתקין בעצמך|נטפל גם בהתקנה/.test(textOf(m)))) ctx.push("שאלת האפיון (מי מתקין) כבר נשאלה בשיחה הזאת: לא שואלים אותה שוב, גם אם הלקוח לא ענה.");
   ctx.push(introduced ? (line === "customer" ? "כבר הצגת את עצמך בשיחה הזאת (כרלי): אל תציג שוב." : "כבר הצגת את עצמך בשיחה הזאת: אל תציג שוב, ואל תתחיל ב\"היי, כאן טל\".") : "עוד לא הצגת את עצמך בשיחה הזאת.");
@@ -485,9 +498,11 @@ export async function POST(req: NextRequest) {
   catch (e) { console.error("wa bot gemini", e instanceof Error ? e.message : e); return NextResponse.json({ ok: false, error: "gemini" }, { status: 200 }); }
   // הבודק (רותם 16.10.2026): מודל חזק יותר בודק כל עובדה בטיוטה מול המפרט, הקטלוג וההקשר, ומתקן לפני השליחה.
   // תקציב: 25 שניות, אבל לא יותר ממה שנשאר עד maxDuration פחות 10 שניות לשליחה ולהתראות (אחרי debounce, היסטוריה וטיוטה)
+  // ?dry=1&verifier=pro|flash&think=N: השוואה בין בודקים על אותה שיחה (רק בבדיקה על יבש)
   const askedVerifier = dry ? req.nextUrl.searchParams.get("verifier") : null;
+  const askedThink = dry ? Number(req.nextUrl.searchParams.get("think") ?? NaN) : NaN;
   const verifyModel = askedVerifier === "pro" ? VERIFY_MODEL : askedVerifier === "flash" ? MODEL : line === "customer" ? RALI_VERIFY_MODEL : VERIFY_MODEL;
-  const check = await verifyReply(apiKey, { system: `${SYSTEM}${whatsappRules(line)}`, context: ctx.join("\n"), facts, messages: conv, draft: data, timeoutMs: Math.min(25_000, maxDuration * 1000 - (Date.now() - t0) - 10_000), channel: "whatsapp", model: verifyModel });
+  const check = await verifyReply(apiKey, { system: `${SYSTEM}${whatsappRules(line)}`, context: `${ctx.join("\n")}${line === "customer" ? RALI_VERIFY_NOTE : ""}`, facts, messages: conv, draft: data, timeoutMs: Math.min(25_000, maxDuration * 1000 - (Date.now() - t0) - 10_000), channel: "whatsapp", model: verifyModel, thinkingBudget: Number.isFinite(askedThink) ? askedThink : undefined });
   if (!check.ok) {
     // שורת ההצגה הראשונה (INTRO_MARK) חייבת להישאר, אחרת בתור הבא טל יציג את עצמו שוב
     const introLine = data.reply.split("\n")[0];

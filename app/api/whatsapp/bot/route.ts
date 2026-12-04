@@ -38,6 +38,7 @@ import { productBySlug, productFacts, productsMentioned } from "../../../data/st
 import { SITE_OFFER } from "../../../data/site-offer";
 import { kitchenChatState, kitchenTurn, type KH } from "../../../lib/kitchen-bot";
 import { CUSTOMER_LINE_BOT } from "../../../lib/rali-line";
+import { feminineFirstPerson } from "../../../lib/rali-voice";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -533,9 +534,30 @@ export async function POST(req: NextRequest) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return NextResponse.json({ ok: false, error: "no gemini key" }, { status: 503 });
 
-  let data;
-  try { data = await askGemini(apiKey, `${SYSTEM}${whatsappRules(line)}\n\n# הקשר נוכחי\n${ctx.join("\n")}${facts ? `\n\n${facts}` : ""}`, conv); }
-  catch (e) { console.error("wa bot gemini", e instanceof Error ? e.message : e); return NextResponse.json({ ok: false, error: "gemini" }, { status: 200 }); }
+  // עד שלושה ניסיונות (4.12.2026): בבדיקה על יבש קריאה אחת מכעשר נכשלה בשגיאה חולפת של Gemini, ומול לקוח אמיתי זה
+  // אומר שהוא לא נענה. גם תשובה ריקה, או משפט הגיבוי של askGemini ("לא הצלחתי לנסח תשובה"), נחשבים כישלון ולא נשלחים.
+  let data: Awaited<ReturnType<typeof askGemini>> | undefined;
+  let geminiErr = "";
+  const fullSystem = `${SYSTEM}${whatsappRules(line)}\n\n# הקשר נוכחי\n${ctx.join("\n")}${facts ? `\n\n${facts}` : ""}`;
+  for (let attempt = 0; attempt < 3 && !data; attempt++) {
+    if (attempt) {
+      if (maxDuration * 1000 - (Date.now() - t0) < 26_000) break; // לא נשאר זמן לעוד טיוטה, בודק ושליחה
+      await new Promise((r) => setTimeout(r, attempt * 2000));
+    }
+    try {
+      const d = await askGemini(apiKey, fullSystem, conv, 18_000);
+      if (d.reply.trim() && !/^סליחה, לא הצלחתי לנסח תשובה/.test(d.reply.trim())) data = d;
+      else geminiErr = "empty reply";
+    } catch (e) { geminiErr = e instanceof Error ? e.message : String(e); }
+    if (!data) console.error("wa bot gemini", JSON.stringify({ attempt: attempt + 1, error: geminiErr.slice(0, 200) }));
+  }
+  if (!data) {
+    // הלקוח נשאר בלי תשובה: נרשם בטבלה של רלי, והכלי המקומי (rali-followup.js) מבקש מהבוט לנסות שוב אחרי 35 דקות
+    if (!dry && line === "customer" && !proactive && last.type === "incoming") {
+      await sheetUpsert({ phone, name: n.senderData?.senderName, status: "💬 הלקוח כתב: הבוט לא הצליח לענות, ינסה שוב", lastMessage: (textOf(last) || (last.typeMessage ? `[${last.typeMessage}]` : "")).slice(0, 300) }, Math.min(5000, Math.max(1000, maxDuration * 1000 - (Date.now() - t0) - 2000))).catch(() => false);
+    }
+    return NextResponse.json({ ok: false, error: "gemini", ...(dry ? { detail: geminiErr.slice(0, 200) } : {}) }, { status: 200 });
+  }
   // הבודק (רותם 16.10.2026): מודל חזק יותר בודק כל עובדה בטיוטה מול המפרט, הקטלוג וההקשר, ומתקן לפני השליחה.
   // תקציב: 25 שניות, אבל לא יותר ממה שנשאר עד maxDuration פחות 10 שניות לשליחה ולהתראות (אחרי debounce, היסטוריה וטיוטה)
   // ?dry=1&verifier=pro|flash&think=N: השוואה בין בודקים על אותה שיחה (רק בבדיקה על יבש)
@@ -560,7 +582,9 @@ export async function POST(req: NextRequest) {
     // 20.10.2026 (SC-035): "DS-KV6124-WBE1, 769 ₪" נקרא בווצאפ "1,769" (הספרה בסוף הדגם + פסיק), ועידן שאל "למה 1769?".
     // מילה בעברית בין הדגם למחיר מפרידה אותם.
     .map((p) => `${productName(p!)}${p!.price ? ` · מחיר ${p!.price.toLocaleString("he-IL")} ₪` : ""}:\n${SITE}/store/${p!.slug}`);
-  const body = data.reply.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,6}\s+/gm, "").replace(/^\s*[*-]\s+/gm, "• ").trim();
+  const cleaned = data.reply.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,6}\s+/gm, "").replace(/^\s*[*-]\s+/gm, "• ").trim();
+  // בקו של רלי: "אני בודק" / "מבין לגמרי" שחמקו מהמודל ומהבודק הופכים ללשון נקבה (app/lib/rali-voice.ts)
+  const body = line === "customer" ? feminineFirstPerson(cleaned) : cleaned;
   const text = [body, ...links].filter(Boolean).join("\n\n").slice(0, 3500);
 
   // התראה לרותם: שאלה שצריך אותו, או לקוח שמוכן לקנות. כלל 6: לא אותה התראה פעמיים בשעה, אלא אם יש עובדה חדשה.

@@ -38,7 +38,7 @@ import { productBySlug, productFacts, productsMentioned } from "../../../data/st
 import { SITE_OFFER } from "../../../data/site-offer";
 import { kitchenChatState, kitchenTurn, type KH } from "../../../lib/kitchen-bot";
 import { CUSTOMER_LINE_BOT } from "../../../lib/rali-line";
-import { feminineFirstPerson } from "../../../lib/rali-voice";
+import { feminineFirstPerson, humanChunks, typingMs } from "../../../lib/rali-voice";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -92,7 +92,8 @@ const RALI_VERIFY_NOTE = `
 - שורת ההצגה ("היי, אני רלי מ-Site-Control") רק כשההקשר אומר "עוד לא הצגת את עצמך". כשכתוב שכבר הוצגת, לא מוסיפים אותה, וזו לא בעיה שהיא חסרה.
 - לא משנים את לשון הפנייה ללקוח (זכר או נקבה) שבטיוטה.
 - שאלת האפיון (מי מתקין) חסרה: זו לא סיבה להחליף שאלת בירור אחרת שכבר בטיוטה. שאלה אחת בהודעה מספיקה; שאלת ההתקנה תישאל בהודעה הבאה.
-- עד שלושה מוצרים בתשובה זה בסדר, כשהלקוח ביקש חלופות או אמר שיקר לו.`; // הבוט מנהל שיחה שלמה בקו של רלי
+- עד שלושה מוצרים בתשובה זה בסדר, כשהלקוח ביקש חלופות או אמר שיקר לו.
+- התשובה בנויה מחלקים קצרים עם שורה ריקה ביניהם (כל חלק יוצא כהודעה נפרדת). כשמתקנים, שומרים על החלוקה הזאת: לא מאחדים לפסקה אחת ולא מאריכים.`; // הבוט מנהל שיחה שלמה בקו של רלי
 const INTRO_MARK = "העוזר הדיגיטלי של Site-Control";
 const STOCK_MARK = "📦 בדיקת מלאי:";
 const READY_MARK = "🟢 טל: לקוח מוכן לקנות";
@@ -199,6 +200,8 @@ const RALI_VOICE = `
 - לקוח שמבקש שיתקשרו אליו, או שואל אם אפשר לדבר: קודם מציעים בחום להמשיך כאן ("אפשר גם כאן בהתכתבות, זה בסדר מבחינתך? מה חשוב לך לדעת?") ושואלים את שאלת הבירור הבאה. רק אם הוא חוזר ומבקש שיחה, קובעים אותה בשעות שבהקשר.
 - שיחת טלפון היא לא ברירת המחדל ולא מציעים אותה בכל הודעה. מציעים אותה כשהלקוח חוזר ומבקש לדבר, כשצריך הצעת מחיר להתקנה, הנחה או כמות, או כשהלקוח מתלבט אחרי שכבר קיבל את כל המידע. שיחות טלפון רק בשעות שבהקשר ("שיחות טלפון עם רלי"): מציעים זמן רק בתוכן, ושואלים איזו שעה נוחה. לקוח שמבקש שעה מחוץ להן: אומרים בפשטות מתי כן אפשר, וממשיכים לעזור לו כאן בינתיים. אחרי שהלקוח אישר זמן: escalate "לחזור ל{שם} ב{יום ושעה}: {מה הוא רוצה, ומה כבר סוכם איתו}".
 - שאלה שאין עליה תשובה בקטלוג, בעובדות או בידע: לא מנחשים. "אני בודקת וחוזרת אליך {מתי, לפי ההקשר}", והשאלה המדויקת בשדה escalate. ממשיכים בינתיים בשאר השיחה, לא עוצרים אותה.
+- כותבים כמו בן אדם בווצאפ, לא כמו מערכת (רותם 4.12.2026: "שללקוח לא יגיע בבת אחת צ'אנק גדול של מילים... שזה יהיה כאילו בן אדם אמיתי כותב את זה... כשתי שורות, מחכה לתגובה שלו"). התשובה בנויה מ-2 עד 3 חלקים קצרים, עם שורה ריקה בין חלק לחלק: כל חלק נשלח ללקוח כהודעה נפרדת. חלק ראשון: פנייה קצרה בלבד ("היי אסף 🙂", ובפעם הראשונה "היי אסף, אני רלי מ-Site-Control 🙂"). אחריו חלק של משפט או שניים. ובסוף שאלה אחת קצרה, בחלק משלה. באמצע שיחה שכבר זורמת לא חוזרים על "היי": חלק או שניים בלבד. סך הכול עד 45 מילים (גובר על "עד 80 מילים" למעלה). לא שופכים את כל המידע בבת אחת: עונים על מה שנשאל ונותנים את הדבר הכי חשוב (איזה מוצר וכמה הוא עולה), ואת שאר הפרטים בתור הבא, אחרי שהלקוח ענה.
+- הלקוח כתב רק ברכה ("היי", "שלום", "בוקר טוב", "שבוע טוב"): עונים בברכה שמתאימה לשעה (היא בהקשר) ושואלים בפשטות מה הוא מחפש או במה אפשר לעזור. בלי מפרט ובלי מחיר עד שהוא אומר מה הוא רוצה.
 - גוף ראשון תמיד: את רלי. לא כותבים "רלי תחזור אליך", "רלי תתקשר" או "מישהו מהצוות יחזור": כותבים "אחזור אליך", "אתקשר אליך", "אבדוק". השם "רלי" מופיע רק בשורת ההצגה, ובתשובת הכנות למי ששואל אם זה בוט.
 - הודעה קולית, תמונה או קובץ (בשיחה הם מופיעים כ"[הודעה קולית]", "[תמונה]"): אי אפשר לשמוע או לראות אותם כאן, ולא מעמידים פנים שכן. עונים על מה שכן נכתב, ומוסיפים בפשטות: "לא הצלחתי להאזין להקלטה, אפשר לכתוב לי בכמה מילים?" (או "לא הצלחתי לפתוח את התמונה"). אם ההודעה האחרונה היא רק הקלטה או תמונה, בשדה escalate כותבים "הלקוח שלח הודעה קולית / תמונה שלא נבדקה".
 - בדיקת מלאי (stock_check) רק כשהלקוח שאל אם יש במלאי, שאל על זמן אספקה, או אמר שהוא רוצה לקנות. לא על שאלת מחיר או בקשת פרטים.
@@ -429,7 +432,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, skip: skipWhy });
   }
   // 5. תקרה יומית
-  const botToday = msgs.filter((m) => m.type === "outgoing" && m.sendByApi && textOf(m) && now - (m.timestamp || 0) < 24 * 3600).length;
+  // תור של הבוט = רצף הודעות מה-API (מ-4.12.2026 תשובה אחת בקו של רלי יוצאת בכמה הודעות קצרות), לא כל הודעה לחוד
+  let botToday = 0;
+  let inBotRun = false;
+  for (const m of msgs) {
+    const isBot = m.type === "outgoing" && Boolean(m.sendByApi) && Boolean(textOf(m));
+    if (isBot && !inBotRun && now - (m.timestamp || 0) < 24 * 3600) botToday++;
+    inBotRun = isBot;
+  }
   if (botToday >= (line === "customer" ? MAX_BOT_REPLIES_PER_DAY_CUSTOMER : MAX_BOT_REPLIES_PER_DAY) && !dry) return NextResponse.json({ ok: true, skip: "daily cap" });
 
   // השיחה כקלט לטל: נכנס = לקוח, יוצא (רותם או מערכת) = הצד שלנו. הודעות רצופות מאותו צד מאוחדות.
@@ -476,6 +486,11 @@ export async function POST(req: NextRequest) {
     ? (rotemWrote(ROTEM_HERE_MINUTES) ? "רלי כתבה בשיחה הזאת ב-30 הדקות האחרונות: רלי כאן. לא אומרים מתי היא תהיה זמינה." : "רלי לא כתבה בשיחה הזאת ב-30 הדקות האחרונות: אם צריך אותה, אומרים בכנות מתי היא זמינה לפי השעה.")
     : (rotemWrote(ROTEM_HERE_MINUTES) ? "רותם כתב בשיחה הזאת ב-30 הדקות האחרונות: רותם כאן. לא אומרים מתי הוא יהיה זמין." : "רותם לא כתב בשיחה הזאת ב-30 הדקות האחרונות: אם צריך אותו, אומרים בכנות מתי הוא זמין לפי השעה."));
   if (line === "customer") {
+    const hr = hourIL(nowDate);
+    const wd = il(nowDate, { weekday: "short" });
+    const greet = hr < 5 ? "" : hr < 12 ? "בוקר טוב" : hr < 17 ? "צהריים טובים" : "ערב טוב";
+    const weekNote = wd === "Sun" || (wd === "Sat" && hr >= 20) ? ' בתחילת השבוע אפשר גם "שבוע טוב".' : wd === "Fri" && hr < 16 ? ' ביום שישי אפשר לסיים ב"שבת שלום".' : "";
+    if (greet) ctx.push(`ברכה שמתאימה לשעה: "${greet}".${weekNote} משתמשים בה רק בתחילת שיחה או כשהלקוח פתח בברכה, לא בכל הודעה.`);
     const rali = raliHours(nowDate);
     ctx.push(`שיחות טלפון עם רלי: ${RALI_CALLS}. ${rali.open ? `עכשיו בתוך השעות (${rali.next}): אפשר להציע שיחה היום.` : `עכשיו מחוץ לשעות: השיחה הקרובה ${rali.next}.`} בווצאפ עונים בכל שעה.`);
     if (rest) ctx.push(`עכשיו שבת או חג: עונים כרגיל, אבל שיחת טלפון, בדיקת מלאי, הצעת מחיר להתקנה וחיוב יקרו רק ביום העבודה הבא (${rali.next}). לקוח שרוצה לשלם עכשיו: אוספים את הפרטים, אומרים שנחזור אליו ${rali.next} לסגירה, ובשדה escalate כותבים "לסגור ביום העבודה הבא: {מה קונה, כמות, מחיר האתר, איסוף או משלוח לאיזה יישוב, שם}" ולא "תשלום:".`);
@@ -600,7 +615,7 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: `${SYSTEM}${whatsappRules(line)}\n\n# הקשר נוכחי\n${ctx.join("\n")}${facts ? `\n\n${facts}` : ""}\n${conv.map((m) => m.content).join("\n")}` }] }] }),
     }).then((r) => r.json()).then((j) => Number(j?.totalTokens) || undefined).catch(() => undefined);
   }
-  if (dry) return NextResponse.json({ ok: true, dry: true, simulated: Boolean(sim), line, direct: directLead, wouldSkip: skipWhy || undefined, promptTokens, text, escalate: data.escalate, intent: data.intent, stock_check: data.stock_check, followUp: followUp?.step, alert: wantAlert ? (suppressed ? "suppressed (sent in the last hour)" : "would send") : "none", verifierAsk, lead_type: data.lead_type, install: data.install, verify: check, facts, ctx, build: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "local" });
+  if (dry) return NextResponse.json({ ok: true, dry: true, simulated: Boolean(sim), line, direct: directLead, wouldSkip: skipWhy || undefined, promptTokens, text, parts: line === "customer" ? humanChunks(body, links) : [text], escalate: data.escalate, intent: data.intent, stock_check: data.stock_check, followUp: followUp?.step, alert: wantAlert ? (suppressed ? "suppressed (sent in the last hour)" : "would send") : "none", verifierAsk, lead_type: data.lead_type, install: data.install, verify: check, facts, ctx, build: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "local" });
   // בקשת בדיקת מלאי: הודעה מסומנת לווצאפ של רותם (לעצמו). הכלי המקומי (stock-check.js) קורא אותה, שואל את עידן
   // בשעות העבודה שלו, ומחזיר את התשובה לכאן עם stockResult. רותם 5.10.2026: "לא להציק לו סתם, רק בשעות עבודה".
   // 7.10.2026: הסימון נשאר בקבוצה הפנימית (SC_GROUP), לא בקבוצת ההזמנות מול הספק. לספק יוצאת רק השאלה המנוסחת
@@ -621,7 +636,14 @@ export async function POST(req: NextRequest) {
     await sendWhatsAppId(SC_GROUP, `🤖 טל היה עונה ל-${localPhone(phone)}:\n\n${text}`);
     return NextResponse.json({ ok: true, mode: "dry" });
   }
-  const id = await sendWhatsAppId(phone, text, line);
+  // בקו של רלי התשובה יוצאת בכמה הודעות קצרות, עם "מקליד..." לפני כל אחת (GreenAPI שולח לפי הסדר)
+  const parts = line === "customer" ? humanChunks(body, links) : [text];
+  let id: string | null = null;
+  for (let i = 0; i < parts.length; i++) {
+    const sentId = await sendWhatsAppId(phone, parts[i], line, line === "customer" ? { typingTime: typingMs(parts[i]) } : undefined);
+    if (i === 0) id = sentId;
+    if (!sentId) break; // החיבור נפל באמצע: לא ממשיכים לשלוח חלקים בלי ההתחלה
+  }
   if (id && line === "customer" && !rest) {
     const esc = data.escalate.trim();
     const flags = [

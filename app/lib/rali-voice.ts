@@ -30,3 +30,33 @@ export function feminineFirstPerson(text: string): string {
     return lastAni >= 0 && !OTHER_SUBJECT.test(sentence.slice(lastAni, at)) ? ` ו${FEM[w]}` : m;
   })).join("");
 }
+
+// רותם 4.12.2026: "שללקוח לא יגיע בבת אחת צ'אנק גדול של מילים. שקודם כל יתחיל ב'היי אסף', ואז יעלה כזה כאילו הוא
+// כותב, ואז יהיה עוד 2 משפטים, אחר כך עוד כתיבה, ואז עוד 2 משפטים, שזה יהיה כאילו בן אדם אמיתי כותב את זה".
+// התשובה של הבוט נכתבת בחלקים קצרים עם שורה ריקה ביניהם, וכל חלק יוצא כהודעה נפרדת עם "מקליד..." לפניה.
+const SENTENCE_END = /(?<=[.!?…])\s+(?=\S)/;
+
+/** מחלק תשובה להודעות קצרות: לפי שורות ריקות; פסקה ארוכה מתחלקת לשני משפטים בהודעה. קישורי המוצרים יוצאים בהודעה אחת,
+ *  לפני השאלה שבסוף (כדי שהדבר האחרון שהלקוח רואה הוא השאלה). עד max הודעות טקסט, ועוד אחת לקישורים. */
+export function humanChunks(body: string, links: string[] = [], max = 4): string[] {
+  let parts = body.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).flatMap((p) => {
+    if (p.length <= 170) return [p];
+    const sentences = p.split(SENTENCE_END).map((x) => x.trim()).filter(Boolean);
+    if (sentences.length < 2) return [p];
+    const out: string[] = [];
+    for (let i = 0; i < sentences.length; i += 2) out.push(sentences.slice(i, i + 2).join(" "));
+    return out;
+  });
+  // יותר מדי חלקים: מאחדים את השניים שלפני האחרון, והחלק האחרון (בדרך כלל השאלה) נשאר לבד
+  while (parts.length > max) parts.splice(parts.length - 3, 2, `${parts[parts.length - 3]}\n${parts[parts.length - 2]}`);
+  const linkMsg = links.filter(Boolean).join("\n\n");
+  if (linkMsg) {
+    if (parts.length > 1 && /\?\s*$/.test(parts[parts.length - 1])) parts.splice(parts.length - 1, 0, linkMsg);
+    else parts.push(linkMsg);
+  }
+  if (!parts.length) parts = [body.trim()].filter(Boolean);
+  return parts.map((p) => p.slice(0, 3500));
+}
+
+/** כמה זמן "מקליד..." לפני הודעה: לפי האורך שלה, בין שנייה וחצי לשבע שניות */
+export const typingMs = (text: string): number => Math.max(1500, Math.min(7000, Math.round(900 + text.length * 40)));

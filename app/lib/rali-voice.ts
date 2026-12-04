@@ -34,6 +34,7 @@ export function feminineFirstPerson(text: string): string {
 // רותם 4.12.2026: "שללקוח לא יגיע בבת אחת צ'אנק גדול של מילים. שקודם כל יתחיל ב'היי אסף', ואז יעלה כזה כאילו הוא
 // כותב, ואז יהיה עוד 2 משפטים, אחר כך עוד כתיבה, ואז עוד 2 משפטים, שזה יהיה כאילו בן אדם אמיתי כותב את זה".
 // התשובה של הבוט נכתבת בחלקים קצרים עם שורה ריקה ביניהם, וכל חלק יוצא כהודעה נפרדת עם "מקליד..." לפניה.
+const GREETING_RE = /^(היי|הי |שלום|אהלן|בוקר טוב|בוקר אור|צהריים טובים|ערב טוב|שבוע טוב)/;
 const SENTENCE_END = /(?<=[.!?…])\s+(?=\S)/;
 
 /** מחלק תשובה להודעות קצרות: לפי שורות ריקות; פסקה ארוכה מתחלקת לשני משפטים בהודעה. קישורי המוצרים יוצאים בהודעה אחת,
@@ -51,7 +52,10 @@ export function humanChunks(body: string, links: string[] = [], max = 4): string
   while (parts.length > max) parts.splice(parts.length - 3, 2, `${parts[parts.length - 3]}\n${parts[parts.length - 2]}`);
   const linkMsg = links.filter(Boolean).join("\n\n");
   if (linkMsg) {
-    if (parts.length > 1 && /\?\s*$/.test(parts[parts.length - 1])) parts.splice(parts.length - 1, 0, linkMsg);
+    // לפני השאלה שבסוף, אבל לא מיד אחרי "היי אסף 🙂": כשיש רק פנייה ושאלה, הקישור יוצא אחרון
+    const endsWithQuestion = parts.length > 1 && /\?\s*$/.test(parts[parts.length - 1]);
+    const onlyGreetingBefore = parts.length === 2 && parts[0].length < 45 && GREETING_RE.test(parts[0]);
+    if (endsWithQuestion && !onlyGreetingBefore) parts.splice(parts.length - 1, 0, linkMsg);
     else parts.push(linkMsg);
   }
   if (!parts.length) parts = [body.trim()].filter(Boolean);

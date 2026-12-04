@@ -65,6 +65,7 @@ const HELD = " · מחכה ליום העבודה";
 // מישהו פנה אליו, שהוא דיבר איתו, מה הוא אמר לו, אם זה יקר לו, זה זול לו, שיציע לו חלופות"). יוצא מהקו של רלי למספר
 // של רותם, כמו העדכונים של בוט המטבחים (הודעה מהקו לעצמו לא מצלצלת). לא בשבת ובחג.
 const ROTEM_UPDATE_MARK = "🤖 Site-Control:";
+const CALL_ASK_RE = /תתקשר|להתקשר|שתתקשר|תחזרו אלי|תחזור אלי|תחזרי אלי|לדבר (איתך|אתך|איתכם|בטלפון|עם מישהו|עם נציג)|שיחת טלפון|אפשר (לדבר|שיחה)|מספר טלפון ש/;
 const PRICE_TALK_RE = /יקר|זול|תקציב|הנחה|מחיר טוב|עולה הרבה|יותר מדי|אפשר פחות|מבצע/;
 const SITE = "https://www.site-control-il.com";
 const DEBOUNCE_MS = 12_000;
@@ -480,6 +481,14 @@ export async function POST(req: NextRequest) {
     const noted = [raliStatus && raliStatus !== "חדש" ? `מצב "${raliStatus.slice(0, 40)}"` : "", raliNotes ? `הערות: "${raliNotes.slice(0, 300)}"` : ""].filter(Boolean).join(", ");
     if (noted) ctx.push(`רלי רשמה בטבלה על הלקוח הזה: ${noted}. ממשיכים בהתאם, ולא סותרים את מה שרלי סיכמה איתו.`);
   }
+  // לקוח שמבקש שיחה בפעם הראשונה: קודם מציעים להמשיך בהתכתבות (רותם 4.12.2026: "תגיד לו, כאן בהודעת ווצאפ אתה יכול
+  // לדבר, זה בסדר שנתכתב כאן"). בבדיקה על יבש הכלל שבהנחיות לבדו לא הספיק, והבוט קבע שיחה מיד; לכן זה נקבע כאן.
+  if (line === "customer" && !proactive && CALL_ASK_RE.test(lastUserText)) {
+    const offeredChat = msgs.some((m) => m.type === "outgoing" && /בהתכתבות/.test(textOf(m)));
+    ctx.push(offeredChat
+      ? "הלקוח חוזר ומבקש שיחת טלפון אחרי שכבר הצענו להמשיך בהתכתבות: קובעים שיחה לפי השעות שבהקשר, ושואלים איזו שעה נוחה לו."
+      : "הלקוח מבקש שיתקשרו אליו, בפעם הראשונה בשיחה הזאת: עוד לא קובעים שיחה ולא שואלים מתי נוח. עונים בחום שאפשר גם כאן (\"אפשר גם כאן בהתכתבות, זה בסדר מבחינתך?\"), ובאותה הודעה ממשיכים: עונים על מה ששאל או שואלים את שאלת הבירור הבאה. השדה escalate נשאר ריק.");
+  }
   if (handler === "טל") ctx.push("רלי החזירה את השיחה אליך (בטבלה): ממשיכים מאיפה שהיא הפסיקה, בלי לחזור על מה שהיא כבר אמרה.");
   const paid = PAID_RE.test(lastUserText);
   if (paid) ctx.push("הלקוח כתב ששילם או שסגר את העסקה: לא מוכרים יותר ולא מציעים תוספות. רק תודה קצרה, רותם ישלח את המסמך למייל, ובקשה לפרטים שחסרים למסמך (שם לחשבונית, ח.פ. אם זה עסק, מייל) אם עוד לא נמסרו. לא נוקבים סכום. escalate מתחיל ב\"נסגר:\".");
@@ -492,7 +501,7 @@ export async function POST(req: NextRequest) {
     // פולואפ לשיחה שהשתתקה באמצע (רותם 4.12.2026: "וגם יעשה פולו-אפים לבד"). הכלי המקומי שולח אחד, יום אחרי; ההמשך
     // (אחרי כמה ימים ואחרי שבועיים) נשאר של rali-reengage.js
     if (followUp.kind === "chat") {
-      steps[1] = "הלקוח לא ענה מאז ההודעה האחרונה שלנו, בערך יום. הודעת המשך אחת, קצרה וחמה, שמתייחסת למה שדיברנו עליו: מזכירים במשפט את ההמלצה או את השאלה שנשארה פתוחה, ומקלים עליו לענות (שאלה אחת פשוטה, או חלופה זולה יותר אם דיברנו על מחיר). בלי \"רק רציתי לבדוק\", בלי לחץ, בלי לחזור על כל המפרט, ובלי הצגה עצמית";
+      steps[1] = "הלקוח לא ענה מאז ההודעה האחרונה שלנו, בערך יום. הודעת המשך אחת, קצרה וחמה, שמתייחסת למה שדיברנו עליו: מזכירים במשפט את ההמלצה או את השאלה שנשארה פתוחה, ומקלים עליו לענות (שאלה אחת פשוטה, או חלופה זולה יותר אם דיברנו על מחיר). בלי \"רק רציתי לבדוק\", בלי \"אם יש לך שאלות אני כאן\", בלי לחץ, בלי לחזור על כל המפרט, ובלי הצגה עצמית. ההודעה נגמרת בשאלה אחת מסוימת שקל לענות עליה במילה או שתיים (למשל על המקום שרוצים לאבטח, או אם המחיר מתאים), ומזכירה רק מה שבאמת נאמר בשיחה: לא ממציאים \"אתר\", \"בית\" או פרט אחר שהלקוח לא כתב";
       steps[2] = "פולואפ אחרון: הודעה קצרה ומכבדת. אם זה לא מתאים כרגע זה בסדר גמור, ואת כאן כשירצה. לא שולחים אחרי זה יותר";
       steps[3] = steps[2];
     }
@@ -534,7 +543,10 @@ export async function POST(req: NextRequest) {
   const askedThink = dry ? Number(req.nextUrl.searchParams.get("think") ?? NaN) : NaN;
   const verifyModel = askedVerifier === "pro" ? VERIFY_MODEL : askedVerifier === "flash" ? MODEL : line === "customer" ? RALI_VERIFY_MODEL : VERIFY_MODEL;
   const check = await verifyReply(apiKey, { system: `${SYSTEM}${whatsappRules(line)}`, context: `${ctx.join("\n")}${line === "customer" ? RALI_VERIFY_NOTE : ""}`, facts, messages: conv, draft: data, timeoutMs: Math.min(25_000, maxDuration * 1000 - (Date.now() - t0) - 10_000), channel: "whatsapp", model: verifyModel, thinkingBudget: Number.isFinite(askedThink) ? askedThink : undefined });
-  if (!check.ok) {
+  // בקו של רלי תיקון של הבודק נכנס רק כשהוא מתקן משהו ממשי (עובדה, מדיניות, חסר). שכתוב "סגנון" בלבד של הבודק המהיר
+  // הרע תשובות בבדיקות על יבש (3-4.12.2026): מחק חלופות, והפך פולואפ ממוקד ל"אם יש לך שאלות, אני כאן".
+  const styleOnly = line === "customer" && check.issues.length > 0 && check.issues.every((i) => i.kind === "style");
+  if (!check.ok && !styleOnly) {
     // שורת ההצגה הראשונה (INTRO_MARK) חייבת להישאר, אחרת בתור הבא טל יציג את עצמו שוב
     const introLine = data.reply.split("\n")[0];
     data.reply = check.changed && data.reply.includes(introMark) && !check.reply.includes(introMark) ? `${introLine}\n${check.reply}` : check.reply;

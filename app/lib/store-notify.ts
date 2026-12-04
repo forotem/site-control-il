@@ -79,8 +79,10 @@ export async function greenApi<T = Record<string, unknown>>(method: string, body
 }
 
 /** הודעת ווצאפ. ברירת מחדל מהמספר העסקי של רותם (ops); ללקוחות: line="customer". מחזיר את מזהה ההודעה, או null */
-export async function sendWhatsAppId(to: string, message: string, line: Line = "ops"): Promise<string | null> {
-  const r = await greenApi<{ idMessage?: string }>("sendMessage", { chatId: chatIdOf(to), message }, undefined, line);
+export async function sendWhatsAppId(to: string, message: string, line: Line = "ops", opts?: { typingTime?: number }): Promise<string | null> {
+  // typingTime (אלפיות שנייה, 1000-20000): GreenAPI מציג ללקוח "מקליד..." לפני שההודעה יוצאת
+  const typingTime = opts?.typingTime ? Math.max(1000, Math.min(20000, Math.round(opts.typingTime))) : undefined;
+  const r = await greenApi<{ idMessage?: string }>("sendMessage", { chatId: chatIdOf(to), message, ...(typingTime ? { typingTime } : {}) }, undefined, line);
   return r?.idMessage || null;
 }
 

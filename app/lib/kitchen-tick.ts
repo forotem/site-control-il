@@ -75,7 +75,7 @@ export function kitchenChats(all: TM[], now: Date): Chat[] {
       lastIn, lastOut,
       raliWrote: after.some((m) => m.type === "outgoing" && m.sendByApi === false),
       raliAt: Math.max(0, ...after.filter((m) => m.type === "outgoing" && m.sendByApi === false).map((m) => m.timestamp || 0)),
-      botReplies: after.filter((m) => m.type === "outgoing" && m.sendByApi !== false && (m.timestamp || 0) > start.at + 5).length,
+      botReplies: after.filter((m, i) => m.type === "outgoing" && m.sendByApi !== false && (m.timestamp || 0) > start.at + 5 && !(i > 0 && after[i - 1].type === "outgoing" && after[i - 1].sendByApi !== false && (after[i - 1].timestamp || 0) > start.at + 5)).length,
       booked: bookedCall(msgs, now),
     });
   }

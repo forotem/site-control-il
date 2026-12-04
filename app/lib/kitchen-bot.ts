@@ -59,8 +59,15 @@
 //  - שאלה שאין עליה תשובה עוברת לרלי; היא עונה ב-Reply על ההודעה, והבדיקה המתוזמנת מעבירה את התשובה ללקוח דרך דני
 //    (raliAnswer). רלי מקבלת כל בוקר רשימה של מה שמחכה לה.
 //  - רלי כתבה בשיחה עם לקוח: דני שותק עשר דקות (לא לתמיד), קורא מה היא כתבה, וחוזר לשיחה.
+// גרסה 7 (רותם 4.12.2026: "יש פיצ'ר לגרין API שרואים שכותבים את ההודעות... שיהיה בהתחלה כתיבה של הודעה, כותב, ואז
+// הוא שולח. ושלא ישלח צ'אנקים גדולים מדי, שיחלק את זה לחלקים שבן אדם רגיל יכול לשלוח. הוא יכול להגיד, היי, השם של
+// הלקוח, נשלח את זה, ואחר כך אחרי כמה שניות כותב, ואז הודעה נוספת"):
+//  - כל תשובה ללקוח מתחלקת להודעות קצרות (humanParts): "היי דוד", "אני דני מצ'יינה סטיל", ואז משפט או שניים בכל הודעה.
+//    רשימת ההצעה (שורות ומחירים) נשארת הודעה אחת.
+//  - לפני כל הודעה הלקוח רואה "מקליד..." לפי אורך ההודעה (typingTime של GreenAPI, 1.2 עד 6 שניות).
+//  - התקרה היומית נספרת בתורות ולא בהודעות.
 import vm from "node:vm";
-import { CUSTOMER_WA, OPS_WA, sendWhatsAppFile, sendWhatsAppId } from "./store-notify";
+import { CUSTOMER_WA, OPS_WA, greenApi, sendWhatsAppFile, sendWhatsAppId } from "./store-notify";
 import { MODEL } from "./tal";
 import { CHAG, hourIL, il, restDay } from "./il-time";
 
@@ -197,7 +204,14 @@ export function kitchenChatState(msgs: KH[], now = new Date(), test = false, mor
   }
   if (restDay(now)) return { ok: false, why: "shabbat" };
   const dayStart = now.getTime() / 1000 - 24 * 3600;
-  const botToday = after.filter((m) => m.type === "outgoing" && m.sendByApi !== false && (m.timestamp || 0) > dayStart && textOf(m) && !textOf(m).includes(KITCHEN_PLAN_MARK)).length;
+  // תור של הבוט = רצף הודעות שלו בלי הודעה של הלקוח באמצע (תשובה אחת מתחלקת לכמה הודעות קצרות)
+  let botToday = 0, inBotTurn = false;
+  for (const m of after) {
+    if (m.type === "incoming") { inBotTurn = false; continue; }
+    if (m.sendByApi === false || !textOf(m) || textOf(m).includes(KITCHEN_PLAN_MARK)) continue;
+    if (!inBotTurn && (m.timestamp || 0) > dayStart) botToday++;
+    inBotTurn = true;
+  }
   if (botToday >= MAX_PER_DAY + (open.type === "outgoing" ? 1 : 0)) return { ok: false, why: "daily cap" }; // +1: כיתוב הכרטיס של הפתיחה
   return { ok: true, why: "" };
 }
@@ -281,6 +295,51 @@ function knowledge(P: Planner): string {
   const prices = P.UNITS.map((x) => x.price).filter(Boolean);
   const range = prices.length ? `## טווח מחירים\nיחידה אחת: מ-${P.fmt(Math.min(...prices))} עד ${P.fmt(Math.max(...prices))}, לפי הרוחב ומה שבפנים. מטבח שלם הוא סכום היחידות שבוחרים, ועוד התוספות והמשטח.\n\n` : "";
   return `${range}## יחידות (מזהה | שם | רוחב | מחיר | סוג | מה בפנים)\n${u}\n\n## גימורי דלתות (finish)\n${f}\n\n## משטחים (top)\n${t}\n\n## תוספות לתוך היחידות (כל אחת נכנסת לפי הדגל שלה)\n${a}. sink=true מוסיף כיור וברז לכל ארון כיור, grill=true מוסיף מנגל פחמים לכל תחנת מנגל, fridge=true מוסיף מקרר לכל נישת מקרר.${counters(P)}`;
+}
+
+/** שם פרטי שנראה כמו שם של אדם, לפנייה ("היי דוד"). "" כשזה כינוי, שם של עסק, מספר או סימנים */
+export function firstName(name?: string): string {
+  const all = String(name || "").trim();
+  const w = all.split(/\s+/)[0] || "";
+  if (all.split(/\s+/).length > 3 || !/^[\u05D0-\u05EAA-Za-z'׳]{2,12}$/.test(w) || /^(לקוח|רותם|admin|user|test)$/i.test(w)) return "";
+  return w;
+}
+/** מחלק תשובה להודעות קצרות, כמו שבן אדם כותב בווצאפ: פתיחה, ואז משפט או שניים בכל הודעה. רשימת ההצעה נשארת הודעה אחת,
+ *  ושורות הזיכרון ("נקבע: ...", "סגרנו על המטבח") נשארות שלמות. עד שש הודעות */
+export function humanParts(reply: string, name?: string): string[] {
+  const at = reply.indexOf("\n\n*ההצעה");
+  const head = at >= 0 ? reply.slice(0, at) : reply;
+  const quote = at >= 0 ? reply.slice(at).trim() : "";
+  const fixed = (t: string) => t.startsWith(BOOKED_MARK) || t.includes(CONFIRMED_MARK) || t.includes(NIGHT_MARK);
+  const parts: string[] = [];
+  for (const line of head.split("\n").map((l) => l.trim()).filter(Boolean)) {
+    if (line === `היי, אני ${BOT_SIGN}.`) { const n = firstName(name); parts.push(n ? `היי ${n}` : "היי", `אני ${BOT_SIGN}`); continue; }
+    if (fixed(line)) { parts.push(line); continue; }
+    let cur = "";
+    for (const sen of line.split(/(?<=[.?!])\s+/)) {
+      if (cur && (cur.length + sen.length > 140 || cur.endsWith("?"))) { parts.push(cur); cur = sen; } else cur = cur ? `${cur} ${sen}` : sen;
+    }
+    if (cur) parts.push(cur);
+  }
+  // יותר משש: מאחדים הודעות רגילות סמוכות, מהשלישית והלאה
+  for (let i = 2; parts.length + (quote ? 1 : 0) > 6 && i < parts.length - 1; ) {
+    if (!fixed(parts[i]) && !fixed(parts[i + 1])) parts.splice(i, 2, `${parts[i]} ${parts[i + 1]}`); else i++;
+  }
+  if (quote) parts.push(quote);
+  return parts.length ? parts : [reply];
+}
+/** שולח ללקוח את התשובה בהודעות קצרות, ולפני כל אחת "מקליד..." לפי האורך שלה. מחזיר את מזהה ההודעה הראשונה, או null
+ *  כשהיא לא יצאה. KITCHEN_SPLIT=0 (בדיקות): הודעה אחת, כמו קודם */
+async function sendHuman(to: string, reply: string, name?: string): Promise<string | null> {
+  if (process.env.KITCHEN_SPLIT === "0") return sendWhatsAppId(to, reply, "customer");
+  const chatId = `${to.replace(/\D/g, "")}@c.us`;
+  let first: string | null = null;
+  for (const [i, part] of humanParts(reply, name).entries()) {
+    const typingTime = part.includes("*ההצעה") ? 3000 : Math.max(1200, Math.min(6000, part.length * 45));
+    const r = await greenApi<{ idMessage?: string }>("sendMessage", { chatId, message: part, typingTime }, undefined, "customer", 30_000);
+    if (i === 0) { first = r?.idMessage || null; if (!first) return null; }
+  }
+  return first;
 }
 
 /** ההודעה האחת שיוצאת מחוץ לשעות: קיבלנו, מה ראינו שבחרת, מתי חוזרים, ואיך נוח לך. קבועה, בלי מודל */
@@ -442,7 +501,7 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
       const whoN = `${o.name || "לקוח"}, ${o.phone.replace(/^972(\d{2})/, "0$1-")}${o.test ? " (בדיקה)" : ""}`;
       const noteN = `🌙 מטבחי חוץ: ${whoN} כתב מחוץ לשעות (${KIND_HE[kind]}). דני שאל אם לדבר עכשיו או שיחזור אליו בבוקר.`;
       if (o.dry) return { sent: false, why: "dry", reply: text, kind, notes: [noteN], night: true };
-      if (!(await sendWhatsAppId(o.phone, text, "customer"))) return { sent: false, why: "send failed", reply: text };
+      if (!(await sendHuman(o.phone, text, o.name))) return { sent: false, why: "send failed", reply: text };
       await sendWhatsAppId(OPS_WA, o.phone === OPS_WA ? `[בדיקה, ההתראה שהייתה יוצאת]\n${noteN}` : noteN, "customer").catch(() => null);
       return { sent: true, reply: text, kind, notes: [noteN], night: true };
     }
@@ -621,7 +680,7 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
   const pc = pictureCode ? P.calc() : null;
   const caption = pc ? `${PICTURE_MARK}: ${pc.sh.mode === "line" ? `אורך ${pc.width} ס״מ` : `פינתי, ${pc.sh.legA} על ${pc.sh.legB} ס״מ`}, ${P.state.units.length === 1 ? "יחידה אחת" : `${P.state.units.length} יחידות`}, בערך ${P.fmt(pc.total)} לפי המחירון. זה מה שחיפשת? אם משהו לא מדויק, כתוב לי מה לשנות.` : "";
   if (o.dry) return { sent: false, why: "dry", reply, callTime, handoff: out.handoff, planCode, total, kind, notes, raliNotes, picture: pictureCode, caption, confirmed: isConfirmed };
-  const id = await sendWhatsAppId(to, reply, "customer");
+  const id = await sendHuman(to, reply, o.name);
   if (!id) return { sent: false, why: "send failed", reply };
   // לרותם: מהקו של רלי למספר של רותם (כמו ההודעה על ליד חדש)
   if (notes.length && to !== OPS_WA) await sendWhatsAppId(OPS_WA, notes.join("\n"), "customer").catch(() => null);

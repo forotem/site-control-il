@@ -525,7 +525,7 @@ export async function POST(req: NextRequest) {
   }
   if (teamAnswer) {
     const q = String(teamAnswer.question || "").replace(/\s+/g, " ").trim().slice(0, 300);
-    ctx.push(`${teamAnswer.from === "rotem" ? "רותם (המנהל)" : "רלי עצמה"} ענתה עכשיו על מה שהעברת אליה${q ? ` ("${q}")` : ""}. התשובה: """${String(teamAnswer.text).replace(/\s+/g, " ").trim().slice(0, 700)}""". מעבירים אותה ללקוח בגוף ראשון, כאילו בדקת בעצמך ("בדקתי: ..."), בלי לומר שמישהו אחר ענה, וממשיכים לצעד הבא במכירה. אם התשובה היא הודעה על פעולה ולא מידע (למשל "אני מתקשרת אליו" או "טופל"), לא ממציאים תוכן: מודיעים ללקוח רק מה שנכתב, או לא מוסיפים דבר מעבר לצעד הבא. מחיר או הנחה שכתובים בתשובה מחייבים. escalate נשאר ריק אלא אם עלתה שאלה חדשה.`);
+    ctx.push(`${teamAnswer.from === "rotem" ? "רותם (המנהל)" : "רלי עצמה"} ענתה עכשיו על מה שהעברת אליה${q ? ` ("${q}")` : ""}. התשובה: """${String(teamAnswer.text).replace(/\s+/g, " ").trim().slice(0, 700)}""". מעבירים אותה ללקוח בגוף ראשון, כאילו בדקת בעצמך ("בדקתי: ..."), בלי לומר שמישהו אחר ענה, וממשיכים לצעד הבא במכירה: ההודעה נגמרת בשאלה אחת או בהצעה להתקדם. אם התשובה היא הודעה על פעולה ולא מידע (למשל "אני מתקשרת אליו" או "טופל"), לא ממציאים תוכן: מודיעים ללקוח רק מה שנכתב, או לא מוסיפים דבר מעבר לצעד הבא. מחיר או הנחה שכתובים בתשובה מחייבים. escalate נשאר ריק אלא אם עלתה שאלה חדשה.`);
   }
   if (stockResult) {
     const sp = stockResult.slug ? productBySlug(stockResult.slug) : undefined;
@@ -593,7 +593,10 @@ export async function POST(req: NextRequest) {
   const verifierAsk = check.escalate.replace(/\s+/g, " ").trim();
   console.log("wa bot verify", JSON.stringify({ ok: check.ok, verified: check.verified, changed: check.changed, ms: check.ms, model: check.model, kinds: check.issues.map((i) => i.kind), error: check.error?.slice(0, 120) }));
 
-  const links = data.products.map((s) => productBySlug(s.trim().replace(/^\[|\]$/g, ""))).filter(Boolean).slice(0, 3)
+  const links = data.products.map((s) => productBySlug(s.trim().replace(/^\[|\]$/g, ""))).filter(Boolean)
+    // בקו של רלי קישור למוצר נשלח פעם אחת בשיחה (4.12.2026): בבדיקה על יבש אותו קישור חזר בכל תשובה, גם אחרי "היי"
+    .filter((p) => !(line === "customer" && msgs.some((m) => m.type === "outgoing" && textOf(m).includes(`/store/${p!.slug}`))))
+    .slice(0, 3)
     // 20.10.2026 (SC-035): "DS-KV6124-WBE1, 769 ₪" נקרא בווצאפ "1,769" (הספרה בסוף הדגם + פסיק), ועידן שאל "למה 1769?".
     // מילה בעברית בין הדגם למחיר מפרידה אותם.
     .map((p) => `${productName(p!)}${p!.price ? ` · מחיר ${p!.price.toLocaleString("he-IL")} ₪` : ""}:\n${SITE}/store/${p!.slug}`);

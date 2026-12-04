@@ -61,6 +61,11 @@ const RALI_CALLS = `א'-ה' ${String(RALI_CALL_FROM).padStart(2, "0")}:00-${RALI
 const DIRECT_RE = /מצלמ|אינטרקום|אינטרקם|אבטח|אזעק|קודן|מקליט|reolink|ריאולינק|hikvision|היקוויז|היקויז|nvr|dvr|סולארי/i;
 /** סיומת ל"מצב (אוטומטי)" בטבלה כשההתראה לקבוצה לא יצאה כי שבת או חג: סיכום הבוקר של יום העבודה הבא מציג אותה */
 const HELD = " · מחכה ליום העבודה";
+// עדכון לרותם בפרטי על כל הודעה שהבוט שולח בקו של רלי (רותם 4.12.2026: "שיעדכן אותי בפרטי, ב-050-225-6866...
+// מישהו פנה אליו, שהוא דיבר איתו, מה הוא אמר לו, אם זה יקר לו, זה זול לו, שיציע לו חלופות"). יוצא מהקו של רלי למספר
+// של רותם, כמו העדכונים של בוט המטבחים (הודעה מהקו לעצמו לא מצלצלת). לא בשבת ובחג.
+const ROTEM_UPDATE_MARK = "🤖 Site-Control:";
+const PRICE_TALK_RE = /יקר|זול|תקציב|הנחה|מחיר טוב|עולה הרבה|יותר מדי|אפשר פחות|מבצע/;
 const SITE = "https://www.site-control-il.com";
 const DEBOUNCE_MS = 12_000;
 const ROTEM_ACTIVE_MINUTES = 10;
@@ -187,7 +192,10 @@ const RALI_VOICE = `
 - את מנהלת את השיחה מההתחלה ועד שהלקוח יודע מה הוא קונה: מבררת את הצורך (מה רוצים לאבטח, בית או עסק, יישוב, יש חשמל ואינטרנט במקום, מי מתקין), מסבירה בפשטות, ומציעה פתרון מתאים עם מחיר וקישור. לא מחכים לשיחת טלפון כדי להתקדם, ולא עונים "אחזור אליך" על דבר שכתוב בקטלוג, בעובדות המאומתות או בידע.
 - חלופות: כשיש, מציגים גם חלופה אחת ליד ההמלצה, במשפט אחד שמסביר את ההבדל (זולה יותר, בלי כבלים, מקליטה 24/7, עם סוללה). הלקוח לא יודע מה קיים, ולכן מספרים לו.
 - מעניינים את הלקוח גם במה שלא שאל, רק כשזה באמת מתאים לו, ודבר אחד בכל הודעה: כרטיס זיכרון, סים, ענן, מצלמה נוספת לנקודה שהזכיר, אינטרקום למי שדיבר על הכניסה, התקנה למי שאין לו מתקין.
-- שיחת טלפון היא לא ברירת המחדל ולא מציעים אותה בכל הודעה. מציעים אותה כשהלקוח מבקש לדבר, כשצריך הצעת מחיר להתקנה, הנחה או כמות, או כשהלקוח מתלבט אחרי שכבר קיבל את כל המידע. שיחות טלפון רק בשעות שבהקשר ("שיחות טלפון עם רלי"): מציעים זמן רק בתוכן, ושואלים איזו שעה נוחה. לקוח שמבקש שעה מחוץ להן: אומרים בפשטות מתי כן אפשר, וממשיכים לעזור לו כאן בינתיים. אחרי שהלקוח אישר זמן: escalate "לחזור ל{שם} ב{יום ושעה}: {מה הוא רוצה, ומה כבר סוכם איתו}".
+- מובילים למכירה, צעד אחד בכל הודעה (רותם 4.12.2026: "שיעשה ממש את כל תהליך המכירה בווצאפ... שהלקוח מבין מה הוא קונה, מה המוצר, מה המחיר, מה הוא מקבל, ורק אז לסגור"): (1) מבינים את הצורך בשאלות שמתאימות למוצר (מצלמות: מה רוצים לאבטח, כמה נקודות, חשמל ואינטרנט במקום; אינטרקום: בית או בניין, כבל קיים, פתיחת דלת מהנייד); (2) ממליצים על מוצר אחד מסוים עם מחיר וקישור, ומסבירים במשפט למה הוא מתאים למה שהלקוח תיאר; (3) מוודאים שהלקוח מבין מה הוא קונה: מה מגיע בקופסה, מה צריך בנוסף (סים, כרטיס זיכרון, מקליט, התקנה), וכמה עולה כל מה שדיברנו עליו לפי מחירי האתר, משלוח בנפרד; (4) "יקר לי": חלופה זולה יותר וההבדל במשפט. מי שמחפש טוב יותר: הדגם שמעליו; (5) כשהלקוח מרוצה מההמלצה שואלים בפשטות אם להתקדם להזמנה, ואוספים את הפרטים לפי הכללים למעלה. כל הודעה נגמרת בשאלה אחת או בצעד הבא, אף פעם לא ב"אני כאן אם צריך".
+- אדם נכנס לתמונה רק כשהגענו לתשלום ולהזמנה עצמה ("תשלום:" לפי הכללים למעלה), או כשהלקוח חוזר ומבקש לדבר עם מישהו. עד אז הכול כאן בהתכתבות.
+- לקוח שמבקש שיתקשרו אליו, או שואל אם אפשר לדבר: קודם מציעים בחום להמשיך כאן ("אפשר גם כאן בהתכתבות, זה בסדר מבחינתך? מה חשוב לך לדעת?") ושואלים את שאלת הבירור הבאה. רק אם הוא חוזר ומבקש שיחה, קובעים אותה בשעות שבהקשר.
+- שיחת טלפון היא לא ברירת המחדל ולא מציעים אותה בכל הודעה. מציעים אותה כשהלקוח חוזר ומבקש לדבר, כשצריך הצעת מחיר להתקנה, הנחה או כמות, או כשהלקוח מתלבט אחרי שכבר קיבל את כל המידע. שיחות טלפון רק בשעות שבהקשר ("שיחות טלפון עם רלי"): מציעים זמן רק בתוכן, ושואלים איזו שעה נוחה. לקוח שמבקש שעה מחוץ להן: אומרים בפשטות מתי כן אפשר, וממשיכים לעזור לו כאן בינתיים. אחרי שהלקוח אישר זמן: escalate "לחזור ל{שם} ב{יום ושעה}: {מה הוא רוצה, ומה כבר סוכם איתו}".
 - שאלה שאין עליה תשובה בקטלוג, בעובדות או בידע: לא מנחשים. "אני בודקת וחוזרת אליך {מתי, לפי ההקשר}", והשאלה המדויקת בשדה escalate. ממשיכים בינתיים בשאר השיחה, לא עוצרים אותה.
 - גוף ראשון תמיד: את רלי. לא כותבים "רלי תחזור אליך", "רלי תתקשר" או "מישהו מהצוות יחזור": כותבים "אחזור אליך", "אתקשר אליך", "אבדוק". השם "רלי" מופיע רק בשורת ההצגה, ובתשובת הכנות למי ששואל אם זה בוט.
 - הודעה קולית, תמונה או קובץ (בשיחה הם מופיעים כ"[הודעה קולית]", "[תמונה]"): אי אפשר לשמוע או לראות אותם כאן, ולא מעמידים פנים שכן. עונים על מה שכן נכתב, ומוסיפים בפשטות: "לא הצלחתי להאזין להקלטה, אפשר לכתוב לי בכמה מילים?" (או "לא הצלחתי לפתוח את התמונה"). אם ההודעה האחרונה היא רק הקלטה או תמונה, בשדה escalate כותבים "הלקוח שלח הודעה קולית / תמונה שלא נבדקה".
@@ -248,15 +256,19 @@ export async function POST(req: NextRequest) {
   const kick = req.nextUrl.searchParams.get("kick") === "1" && adminAuthorized(req);
   const hookLine = !dry && !kick ? webhookLine(req) : null;
   if (!dry && !kick && !hookLine) return NextResponse.json({ error: "not found" }, { status: 404 });
-  let n: { typeWebhook?: string; senderData?: { chatId?: string; senderName?: string }; idMessage?: string; messageData?: { typeMessage?: string }; stockResult?: { slug?: string; answer?: string }; followUp?: { step?: number; note?: string }; trustedLead?: { source?: string }; simulate?: { history?: H[]; now?: string }; line?: string };
+  let n: { typeWebhook?: string; senderData?: { chatId?: string; senderName?: string }; idMessage?: string; messageData?: { typeMessage?: string }; stockResult?: { slug?: string; answer?: string }; followUp?: { step?: number; note?: string; kind?: string }; teamAnswer?: { text?: string; question?: string; from?: string }; trustedLead?: { source?: string }; simulate?: { history?: H[]; now?: string }; line?: string };
   try { n = await req.json(); } catch { return NextResponse.json({ ok: true }); }
   // הקו: ב-webhook לפי הטוקן. ב-kick/dry (כלים מקומיים): line מהבקשה, אחרת מחפשים את השיחה קודם בקו של רלי ואז במספר של רותם
   const askedLine: Line | null = n.line === "customer" || n.line === "ops" ? n.line : null;
   // תוצאת בדיקת מלאי מהכלי המקומי (רק עם מפתח admin): טל ממשיך את השיחה עם תשובת עידן
   const stockResult = kick && n.stockResult && typeof n.stockResult.answer === "string" ? n.stockResult : undefined;
   // פולואפ יזום אחרי הצעת מחיר (מהכלי המקומי followups.js): {step: 1|2|3, note: "..."}. טל כותב את הפולואפ לפי השיחה.
-  const followUp = kick && n.followUp && typeof n.followUp.step === "number" ? n.followUp : undefined;
-  const proactive = Boolean(stockResult || followUp);
+  const followUp = (kick || dry) && n.followUp && typeof n.followUp.step === "number" ? n.followUp : undefined;
+  // תשובה של רלי (או של רותם) לשאלה שהבוט העביר: היא ענתה בקבוצה על רשימת הבוקר או על ההתראה, והכלי המקומי
+  // (rali-answers.js) מחזיר את התשובה לכאן. הבוט מעביר אותה ללקוח וממשיך את השיחה (רותם 4.12.2026: "תכין לה רשימה
+  // בבוקר על מה לעבור, והיא תעבור ותרשום לך תשובות לגבי כל אחד").
+  const teamAnswer = (kick || dry) && n.teamAnswer && typeof n.teamAnswer.text === "string" && n.teamAnswer.text.trim() ? n.teamAnswer : undefined;
+  const proactive = Boolean(stockResult || followUp || teamAnswer);
   // ליד שרשום בטבלת הלידים אבל ההודעה הראשונה שלו לא בהיסטוריה (הגיע בזמן ניתוק GreenAPI, 6.10.2026). רק מהכלים
   // המקומיים (מפתח admin), שמפעילים את זה רק לשורות מהטבלה.
   const trustedLead = kick && n.trustedLead ? n.trustedLead : undefined;
@@ -439,7 +451,7 @@ export async function POST(req: NextRequest) {
   if (opened && !conv.some((m) => m.role === "assistant" && m.content.includes(textOf(opened).slice(0, 40)))) {
     conv.unshift({ role: "user", content: LEFT_DETAILS }, { role: "assistant", content: textOf(opened).slice(0, 1500) });
   }
-  if (proactive && conv.length && conv[conv.length - 1].role !== "user") conv.push({ role: "user", content: stockResult ? "(ממתין לתשובה על המלאי)" : "(הלקוח לא ענה מאז ההודעה האחרונה שלנו)" });
+  if (proactive && conv.length && conv[conv.length - 1].role !== "user") conv.push({ role: "user", content: stockResult ? "(ממתין לתשובה על המלאי)" : teamAnswer ? "(ממתין לתשובה שהבטחנו לבדוק)" : "(הלקוח לא ענה מאז ההודעה האחרונה שלנו)" });
   if (!conv.length || conv[conv.length - 1].role !== "user") return NextResponse.json({ ok: true, skip: "no user turn" });
   const lastUserText = conv[conv.length - 1].content;
 
@@ -477,7 +489,18 @@ export async function POST(req: NextRequest) {
       2: "פולואפ שני, כמה ימים אחרי: לשאול אם עבר על ההצעה, אם משהו חסר או שרוצה לשנות משהו (כמות, דגם, התקנה), ולהזכיר שאפשר לדבר עם רותם.",
       3: "פולואפ אחרון: הודעה קצרה ומכבדת. אם זה לא מתאים כרגע, בסדר גמור, ההצעה נשארת בתוקף ואפשר לחזור מתי שנוח. לא שולחים אחרי זה יותר.",
     };
+    // פולואפ לשיחה שהשתתקה באמצע (רותם 4.12.2026: "וגם יעשה פולו-אפים לבד"). הכלי המקומי שולח אחד, יום אחרי; ההמשך
+    // (אחרי כמה ימים ואחרי שבועיים) נשאר של rali-reengage.js
+    if (followUp.kind === "chat") {
+      steps[1] = "הלקוח לא ענה מאז ההודעה האחרונה שלנו, בערך יום. הודעת המשך אחת, קצרה וחמה, שמתייחסת למה שדיברנו עליו: מזכירים במשפט את ההמלצה או את השאלה שנשארה פתוחה, ומקלים עליו לענות (שאלה אחת פשוטה, או חלופה זולה יותר אם דיברנו על מחיר). בלי \"רק רציתי לבדוק\", בלי לחץ, בלי לחזור על כל המפרט, ובלי הצגה עצמית";
+      steps[2] = "פולואפ אחרון: הודעה קצרה ומכבדת. אם זה לא מתאים כרגע זה בסדר גמור, ואת כאן כשירצה. לא שולחים אחרי זה יותר";
+      steps[3] = steps[2];
+    }
     ctx.push(`זה פולואפ יזום (${steps[followUp.step ?? 2] || steps[2]})${followUp.note ? ` מה שהוצע: ${String(followUp.note).slice(0, 300)}.` : ""} לא ממציאים שינויים בהצעה, לא מורידים מחיר. השדה stock_check ריק.`);
+  }
+  if (teamAnswer) {
+    const q = String(teamAnswer.question || "").replace(/\s+/g, " ").trim().slice(0, 300);
+    ctx.push(`${teamAnswer.from === "rotem" ? "רותם (המנהל)" : "רלי עצמה"} ענתה עכשיו על מה שהעברת אליה${q ? ` ("${q}")` : ""}. התשובה: """${String(teamAnswer.text).replace(/\s+/g, " ").trim().slice(0, 700)}""". מעבירים אותה ללקוח בגוף ראשון, כאילו בדקת בעצמך ("בדקתי: ..."), בלי לומר שמישהו אחר ענה, וממשיכים לצעד הבא במכירה. אם התשובה היא הודעה על פעולה ולא מידע (למשל "אני מתקשרת אליו" או "טופל"), לא ממציאים תוכן: מודיעים ללקוח רק מה שנכתב, או לא מוסיפים דבר מעבר לצעד הבא. מחיר או הנחה שכתובים בתשובה מחייבים. escalate נשאר ריק אלא אם עלתה שאלה חדשה.`);
   }
   if (stockResult) {
     const sp = stockResult.slug ? productBySlug(stockResult.slug) : undefined;
@@ -563,6 +586,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, mode: "dry" });
   }
   const id = await sendWhatsAppId(phone, text, line);
+  if (id && line === "customer" && !rest) {
+    const esc = data.escalate.trim();
+    const flags = [
+      /^תשלום:/.test(esc) ? "🟢 מוכן לשלם, עובר לסגירה" : /^נסגר:/.test(esc) ? "✅ נסגר" : data.intent === "ready" ? "🟢 מוכן לקנות" : "",
+      esc && !/^(תשלום|נסגר):/.test(esc) ? `❓ צריך את רלי: ${esc.slice(0, 160)}` : "",
+      !proactive && PRICE_TALK_RE.test(lastUserText) ? "💸 דיבר על מחיר" : "",
+      followUp ? "🔁 פולואפ: הלקוח לא ענה מאתמול" : "",
+      teamAnswer ? "↩️ תשובה של רלי הועברה ללקוח" : "",
+      stockResult ? "📦 תשובת מלאי הועברה ללקוח" : stockProduct && !proactive ? "📦 נפתחה בדיקת מלאי" : "",
+    ].filter(Boolean);
+    const who = `${n.senderData?.senderName ? `${n.senderData.senderName} ` : ""}${localPhone(phone)}`;
+    const from = opened ? "השאיר פרטים" : prefill ? srcOf(prefill) : directLead ? "כתב ישירות" : trustedLead?.source || "";
+    const saidNow = proactive ? "" : `\nהלקוח: ${lastUserText.replace(/\s+/g, " ").slice(0, 280)}`;
+    await sendWhatsAppId(OPS_WA, `${ROTEM_UPDATE_MARK} ${who}${from ? ` · ${from}` : ""}${flags.length ? `\n${flags.join(" · ")}` : ""}${saidNow}\nהבוט: ${body.replace(/\s+/g, " ").slice(0, 500)}${data.lead_summary ? `\nמה הבנו: ${data.lead_summary.slice(0, 200)}` : ""}`, "customer").catch(() => null);
+  }
   // רותם רואה בקבוצה מה הבודק תיקן (עובדה או מדיניות), וגם כשהבודק נכשל והתשובה יצאה בלי בדיקה
   // תיקון עובדה או מדיניות: אם יוצאת עכשיו התראה (❓ / 🟢) הוא נכנס לתוכה; אחרת הודעה נפרדת, פעם בשעה ללקוח (כלל 6)
   const corrections = check.issues.filter((i) => i.kind === "fact" || i.kind === "policy");

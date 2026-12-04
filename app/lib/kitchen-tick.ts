@@ -144,12 +144,16 @@ export function planTick(all: TM[], now: Date, replies: RaliReply[] = []): TickP
 
   // 9. חוזר לשיחה אחרי רלי (רותם 4.12.2026): הלקוח כתב בתוך עשר הדקות שאחרי הודעה של רלי, ולכן דני לא ענה לו. עכשיו,
   // כשעברו עשר דקות מההודעה שלה ואף אחד לא ענה, דני קורא את השיחה (כולל מה שהיא כתבה) ועונה. עד שלוש שעות אחורה
+  // (4.12.2026, אחר כך) גם בלי רלי: הודעה של לקוח שנשארה עשר דקות בלי תשובה (תקלה רגעית אצל המודל או בווצאפ) נענית כאן.
+  // מה שהבוט לא עונה עליו בכוונה (העברה לרלי, תקרה יומית, הצעה ישנה) נעצר בבדיקת השיחה לפני התור
   for (const c of chats) {
     const li = c.lastIn;
-    if (!li || !c.raliAt || CLOSING.test(textOf(li).trim())) continue;
+    if (!li || CLOSING.test(textOf(li).trim())) continue;
     const ts = li.timestamp || 0;
-    if (ts < c.raliAt || ts - c.raliAt > RALI_PAUSE_MIN * 60 || (c.lastOut && (c.lastOut.timestamp || 0) > ts)) continue;
-    if (nowS - c.raliAt < RALI_PAUSE_MIN * 60 || nowS - ts > 3 * 3600) continue;
+    if ((c.lastOut && (c.lastOut.timestamp || 0) > ts) || nowS - ts > 3 * 3600) continue;
+    if (c.raliAt && nowS - c.raliAt < RALI_PAUSE_MIN * 60) continue;
+    const afterRali = c.raliAt > 0 && ts >= c.raliAt && ts - c.raliAt <= RALI_PAUSE_MIN * 60;
+    if (!afterRali && nowS - ts < 10 * 60) continue;
     plan.resume.push({ phone: c.phone, name: c.name });
   }
   // 7. התשובות של רלי (רותם 4.12.2026): Reply שלה על שאלה של דני, מ-48 השעות האחרונות, שעוד לא הועבר ללקוח. לא בלילה

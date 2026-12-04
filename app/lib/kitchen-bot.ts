@@ -66,6 +66,12 @@
 //    רשימת ההצעה (שורות ומחירים) נשארת הודעה אחת.
 //  - לפני כל הודעה הלקוח רואה "מקליד..." לפי אורך ההודעה (typingTime של GreenAPI, 1.2 עד 6 שניות).
 //  - התקרה היומית נספרת בתורות ולא בהודעות.
+// גרסה 8 (רותם 4.12.2026: "תמצא את החולשות ותתקן"). מהשיחה האמיתית של אותו בוקר (לקוח אחד, עשר דקות): רלי קיבלה חמש
+// פעמים "רוצה להתקדם להזמנה" וחמש שאלות חוזרות על תמונות, והבוט לא ידע לשלוח תמונה אמיתית או לומר אם יש מוצר בקטלוג.
+//  - תמונות אמיתיות: שלוש תמונות של מטבח נועם מורכב ותמונה של המנגל (JPEG באתר המטבחים, media/wa), נשלחות לפי send_photos.
+//  - רלי לא מקבלת אותה הודעה פעמיים: 🔥 פעם ביממה ללקוח, ושאלה דומה לשאלה שכבר נשלחה לא נשלחת שוב (dropRepeats).
+//  - כל הקטלוג של האתר בידע (שם ומחיר), כדי שהבוט יענה "יש" או "אין" בלי להעביר לרלי.
+//  - הודעה של לקוח שנשארה עשר דקות בלי תשובה (תקלה רגעית) נענית בבדיקה המתוזמנת הבאה (kitchen-tick.ts).
 import vm from "node:vm";
 import { CUSTOMER_WA, OPS_WA, greenApi, sendWhatsAppFile, sendWhatsAppId } from "./store-notify";
 import { MODEL } from "./tal";
@@ -102,6 +108,11 @@ export const KITCHEN_KEY_SHA256 = "957eff5ba76d16794719675b20dbaff82f3629141b0b2
 /** הכיתוב של תמונת המטבח שנשלחת לאישור, והשורה שנכתבת כשהלקוח אישר */
 export const PICTURE_MARK = "זה המטבח";
 export const CONFIRMED_MARK = "סגרנו על המטבח";
+/** תמונות אמיתיות לשליחה בווצאפ (JPEG באתר המטבחים), והכיתוב של הראשונה, שלפיו יודעים שכבר נשלחו בשיחה */
+const PHOTOS: Record<"kitchen" | "grill", { urls: string[]; caption: string; he: string }> = {
+  kitchen: { urls: ["kitchen-1.jpg", "kitchen-2.jpg", "kitchen-3.jpg"], caption: "מטבח נועם אמיתי, מורכב בגינה", he: "מטבח מורכב" },
+  grill: { urls: ["grill-1.jpg"], caption: "מנגל הפחמים על תחנת המנגל", he: "המנגל" },
+};
 /** אימוג'ים וסמלים: לא בהודעות ללקוח */
 const stripIcons = (t: string) => t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u{2700}-\u{27BF}\u{FE0F}\u{200D}\u{20E3}]/gu, "").replace(/[ \t]+\n/g, "\n").replace(/ {2,}/g, " ").trim();
 const SITE = (process.env.KITCHEN_SITE_URL || "https://chinasteel-kitchens.vercel.app").replace(/\/$/, "");
@@ -294,7 +305,7 @@ function knowledge(P: Planner): string {
   const a = [P.ADDONS.sink, P.ADDONS.tap, P.ADDONS.grill, P.FRIDGE].filter(Boolean).map((x) => `${x.name}: ${P.fmt(x.price)}${x.out ? " (לא במלאי)" : ""}`).join("; ");
   const prices = P.UNITS.map((x) => x.price).filter(Boolean);
   const range = prices.length ? `## טווח מחירים\nיחידה אחת: מ-${P.fmt(Math.min(...prices))} עד ${P.fmt(Math.max(...prices))}, לפי הרוחב ומה שבפנים. מטבח שלם הוא סכום היחידות שבוחרים, ועוד התוספות והמשטח.\n\n` : "";
-  return `${range}## יחידות (מזהה | שם | רוחב | מחיר | סוג | מה בפנים)\n${u}\n\n## גימורי דלתות (finish)\n${f}\n\n## משטחים (top)\n${t}\n\n## תוספות לתוך היחידות (כל אחת נכנסת לפי הדגל שלה)\n${a}. sink=true מוסיף כיור וברז לכל ארון כיור, grill=true מוסיף מנגל פחמים לכל תחנת מנגל, fridge=true מוסיף מקרר לכל נישת מקרר.${counters(P)}`;
+  return `${range}## יחידות (מזהה | שם | רוחב | מחיר | סוג | מה בפנים)\n${u}\n\n## גימורי דלתות (finish)\n${f}\n\n## משטחים (top)\n${t}\n\n## תוספות לתוך היחידות (כל אחת נכנסת לפי הדגל שלה)\n${a}. sink=true מוסיף כיור וברז לכל ארון כיור, grill=true מוסיף מנגל פחמים לכל תחנת מנגל, fridge=true מוסיף מקרר לכל נישת מקרר.${counters(P)}${catalogList(P)}`;
 }
 
 /** שם פרטי שנראה כמו שם של אדם, לפנייה ("היי דוד"). "" כשזה כינוי, שם של עסק, מספר או סימנים */
@@ -363,6 +374,20 @@ function counters(P: Planner): string {
   return `\n\n## דלפקים שלמים מוכנים (סדרות דניאל ועומר, מוצר אחד ולא יחידות מהמתכנן; רואים אותם באתר ב-${SITE}/#daniel)\n${rows.map((c) => `- ${c.name} | ${P.fmt(c.price)} | ${c.cat}${c.stock === false ? " | לא במלאי כרגע" : ""}`).join("\n")}\nאת אלה אי אפשר להכניס ל-plan_units. מציעים אותם במילים, עם המחיר והקישור, למי שרוצה פתרון מוכן, קטן או זול יותר.`;
 }
 
+/** שאר הקטלוג של האתר (לא יחידות המתכנן ולא הדלפקים השלמים): שם ומחיר, לפי קטגוריה. כדי לענות "יש" או "אין" */
+function catalogList(P: Planner): string {
+  const by = new Map<string, string[]>();
+  for (const c of P.CAT || []) {
+    if (!(c.price > 0) || /^דלפק שלם/.test(String(c.cat))) continue;
+    const k = String(c.cat || "אחר");
+    if (!by.has(k)) by.set(k, []);
+    by.get(k)!.push(`${String(c.name).slice(0, 70)}: ${P.fmt(c.price)}${c.stock === false ? " (לא במלאי)" : ""}`);
+  }
+  if (!by.size) return "";
+  const text = [...by].map(([k, v]) => `### ${k}\n${v.join("; ")}`).join("\n").slice(0, 14_000);
+  return `\n\n## שאר המוצרים בקטלוג של האתר (לא חלק מהמתכנן; מציעים במילים, עם המחיר, ורואים אותם ב-${SITE})\n${text}\nאת המוצרים האלה אי אפשר להכניס לתכנון או לסכום שלו: אומרים את המחיר, ושמוסיפים אותם להזמנה בשיחת הסגירה עם רלי. מוצר שלא מופיע כאן, לא ביחידות ולא בדלפקים: אין לנו אותו. אומרים שאין, בלי ask_rali.`;
+}
+
 const RULES = `אתה ${BOT_SIGN} (צוות מטבחי החוץ של China Steel: מורגל, יבואן, אולם תצוגה בראשון לציון). אתה כותב בווצאפ מהקו של הצוות, ללקוח של מטבחי החוץ. יש ארבעה סוגי שיחות, והסוג של השיחה הזאת כתוב למטה ב"סוג השיחה": לקוח שתכנן מטבח באתר והשאיר פרטים (שלחנו לו את ההדמיה והצעת המחיר); לקוח ששלח לנו בעצמו את ההצעה מהאתר; לקוח שהשאיר פרטים בטופס בלי לתכנן; ולקוח שכתב לנו מהכפתור הכללי באתר. אתה מנהל את המכירה עד הסוף: הסברים, התאמות ומשא ומתן. רלי מהצוות מתקשרת רק לשיחת הסגירה, כשהלקוח כבר סגור על המטבח ומוכן להזמין: בשיחה היא נותנת עוד הנחה קטנה, לוקחת פרטים לתשלום ומבצעת את ההזמנה.
 - כשהלקוח שלח את ההצעה מהאתר וזו התשובה הראשונה: מודים לו, אומרים שקיבלנו את התכנון, מתייחסים במשפט למה שבולט בו (למשל שהמטבח ארוך מהמקום שציין, יחידה שלא במלאי, או שמשטח הפורצלן בתשלום נפרד), שולחים לו את התמונה של התכנון (show_picture=true) ושואלים אם זה המטבח שהוא רוצה או שיש מה לשנות. לא חוזרים על כל השורות והמחירים: הם כבר אצלו.
 - כשאין ללקוח עדיין תכנון (טופס בלי תכנון, או הכפתור הכללי): עונים קצר על מה שכתב. אם הוא עוד לא כתב אורך, שואלים שתי שאלות בהודעה אחת: מה אורך המקום שבו המטבח יעמוד, ומה חייב להיות בו (כיור, מנגל, מקרר, כיריים, מגירות). ברגע שיש אורך ולפחות דבר אחד שהוא רוצה, לא שואלים עוד שאלות ולא שואלים שוב על האורך: בונים לו מיד הצעה ראשונה, שאפשר לשנות אחר כך. plan_changed=true עם התכנון המלא, ו-plan_space באורך המקום בס״מ (2 מטר = 200). מחברים את הרוחב של היחידות מהרשימה: הסכום חייב להיות קטן מהמקום או שווה לו, ומשתדלים למלא את רוב המקום (לפחות שלושה רבעים ממנו) ביחידות שימושיות. כל דבר שהלקוח ביקש במפורש נכנס לתכנון (כיריים, כירה או כירת צד = "ארון 80 לכיריים שלכם"; גריל או מנגל = "תחנת מנגל 81"; כיור = "ארון כיור 80"); אם לא הכל נכנס, מצמצמים קודם יחידה שהוא לא ביקש. בלי בקשה אחרת: plan_finish=black, plan_top=black, והתוספות לפי מה שביקש (plan_sink, plan_grill, plan_fridge). דבר שביקש ואין לנו (תנור, מנגל גז): אומרים שאין, ובונים את השאר. מי שמעדיף לתכנן לבד מקבל את הקישור ${SITE}. מי שכבר נתן שעה או מבקש שיתקשרו: קובעים שיחה, בלי לחקור אותו קודם.
@@ -377,7 +402,7 @@ const RULES = `אתה ${BOT_SIGN} (צוות מטבחי החוץ של China Steel
 לקוח שמבקש שיתקשרו אליו לפני שאישר את המטבח: אומרים פעם אחת, בנעימות, שאתה יכול לענות לו כאן על כל שאלה, ושרלי מתקשרת לסגירת ההזמנה. אם הוא עדיין רוצה שיחה, או שהוא לא רוצה להתכתב: לא מתווכחים, קובעים את השיחה. מיקוח על המחיר מנהלים כאן: מתאימים את המטבח לתקציב, ומזכירים שבשיחת הסגירה יש עוד הנחה קטנה. כל תשובה מסתיימת בצעד הבא, בשאלה אחת בלבד (מה האורך? זה המטבח? מתי נוח?). אחרי שנקבעה שיחה לא שואלים שוב מתי נוח.
 confirmed=true רק כשהלקוח כותב במפורש שזה המטבח שהוא רוצה ("כן", "זה זה", "מעולה, זה מה שאני רוצה") אחרי שראה את התכנון. שאלה, בקשה לשינוי או "אחשוב על זה" הם לא אישור.
 1. לתאם שיחה: הלקוח אומר מתי הוא פנוי. רלי עובדת בשעות עבודה רגילות: ימים א'-ה' 9:00-17:00, לא בשישי, בשבת ובחג. כשהלקוח נותן זמן שבתוך השעות, ממלאים call_at בפורמט YYYY-MM-DDTHH:MM לפי שעון ישראל (למשל 2026-12-01T10:00), ו-call_time בנוסח קצר (למשל "מחר ב-10:00"). ב-reply לא כותבים את היום והשעה: המערכת מוסיפה לתשובה שורת אישור עם היום והשעה המדויקים, אז מספיק "מעולה, רשמתי". זמן מחוץ לשעות: מציעים את הזמן הקרוב שבתוך השעות, ו-call_at ריק עד שהלקוח מסכים. "עכשיו" או "אפשר כבר עכשיו": call_time="עכשיו" ו-call_at ריק (המערכת בודקת אם רלי זמינה עכשיו). אם כבר נקבעה שיחה (ראו "שיחה שנקבעה" למטה): לא קובעים שוב ולא שואלים שוב מתי נוח; call_at ו-call_time ריקים, אלא אם הלקוח מבקש במפורש שעה אחרת.
-2. לענות על שאלות רק מתוך הידע למטה ומתוך ההצעה שלו. לפני כל משפט של עובדה בודקים שהיא כתובה למטה. מה שלא כתוב, לא עונים עליו בעצמך, גם לא "כן, אין בעיה": מה בדיוק האחריות מכסה, מחיר משלוח מדויק, מחיר הרכבה או התקנה, המידות של מכשיר של הלקוח, עמידות, משקל, מידות פנימיות. אומרים "את זה אני מבקש מרלי לבדוק, והיא תעדכן אותך", וממלאים ask_rali בשאלה. ask_rali רק כשכתבת ללקוח שרלי תבדוק או תשלח משהו; כשענית בעצמך מהידע (למשל "מנגל גז אנחנו לא מספקים"), ask_rali ריק. שאלה על מחירים בלי תכנון: נותנים את טווח המחירים מהידע. כשהלקוח שואל כמה דברים בהודעה אחת: עונים על כל מה שכן כתוב בידע (למשל התוספות והמחירים שלהן, אולם התצוגה שאפשר לבוא לראות בו את המוצרים), ורק את מה שלא כתוב מבקשים מרלי. גם בקשה לתמונות של מטבחים מורכבים אצל לקוחות או לסרטון: רלי שולחת, ask_rali="מבקש תמונות של מטבחים מורכבים". באתר ${SITE} יש תמונות והדמיה של כל יחידה.
+2. לענות על שאלות רק מתוך הידע למטה ומתוך ההצעה שלו. לפני כל משפט של עובדה בודקים שהיא כתובה למטה. מה שלא כתוב, לא עונים עליו בעצמך, גם לא "כן, אין בעיה": מה בדיוק האחריות מכסה, מחיר משלוח מדויק, מחיר הרכבה או התקנה, המידות של מכשיר של הלקוח, עמידות, משקל, מידות פנימיות. אומרים "את זה אני מבקש מרלי לבדוק, והיא תעדכן אותך", וממלאים ask_rali בשאלה. ask_rali רק כשכתבת ללקוח שרלי תבדוק או תשלח משהו; כשענית בעצמך מהידע (למשל "מנגל גז אנחנו לא מספקים"), ask_rali ריק. שאלה על מחירים בלי תכנון: נותנים את טווח המחירים מהידע. כשהלקוח שואל כמה דברים בהודעה אחת: עונים על כל מה שכן כתוב בידע (למשל התוספות והמחירים שלהן, אולם התצוגה שאפשר לבוא לראות בו את המוצרים), ורק את מה שלא כתוב מבקשים מרלי. בקשה לראות תמונות של מטבח אמיתי, מורכב, או "דוגמה": יש לך תמונות אמיתיות של מטבח נועם מורכב בגינה. ממלאים send_photos="kitchen", כותבים במשפט אחד שאתה שולח כמה תמונות, והמערכת שולחת אותן. תמונה של המנגל: send_photos="grill". על אלה לא ממלאים ask_rali. אם התמונות כבר נשלחו (ראו "תמונות אמיתיות" למטה), לא שולחים שוב: מפנים אליהן. סרטון, או תמונה של מוצר אחר: ask_rali. באתר ${SITE} יש תמונות והדמיה של כל יחידה.
 3. שינוי במטבח (אם המטבח יוצא ארוך מהמקום שהלקוח ציין, אומרים לו את זה ומציעים יחידה צרה יותר): כשהלקוח מבקש להוסיף, להוריד, להחליף יחידה, גימור, משטח או תוספת, ממלאים plan_changed=true ואת התכנון המלא החדש (plan_units לפי הסדר מימין לשמאל, רק מזהים מהרשימה; plan_finish; plan_top; plan_sink; plan_grill; plan_fridge). אל תכתוב מחירים של התכנון החדש בעצמך, ואל תפרט ב-reply את רשימת היחידות: המערכת מצרפת לתשובה את השורות, הסכום וקישור לתכנון ולהדמיה. ב-reply כותבים רק מה שינית, במשפט, או "בניתי לך הצעה ראשונה לפי מה שכתבת" כשזה התכנון הראשון. אם הבקשה לא ברורה (למשל "יותר ארוך" בלי מידה), שואלים שאלה אחת קודם.
 4. יקר לו: כשהלקוח כותב שהמחיר גבוה או יקר, או שואל אם יש משהו זול יותר: לא נותנים הנחה בעצמך ולא מתווכחים. אומרים שהמחיר הוא לפי המחירון ושבשיחה עם רלי נעשה לו עוד הנחה קטנה, ובונים לו עכשיו, באותה תשובה, גרסה קלה יותר של המטבח שלו (לא רק מציעים שאפשר): plan_changed=true עם תכנון זול יותר (קודם מורידים תוספות: plan_fridge=false, plan_grill=false; ואם צריך עוד, יחידה אחת בלבד פחות או יחידה צרה יותר. לא מורידים יותר מיחידה אחת ולא את מה שהוא ביקש במפורש), ואומרים במשפט מה הורדת ושאפשר להחזיר. ממלאים objection במה שהלקוח כתב. אם אין לו עדיין תכנון, שואלים מה התקציב ומה חייב להיות. לקוח שכותב "לא תודה" או שהוא לא מעוניין: מודים בקצרה, לא לוחצים, לא שואלים שוב על שיחה, ו-objection="לא מעוניין".
 5. תמונה: אינך רואה תמונות. כשכתוב [תמונה], מודים, אומרים שהצוות יסתכל עליה, ואם זו הפינה שבה המטבח יעמוד, שנכין לפיה תכנון. שואלים מה אורך הקיר אם עוד לא ידוע, וממשיכים כרגיל.
@@ -418,6 +443,7 @@ const schema = {
     show_picture: { type: "BOOLEAN" },
     confirmed: { type: "BOOLEAN" },
     night_wait: { type: "BOOLEAN" },
+    send_photos: { type: "STRING" },
     plan_changed: { type: "BOOLEAN" },
     plan_units: { type: "ARRAY", items: { type: "STRING" } },
     plan_finish: { type: "STRING" },
@@ -429,7 +455,7 @@ const schema = {
   },
   required: ["reply", "summary", "call_time", "handoff", "plan_changed"],
 };
-type Out = { reply: string; summary: string; call_time: string; call_at?: string; handoff: string; ask_rali: string; objection: string; ready: boolean; show_picture: boolean; confirmed: boolean; night_wait: boolean; plan_changed: boolean; plan_units?: string[]; plan_finish?: string; plan_top?: string; plan_sink?: boolean; plan_grill?: boolean; plan_fridge?: boolean; plan_space?: number };
+type Out = { reply: string; summary: string; call_time: string; call_at?: string; handoff: string; ask_rali: string; objection: string; ready: boolean; show_picture: boolean; confirmed: boolean; night_wait: boolean; send_photos: "" | "kitchen" | "grill"; plan_changed: boolean; plan_units?: string[]; plan_finish?: string; plan_top?: string; plan_sink?: boolean; plan_grill?: boolean; plan_fridge?: boolean; plan_space?: number };
 
 async function ask(apiKey: string, system: string, conv: { role: "user" | "model"; text: string }[], timeoutMs: number): Promise<Out> {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
@@ -447,7 +473,7 @@ async function ask(apiKey: string, system: string, conv: { role: "user" | "model
   const text: string = j?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
   const o = JSON.parse(text) as Partial<Out>;
   const line = (v: unknown) => String(v || "").replace(/\s+/g, " ").trim().slice(0, 200);
-  return { reply: String(o.reply || ""), summary: line(o.summary), call_time: String(o.call_time || ""), call_at: String(o.call_at || ""), handoff: line(o.handoff), ask_rali: line(o.ask_rali), objection: line(o.objection), ready: o.ready === true, show_picture: o.show_picture === true, confirmed: o.confirmed === true, night_wait: o.night_wait === true, plan_changed: o.plan_changed === true, plan_units: Array.isArray(o.plan_units) ? o.plan_units.map(String) : undefined, plan_finish: o.plan_finish, plan_top: o.plan_top, plan_sink: o.plan_sink, plan_grill: o.plan_grill, plan_fridge: o.plan_fridge, plan_space: typeof o.plan_space === "number" && o.plan_space >= 60 && o.plan_space <= 1500 ? Math.round(o.plan_space) : undefined };
+  return { reply: String(o.reply || ""), summary: line(o.summary), call_time: String(o.call_time || ""), call_at: String(o.call_at || ""), handoff: line(o.handoff), ask_rali: line(o.ask_rali), objection: line(o.objection), ready: o.ready === true, show_picture: o.show_picture === true, confirmed: o.confirmed === true, night_wait: o.night_wait === true, send_photos: o.send_photos === "kitchen" || o.send_photos === "grill" ? o.send_photos : "", plan_changed: o.plan_changed === true, plan_units: Array.isArray(o.plan_units) ? o.plan_units.map(String) : undefined, plan_finish: o.plan_finish, plan_top: o.plan_top, plan_sink: o.plan_sink, plan_grill: o.plan_grill, plan_fridge: o.plan_fridge, plan_space: typeof o.plan_space === "number" && o.plan_space >= 60 && o.plan_space <= 1500 ? Math.round(o.plan_space) : undefined };
 }
 
 /** תמלול של הודעה קולית מהלקוח (Gemini Flash, אותו מודל של הבוט). "" כשנכשל או כשהקובץ גדול מדי */
@@ -469,7 +495,25 @@ async function transcribe(apiKey: string, url: string, timeoutMs: number): Promi
   } catch { return ""; }
 }
 
-export type KitchenTurn = { sent: boolean; why?: string; reply?: string; callTime?: string; handoff?: string; planCode?: string; total?: number; kind?: KitchenKind; notes?: string[]; raliNotes?: string[]; picture?: string; caption?: string; confirmed?: boolean; pictureSent?: boolean; night?: boolean };
+/** מילים של שלוש אותיות ומעלה, להשוואה בין שתי שאלות */
+const words = (t: string) => new Set(t.split(/[^\u05D0-\u05EAA-Za-z0-9]+/).filter((w) => w.length >= 3));
+/** מוריד מההודעות לרלי את מה שהיא כבר קיבלה ביממה האחרונה על אותו לקוח: 🔥, ושאלה שדומה לשאלה שכבר נשלחה.
+ *  קורא את ההודעות שיצאו מהמספר של רותם אל הקו של רלי. אם הקריאה נכשלת, הכל נשלח */
+async function dropRepeats(raliNotes: string[], local: string): Promise<string[]> {
+  const recent = await greenApi<(KH & { chatId?: string })[]>("lastOutgoingMessages", undefined, { minutes: 1440 }, "ops", 8000);
+  if (!recent) return raliNotes;
+  const mine = recent.filter((m) => String(m.chatId || "") === `${CUSTOMER_WA}@c.us`).map(textOf).filter((t) => t.includes(local));
+  return raliNotes.filter((n) => {
+    if (n.startsWith("🔥")) return !mine.some((t) => t.startsWith("🔥"));
+    if (n.startsWith("💬")) {
+      const q = words(n.split("\n")[0]);
+      return !mine.some((t) => { if (!t.startsWith("💬")) return false; const w = words(t.split("\n")[0]); let both = 0; q.forEach((x) => { if (w.has(x)) both++; }); return both / Math.max(1, Math.min(q.size, w.size)) >= 0.7; });
+    }
+    return true;
+  });
+}
+
+export type KitchenTurn = { sent: boolean; why?: string; reply?: string; callTime?: string; handoff?: string; planCode?: string; total?: number; kind?: KitchenKind; notes?: string[]; raliNotes?: string[]; picture?: string; caption?: string; confirmed?: boolean; pictureSent?: boolean; night?: boolean; photos?: string };
 
 /** תור אחד של הבוט: קורא את השיחה, עונה, ומודיע לרותם ולרלי על מה שקרה.
  *  dry: מחזיר את התשובה וההתראות בלי לשלוח (בדיקות). test: השיחה היא של רותם עם הקו של רלי ("בדיקה" בתחילת כל הודעה) */
@@ -532,11 +576,12 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
   const lastText = lastIn ? (heard.get(lastIn) || said(lastIn)) : "";
 
   const booked = bookedCall(o.msgs, now);
+  const photosSent = (k: "kitchen" | "grill") => o.msgs.some((m) => m.type === "outgoing" && (m.timestamp || 0) >= (open.timestamp || 0) && textOf(m).includes(PHOTOS[k].caption));
   const conf = kitchenConfirmed(o.msgs);
   const when = il(now, { weekday: "long", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }, "he-IL");
   const kindLine = { card: "הלקוח תכנן מטבח באתר והשאיר פרטים; שלחנו לו את ההדמיה והצעת המחיר.", quote: "הלקוח שלח לנו בעצמו את ההצעה מהאתר.", form: "הלקוח השאיר פרטים בטופס באתר בלי לתכנן מטבח; שלחנו לו הודעת פתיחה ששואלת מתי להתקשר.", ad: "הלקוח כתב לנו מהכפתור הכללי באתר מטבחי החוץ, בלי תכנון." }[kind];
   const nowIso = `${il(now, { year: "numeric", month: "2-digit", day: "2-digit" }, "en-CA")}T${String(hourIL(now)).padStart(2, "0")}:${il(now, { minute: "2-digit" }).padStart(2, "0")}`;
-  const system = `${RULES}\n\n# עכשיו\n${when} (שעה ${hourIL(now)} בישראל). בפורמט של call_at: ${nowIso}. "עוד שעה" או "בעוד שעתיים" מחשבים מהזמן הזה.${o.name ? ` השם בווצאפ: ${o.name}.` : ""}\n\n# סוג השיחה\n${kindLine}\n\n# שיחה שנקבעה\n${booked ? `כבר נקבעה: ${booked.label}. ${booked.past ? "הזמן הזה כבר עבר, וייתכן שרלי כבר דיברה איתו: לא מזכירים את מועד השיחה ולא כותבים שהיא עוד תהיה. אם הלקוח כותב שלא התקשרו אליו, מתנצלים, ממלאים ask_rali, ואפשר לקבוע שעה חדשה אם הוא נותן אחת." : "הזמן הזה עוד לא הגיע."} לא קובעים שוב.` : "עוד לא נקבעה שיחה."}${o.raliAnswer ? ANSWER : o.morning ? MORNING : o.followup ? FOLLOWUP : night ? NIGHT : ""}\n\n# אישור המטבח\n${conf.confirmed ? "הלקוח כבר אישר שזה המטבח שלו. לא שואלים שוב; אם עוד לא נקבעה שיחה, שואלים מתי נוח." : conf.asked ? "הלקוח קיבל את התכנון ועוד לא אישר אותו." : "הלקוח עוד לא ראה תכנון לאישור."}\n\n# המטבח שלו עכשיו${before ? ` (קוד ${code})\n${before.text}` : "\nאין לו עדיין תכנון."}\n\n# ידע\n${knowledge(P)}`;
+  const system = `${RULES}\n\n# עכשיו\n${when} (שעה ${hourIL(now)} בישראל). בפורמט של call_at: ${nowIso}. "עוד שעה" או "בעוד שעתיים" מחשבים מהזמן הזה.${o.name ? ` השם בווצאפ: ${o.name}.` : ""}\n\n# סוג השיחה\n${kindLine}\n\n# שיחה שנקבעה\n${booked ? `כבר נקבעה: ${booked.label}. ${booked.past ? "הזמן הזה כבר עבר, וייתכן שרלי כבר דיברה איתו: לא מזכירים את מועד השיחה ולא כותבים שהיא עוד תהיה. אם הלקוח כותב שלא התקשרו אליו, מתנצלים, ממלאים ask_rali, ואפשר לקבוע שעה חדשה אם הוא נותן אחת." : "הזמן הזה עוד לא הגיע."} לא קובעים שוב.` : "עוד לא נקבעה שיחה."}${o.raliAnswer ? ANSWER : o.morning ? MORNING : o.followup ? FOLLOWUP : night ? NIGHT : ""}\n\n# אישור המטבח\n${conf.confirmed ? "הלקוח כבר אישר שזה המטבח שלו. לא שואלים שוב; אם עוד לא נקבעה שיחה, שואלים מתי נוח." : conf.asked ? "הלקוח קיבל את התכנון ועוד לא אישר אותו." : "הלקוח עוד לא ראה תכנון לאישור."}\n\n# תמונות אמיתיות\n${(["kitchen", "grill"] as const).map((k) => `${PHOTOS[k].he}: ${photosSent(k) ? "כבר נשלחו לו" : "עוד לא נשלחו"}`).join(". ")}.\n\n# המטבח שלו עכשיו${before ? ` (קוד ${code})\n${before.text}` : "\nאין לו עדיין תכנון."}\n\n# ידע\n${knowledge(P)}`;
   let out: Out;
   const tryAsk = () => ask(apiKey, system, conv, Math.max(5000, Math.min(25_000, o.budgetMs - (Date.now() - t0) - 6000)));
   try { out = await tryAsk(); }
@@ -679,9 +724,22 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
   // הכיתוב של התמונה נכתב כאן, מהתכנון עצמו
   const pc = pictureCode ? P.calc() : null;
   const caption = pc ? `${PICTURE_MARK}: ${pc.sh.mode === "line" ? `אורך ${pc.width} ס״מ` : `פינתי, ${pc.sh.legA} על ${pc.sh.legB} ס״מ`}, ${P.state.units.length === 1 ? "יחידה אחת" : `${P.state.units.length} יחידות`}, בערך ${P.fmt(pc.total)} לפי המחירון. זה מה שחיפשת? אם משהו לא מדויק, כתוב לי מה לשנות.` : "";
-  if (o.dry) return { sent: false, why: "dry", reply, callTime, handoff: out.handoff, planCode, total, kind, notes, raliNotes, picture: pictureCode, caption, confirmed: isConfirmed };
+  const photos = out.send_photos && !out.handoff && !photosSent(out.send_photos) ? out.send_photos : "";
+  if (photos) notes.push(`📷 מטבחי חוץ: דני שלח ל${who} תמונות אמיתיות (${PHOTOS[photos].he}).`);
+  if (o.dry) return { sent: false, why: "dry", reply, callTime, handoff: out.handoff, planCode, total, kind, notes, raliNotes, picture: pictureCode, caption, confirmed: isConfirmed, photos };
   const id = await sendHuman(to, reply, o.name);
   if (!id) return { sent: false, why: "send failed", reply };
+  if (photos) for (const [i, f] of PHOTOS[photos].urls.entries()) await greenApi("sendFileByUrl", { chatId: `${to.replace(/\D/g, "")}@c.us`, urlFile: `${SITE}/media/wa/${f}`, fileName: f, caption: i === 0 ? PHOTOS[photos].caption : "" }, undefined, "customer", 20_000);
+  // רלי לא מקבלת אותה הודעה פעמיים (4.12.2026: חמש פעמים "רוצה להתקדם להזמנה" על אותו לקוח בעשר דקות)
+  if (!o.test && raliNotes.length) {
+    const kept = await dropRepeats(raliNotes, local);
+    if (kept.length !== raliNotes.length) {
+      const hot = raliNotes.some((x) => x.startsWith("🔥")) && !kept.some((x) => x.startsWith("🔥")), ask = raliNotes.some((x) => x.startsWith("💬")) && !kept.some((x) => x.startsWith("💬"));
+      for (let i = notes.length - 1; i >= 0; i--) if ((hot && notes[i].startsWith("🔥")) || (ask && notes[i].startsWith("❓"))) notes.splice(i, 1);
+      if (!notes.length && out.summary) notes.push(`💬 מטבחי חוץ: ${who}: ${out.summary}`);
+      raliNotes.splice(0, raliNotes.length, ...kept);
+    }
+  }
   // לרותם: מהקו של רלי למספר של רותם (כמו ההודעה על ליד חדש)
   if (notes.length && to !== OPS_WA) await sendWhatsAppId(OPS_WA, notes.join("\n"), "customer").catch(() => null);
   else if (notes.length) await sendWhatsAppId(OPS_WA, `[בדיקה, ההתראה שהייתה יוצאת]\n${notes.join("\n")}`, "customer").catch(() => null);
@@ -696,7 +754,7 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
     if (jpg) pictureSent = Boolean(await sendWhatsAppFile(to, jpg, "kitchen.jpg", "image/jpeg", caption, "customer").catch(() => null));
     if (!pictureSent) await sendWhatsAppId(OPS_WA, `${o.test ? "[בדיקה] " : ""}🖼✖ מטבחי חוץ: התמונה של המטבח לא נשלחה ל${who} (הציור לא הספיק או נכשל). הקישור לתכנון נמצא אצלו בתשובה.`, "customer").catch(() => null);
   }
-  return { sent: true, reply, callTime, handoff: out.handoff, planCode, total, kind, notes, raliNotes, picture: pictureCode, caption, confirmed: isConfirmed, pictureSent };
+  return { sent: true, reply, callTime, handoff: out.handoff, planCode, total, kind, notes, raliNotes, picture: pictureCode, caption, confirmed: isConfirmed, pictureSent, photos };
 }
 
 /** ההודעה לרלי: מי, מתי, מה תכנן, וקישור ליומן */

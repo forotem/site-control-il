@@ -170,7 +170,7 @@ export async function verifyReply(apiKey: string, o: { system: string; context: 
   }
 }
 
-export async function askGemini(apiKey: string, system: string, messages: Msg[]): Promise<Out> {
+export async function askGemini(apiKey: string, system: string, messages: Msg[], timeoutMs?: number): Promise<Out> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
   const body = {
     systemInstruction: { parts: [{ text: system }] },
@@ -183,7 +183,8 @@ export async function askGemini(apiKey: string, system: string, messages: Msg[])
       thinkingConfig: { thinkingBudget: 0 },
     },
   };
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify(body) });
+  // timeoutMs (נתיב הבוט בווצאפ): קריאה שנתקעת לא אוכלת את כל זמן הריצה, כדי שיישאר זמן לניסיון נוסף
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey }, body: JSON.stringify(body), ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}) });
   if (!res.ok) throw new Error(`gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const json = await res.json();
   const text: string = json?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";

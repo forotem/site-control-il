@@ -15,7 +15,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "crypto";
 import { CUSTOMER_WA, ELI_WA, IDAN_WA, OPS_WA, customerLineReady, greenApi, israeliMobile, sendWhatsAppFile, sendWhatsAppId } from "../../../lib/store-notify";
 import { il, restDay } from "../../../lib/il-time";
-import { KITCHEN_KEY_SHA256, KITCHEN_PLAN_MARK } from "../../../lib/kitchen-bot";
+import { KITCHEN_FORM_MARK, KITCHEN_KEY_SHA256, KITCHEN_PLAN_MARK, NIGHT_MARK, offHours } from "../../../lib/kitchen-bot";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,6 +31,11 @@ const OPENING = `היי, כאן רלי ${OPEN_MARK}. ראיתי שהשארת פ�
 const OPENING_PLAN = (code: string) => `היי, כאן רלי ${OPEN_MARK}. ${KITCHEN_PLAN_MARK}, אז הנה ההדמיה והצעת המחיר שלו.${code ? `\nקוד התכנון: ${code}` : ""}`;
 const planCodeOf = (v: unknown) => (typeof v === "string" && /^[0-9A-Za-z.\-~]{3,160}$/.test(v) ? v : "");
 const CARD_CAPTION = "מתי נוח לך שאתקשר לעבור על זה יחד? ואם תרצה לשנות משהו במטבח או במחיר, אפשר לכתוב לי כאן.";
+// מחוץ לשעות (20:00 עד 8:00, רותם 4.12.2026): הפתיחה יוצאת בשם דני ושואלת אם לדבר עכשיו או שיחזור בבוקר. שורת הבוקר
+// (NIGHT_MARK) היא מה שמפעיל את תור הבוקר של דני למי שלא ענה (app/lib/kitchen-tick.ts)
+const NIGHT_OPENING = `היי, אני דני ${OPEN_MARK}. ${KITCHEN_FORM_MARK}.\nאם נוח לך אפשר לדבר כבר עכשיו כאן בווצאפ, בכתב או בהודעה קולית. ואם עדיף לך, ${NIGHT_MARK}. מה נוח לך?`;
+const NIGHT_OPENING_PLAN = (code: string) => `היי, אני דני ${OPEN_MARK}. ${KITCHEN_PLAN_MARK}, אז הנה ההדמיה והצעת המחיר שלו.${code ? `\nקוד התכנון: ${code}` : ""}`;
+const NIGHT_CARD_CAPTION = `אם נוח לך אפשר לדבר כבר עכשיו כאן בווצאפ, ואם תרצה לשנות משהו במטבח, כתוב לי. ואם עדיף לך, ${NIGHT_MARK}.`;
 const PER_DAY = 8;
 /** הכרטיס מאתר המטבחים: JPEG ב-data URL, עד ~1MB. null אם אין או שזה לא JPEG תקין */
 function cardOf(v: unknown): Uint8Array | null {
@@ -77,10 +82,11 @@ async function sendKitchenOpening(phone: string, card: Uint8Array | null = null,
 /** שולח את הפתיחה: עם כרטיס = טקסט + הכרטיס; בלי = ההודעה הקבועה. אם הכרטיס נכשל, הטקסט כבר יצא, אז הסטטוס אומר את זה */
 async function deliver(mobile: string, card: Uint8Array | null, prefix = "", code = ""): Promise<{ sent: boolean; status: string }> {
   const at = il(new Date(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }, "en-GB").replace(",", "");
-  const id = await sendWhatsAppId(mobile, card ? OPENING_PLAN(code) : OPENING, "customer");
+  const late = offHours(new Date());
+  const id = await sendWhatsAppId(mobile, card ? (late ? NIGHT_OPENING_PLAN(code) : OPENING_PLAN(code)) : late ? NIGHT_OPENING : OPENING, "customer");
   if (!id) return { sent: false, status: `${prefix}לא נשלחה: שגיאה בווצאפ. לכתוב ללקוח ידנית` };
   if (!card) return { sent: true, status: `${prefix}נשלחה ${at}` };
-  const cardId = await sendWhatsAppFile(mobile, card, "kitchen.jpg", "image/jpeg", CARD_CAPTION, "customer");
+  const cardId = await sendWhatsAppFile(mobile, card, "kitchen.jpg", "image/jpeg", late ? NIGHT_CARD_CAPTION : CARD_CAPTION, "customer");
   return { sent: true, status: cardId ? `${prefix}נשלחה ${at}, עם ההדמיה והצעת המחיר` : `${prefix}נשלחה ${at}, אבל הכרטיס עם ההדמיה לא יצא. לשלוח ללקוח ידנית` };
 }
 

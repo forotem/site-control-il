@@ -7,13 +7,13 @@ import { kitchenTick } from "../../../../lib/kitchen-tick";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 300; // 60 עד 4.12.2026: תורות הבוקר של דני, עם תמונה, לוקחים עד דקה כל אחד
 
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   const ok = secret ? req.headers.get("authorization") === `Bearer ${secret}` : /^vercel-cron\//.test(req.headers.get("user-agent") || "");
   if (!ok) return NextResponse.json({ error: "not found" }, { status: 404 });
-  const r = await kitchenTick().catch((e) => { console.error("kitchen tick", e instanceof Error ? e.message : e); return { ok: false, why: "error", sent: 0 }; });
+  const r = await kitchenTick({ budgetMs: maxDuration * 1000 - 10_000 }).catch((e) => { console.error("kitchen tick", e instanceof Error ? e.message : e); return { ok: false, why: "error", sent: 0 }; });
   if (!r.ok) console.warn("kitchen tick:", r.why);
   return NextResponse.json({ ok: r.ok, sent: r.sent || 0 });
 }

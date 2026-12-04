@@ -4,13 +4,33 @@
 //  2. שעתיים אחרי שעת השיחה, אם רלי לא כתבה בשיחה עם הלקוח: שאלה אחת, "דיברת איתו? מה יצא?". היא עונה לרותם בווצאפ.
 //  3. לקוח שכתב ולא קיבל תשובה שעתיים בשעות העבודה: שורה לרותם.
 //  4. סיכום יומי לרותם: א'-ה' ב-17:30, שישי ב-13:00.
+//  5. (4.12.2026) בין 9:00 ל-12:00: דני חוזר ביוזמתו למי שפנה מחוץ לשעות. זה החלק היחיד כאן ששולח הודעה ללקוח.
 // אין זיכרון בצד: מה כבר נשלח נקרא מהשיחות עצמן בקו של רלי (ההודעות לרותם יוצאות ממנו, וההודעות לרלי נכנסות אליו),
 // כך ששום דבר לא נשלח פעמיים גם אם הנתיב נקרא פעמיים.
 import { CUSTOMER_WA, OPS_WA, greenApi, sendWhatsAppId } from "./store-notify";
 import { CHAG, hourIL, il, restDay } from "./il-time";
-import { bookedCall, kitchenStart, type KH, type KitchenKind } from "./kitchen-bot";
+import { NIGHT_MARK, RALI_PAUSE_MIN, bookedCall, kitchenChatState, kitchenStart, kitchenTurn, offHours, type KH, type KitchenKind } from "./kitchen-bot";
 
-export type TM = KH & { chatId?: string; senderName?: string };
+export type TM = KH & { chatId?: string; senderName?: string; quotedMessage?: { textMessage?: string; caption?: string; extendedTextMessage?: { text?: string } } };
+/** ההודעה שדני שולח לרלי כשאין לו תשובה, וההודעה לרותם אחרי שהתשובה שלה הועברה ללקוח */
+export const ASK_RALI_NOTE = "💬 לקוח של מטבחי החוץ מחכה לתשובה ממך";
+export const RELAY_NOTE = "↩️ מטבחי חוץ: דני העביר";
+export const RALI_LIST = "📋 מטבחי חוץ, מה מחכה לך היום";
+export type RaliReply = { phone: string; text: string; at: number };
+/** התשובות של רלי: הודעות שהיא כתבה מהטלפון כ-Reply על שאלה של דני, בשיחה שלה עם המספר של רותם. opsChat: ההיסטוריה
+ *  של השיחה הזאת כפי שהקו של רלי רואה אותה (הודעות יוצאות = רלי או הבוט, נכנסות = מהמספר של רותם) */
+export function raliReplies(opsChat: TM[]): RaliReply[] {
+  const out: RaliReply[] = [];
+  for (const m of opsChat) {
+    if (m.type !== "outgoing" || m.sendByApi !== false || !m.quotedMessage) continue;
+    const q = String(m.quotedMessage.textMessage || m.quotedMessage.extendedTextMessage?.text || m.quotedMessage.caption || "");
+    const ph = /(05\d)-(\d{7})/.exec(q);
+    const text = textOf(m).trim();
+    if (!q.includes(ASK_RALI_NOTE) || !ph || !text) continue;
+    out.push({ phone: `972${ph[1].slice(1)}${ph[2]}`, text, at: m.timestamp || 0 });
+  }
+  return out;
+}
 const SITE_MARK = "מטבחי חוץ";
 export const REMIND_MARK = "⏰ שיחה בעוד";
 export const ASK_MARK = "📋 דיברת עם";
@@ -28,7 +48,7 @@ const working = (d: Date) => workDay(d) && hourIL(d) >= 9 && hourIL(d) < 17;
 /** תשובה שלא מחכה למענה: תודה, אוקיי, לא תודה, אימוג'י */
 const CLOSING = /^((תודה( רבה)?|אוקי+|אוקיי+|בסדר( גמור)?|מעולה|סבבה|טוב|יופי|לא תודה|תודה,? לא|לא כרגע|לא עכשיו|אולי בהמשך|לא רלוונטי|לא מעוניינ?ת?|ok|okay)[\s.!,🙏👍]*)+$|^[\s.\-!?,…🙏👍❤️😊🙂]*$/i;
 
-export type Chat = { phone: string; name: string; msgs: TM[]; kind: KitchenKind; startAt: number; lastIn?: TM; lastOut?: TM; raliWrote: boolean; botReplies: number; booked: ReturnType<typeof bookedCall> };
+export type Chat = { phone: string; name: string; msgs: TM[]; kind: KitchenKind; startAt: number; lastIn?: TM; lastOut?: TM; raliWrote: boolean; raliAt: number; botReplies: number; booked: ReturnType<typeof bookedCall> };
 
 /** השיחות של מטבחי החוץ מתוך כל ההודעות האחרונות בקו של רלי (נכנסות ויוצאות, כל השיחות) */
 export function kitchenChats(all: TM[], now: Date): Chat[] {
@@ -54,6 +74,7 @@ export function kitchenChats(all: TM[], now: Date): Chat[] {
       name: [...msgs].reverse().find((m) => m.type === "incoming" && m.senderName)?.senderName || "לקוח",
       lastIn, lastOut,
       raliWrote: after.some((m) => m.type === "outgoing" && m.sendByApi === false),
+      raliAt: Math.max(0, ...after.filter((m) => m.type === "outgoing" && m.sendByApi === false).map((m) => m.timestamp || 0)),
       botReplies: after.filter((m) => m.type === "outgoing" && m.sendByApi !== false && (m.timestamp || 0) > start.at + 5).length,
       booked: bookedCall(msgs, now),
     });
@@ -61,11 +82,12 @@ export function kitchenChats(all: TM[], now: Date): Chat[] {
   return out.sort((a, b) => (b.lastIn?.timestamp || b.startAt) - (a.lastIn?.timestamp || a.startAt));
 }
 
-export type TickPlan = { toRali: string[]; toRotem: string[] };
+export type TickPlan = { toRali: string[]; toRotem: string[]; morning: { phone: string; name: string }[]; followups: { phone: string; name: string }[]; answers: { phone: string; text: string; key: string }[]; resume: { phone: string; name: string }[] };
+export const FOLLOWUP_NOTE = "🔁 מטבחי חוץ: דני עשה פולו-אפ";
 
 /** מה צריך לצאת עכשיו. all: ההודעות האחרונות בקו של רלי (כולל השיחה עם המספר של רותם, שבה רואים מה כבר נשלח) */
-export function planTick(all: TM[], now: Date): TickPlan {
-  const plan: TickPlan = { toRali: [], toRotem: [] };
+export function planTick(all: TM[], now: Date, replies: RaliReply[] = []): TickPlan {
+  const plan: TickPlan = { toRali: [], toRotem: [], morning: [], followups: [], answers: [], resume: [] };
   if (restDay(now)) return plan;
   const chats = kitchenChats(all, now);
   const ops = all.filter((m) => String(m.chatId || "") === `${OPS_WA}@c.us`);
@@ -96,6 +118,61 @@ export function planTick(all: TM[], now: Date): TickPlan {
       if (n - since >= 120 && !toRotem.some((t) => t.includes(WAIT_MARK) && t.includes(key)))
         plan.toRotem.push(`${WAIT_MARK} ${c.name}, ${key} מחכה לתשובה ואף אחד לא ענה.\n"${said(li).replace(/\s+/g, " ").slice(0, 160)}"`);
     }
+  }
+
+  // 5. הבוקר (רותם 4.12.2026): מי שפנה מחוץ לשעות וקיבל את הודעת הלילה, או שלא קיבל תשובה בכלל (לילה, שבת), מקבל
+  // בין 9:00 ל-12:00 תור יזום של דני. לא כשרלי כבר כתבה לו, ולא לפנייה ישנה מ-60 שעות
+  const h9 = hourIL(now);
+  if (h9 >= 9 && h9 < 12) for (const c of chats) {
+    if ((c.raliAt && nowS - c.raliAt < RALI_PAUSE_MIN * 60) || nowS - c.startAt > 60 * 3600) continue;
+    const afterNight = Boolean(c.lastOut && c.lastOut.sendByApi !== false && textOf(c.lastOut).includes(NIGHT_MARK));
+    const li = c.lastIn, at = li ? new Date((li.timestamp || 0) * 1000) : null;
+    const unanswered = Boolean(li && at && (!c.lastOut || (c.lastOut.timestamp || 0) < (li.timestamp || 0)) && (offHours(at) || restDay(at)) && nowS - (li.timestamp || 0) > 1800 && !CLOSING.test(textOf(li).trim()));
+    if (afterNight || unanswered) plan.morning.push({ phone: c.phone, name: c.name });
+  }
+
+  // 6. פולו-אפ (רותם 4.12.2026): שלושה עד חמישה ימים בלי שום הודעה בשיחה, פעם אחת, בימי עבודה בין 10:00 ל-13:00.
+  // לא למי שרלי כתבה לו, לא למי שנקבעה לו שיחה, ולא למי שכתב שהוא לא מעוניין
+  if (workDay(now) && h9 >= 10 && h9 < 13) for (const c of chats) {
+    if ((c.raliAt && nowS - c.raliAt < 72 * 3600) || c.booked) continue;
+    const lastAt = Math.max(c.lastIn?.timestamp || 0, c.lastOut?.timestamp || 0, c.startAt);
+    if (nowS - lastAt < 72 * 3600 || nowS - lastAt > 130 * 3600) continue;
+    if (c.lastIn && CLOSING.test(textOf(c.lastIn).trim()) && /לא/.test(textOf(c.lastIn))) continue;
+    if (toRotem.some((t) => t.includes(FOLLOWUP_NOTE) && t.includes(local(c.phone)))) continue;
+    plan.followups.push({ phone: c.phone, name: c.name });
+  }
+
+  // 9. חוזר לשיחה אחרי רלי (רותם 4.12.2026): הלקוח כתב בתוך עשר הדקות שאחרי הודעה של רלי, ולכן דני לא ענה לו. עכשיו,
+  // כשעברו עשר דקות מההודעה שלה ואף אחד לא ענה, דני קורא את השיחה (כולל מה שהיא כתבה) ועונה. עד שלוש שעות אחורה
+  for (const c of chats) {
+    const li = c.lastIn;
+    if (!li || !c.raliAt || CLOSING.test(textOf(li).trim())) continue;
+    const ts = li.timestamp || 0;
+    if (ts < c.raliAt || ts - c.raliAt > RALI_PAUSE_MIN * 60 || (c.lastOut && (c.lastOut.timestamp || 0) > ts)) continue;
+    if (nowS - c.raliAt < RALI_PAUSE_MIN * 60 || nowS - ts > 3 * 3600) continue;
+    plan.resume.push({ phone: c.phone, name: c.name });
+  }
+  // 7. התשובות של רלי (רותם 4.12.2026): Reply שלה על שאלה של דני, מ-48 השעות האחרונות, שעוד לא הועבר ללקוח. לא בלילה
+  if (!offHours(now)) for (const r of replies) {
+    if (nowS - r.at > 48 * 3600 || nowS - r.at < 60) continue;
+    const key = `${local(r.phone)}, ${il(new Date(r.at * 1000), { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }, "he-IL")}`;
+    if (toRotem.some((t) => t.includes(RELAY_NOTE) && t.includes(key))) continue;
+    plan.answers.push({ phone: r.phone, text: r.text, key });
+  }
+  // 8. הרשימה של רלי לבוקר: שאלות שעוד לא ענתה עליהן (מארבעת הימים האחרונים) ושיחות של היום. רק כשיש משהו
+  if (workDay(now) && h9 === 9 && !toRali.some((t) => t.startsWith(`${RALI_LIST} (${il(now, { day: "numeric", month: "numeric" }, "he-IL")})`))) {
+    const items: string[] = [];
+    for (const m of ops.filter((o) => o.type === "incoming" && textOf(o).includes(ASK_RALI_NOTE) && nowS - (o.timestamp || 0) < 4 * 86400)) {
+      const tx = textOf(m), ph = /(05\d)-(\d{7})/.exec(tx);
+      if (!ph) continue;
+      const phone = `972${ph[1].slice(1)}${ph[2]}`, chat = chats.find((c) => c.phone === phone);
+      if (replies.some((r) => r.phone === phone && r.at > (m.timestamp || 0)) || (chat && chat.raliAt > (m.timestamp || 0))) continue;
+      const lines = tx.split("\n");
+      items.push(`• שאלה: ${lines[0].replace(`${ASK_RALI_NOTE}: `, "").slice(0, 140)} (${(lines[1] || "").trim()})`);
+    }
+    const nMid9 = n - h9 * 60 - Number(il(now, { minute: "2-digit" }));
+    for (const c of chats) if (c.booked && c.booked.at >= nMid9 && c.booked.at < nMid9 + 1440 && c.booked.label !== "מיד אחרי ההודעה") items.push(`• שיחה: ${c.booked.label}, ${c.name}, ${local(c.phone)}`);
+    if (items.length) plan.toRali.push(`${RALI_LIST} (${il(now, { day: "numeric", month: "numeric" }, "he-IL")})\n${items.slice(0, 12).join("\n")}\nעל שאלה עונים ב-Reply על ההודעה של השאלה, ודני מעביר ללקוח. את המכירה עצמה דני מנהל; שיחה היא שיחת סגירה.`);
   }
 
   // 4. הסיכום היומי
@@ -150,10 +227,11 @@ export function digest(chats: Chat[], ops: TM[], now: Date, head: string): strin
 }
 
 /** ריצה אחת: קורא את הקו של רלי ושולח מה שצריך. dry: רק מחזיר */
-export async function kitchenTick(o: { now?: Date; dry?: boolean } = {}): Promise<{ ok: boolean; why?: string; plan?: TickPlan; sent?: number }> {
+export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: number } = {}): Promise<{ ok: boolean; why?: string; plan?: TickPlan; sent?: number; morning?: number; followups?: number; answers?: number; resumed?: number }> {
   const now = o.now || new Date();
+  const t0 = Date.now();
   if (restDay(now)) return { ok: true, why: "shabbat" };
-  const minutes = 5 * 1440;
+  const minutes = 6 * 1440; // שישה ימים: הפולו-אפ מסתכל על שיחות ששקטות שלושה עד חמישה ימים
   const [inc, outg] = await Promise.all([
     greenApi<TM[]>("lastIncomingMessages", undefined, { minutes }, "customer", 20_000),
     greenApi<TM[]>("lastOutgoingMessages", undefined, { minutes }, "customer", 20_000),
@@ -161,10 +239,61 @@ export async function kitchenTick(o: { now?: Date; dry?: boolean } = {}): Promis
   // בלי שתי הרשימות לא שולחים כלום: בלי היוצאות היינו חושבים ששום דבר עוד לא נשלח
   if (!inc || !outg) return { ok: false, why: "no history" };
   const all = [...inc.map((m) => ({ ...m, type: "incoming" })), ...outg.map((m) => ({ ...m, type: "outgoing" }))];
-  const plan = planTick(all, now);
+  // השיחה של הקו של רלי עם המספר של רותם, עם ה-Reply-ים: שם רלי עונה לדני. בלי זה ממשיכים, רק בלי התשובות שלה
+  const opsChat = await greenApi<TM[]>("getChatHistory", { chatId: `${OPS_WA}@c.us`, count: 80 }, undefined, "customer", 15_000);
+  const plan = planTick(all, now, raliReplies(opsChat || []));
   if (o.dry) return { ok: true, plan };
   let sent = 0;
   for (const t of plan.toRali.slice(0, 6)) if (await sendWhatsAppId(CUSTOMER_WA, t, "ops").catch(() => null)) sent++;
   for (const t of plan.toRotem.slice(0, 6)) if (await sendWhatsAppId(OPS_WA, t, "customer").catch(() => null)) sent++;
-  return { ok: true, plan, sent };
+  // תורות הבוקר: עם ההיסטוריה המלאה של כל שיחה, ורק אם הבוט עדיין רשאי לענות בה. תור עם תמונה לוקח עד דקה
+  let morning = 0;
+  for (const m of plan.morning.slice(0, 4)) {
+    const left = (o.budgetMs ?? 55_000) - (Date.now() - t0);
+    if (left < 50_000) break;
+    const h = await greenApi<KH[]>("getChatHistory", { chatId: `${m.phone}@c.us`, count: 40 }, undefined, "customer", 15_000);
+    if (!h?.length) continue;
+    const msgs = [...h].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    if (!kitchenChatState(msgs, now, false, true).ok) continue;
+    const r = await kitchenTurn({ msgs, phone: m.phone, name: m.name === "לקוח" ? undefined : m.name, budgetMs: Math.min(100_000, left - 8000), morning: true, now }).catch((e) => { console.error("kitchen morning", e instanceof Error ? e.message : e); return { sent: false }; });
+    if (r.sent) morning++;
+  }
+  // חוזר לשיחה אחרי רלי: תור רגיל על ההודעה של הלקוח שנשארה בלי תשובה
+  let resumed = 0;
+  for (const m of plan.resume.slice(0, 3)) {
+    const left = (o.budgetMs ?? 55_000) - (Date.now() - t0);
+    if (left < 50_000) break;
+    const h = await greenApi<KH[]>("getChatHistory", { chatId: `${m.phone}@c.us`, count: 40 }, undefined, "customer", 15_000);
+    if (!h?.length) continue;
+    const msgs = [...h].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    if (!kitchenChatState(msgs, now).ok) continue;
+    const r = await kitchenTurn({ msgs, phone: m.phone, name: m.name === "לקוח" ? undefined : m.name, budgetMs: Math.min(100_000, left - 8000), now }).catch((e) => { console.error("kitchen resume", e instanceof Error ? e.message : e); return { sent: false }; });
+    if (r.sent) resumed++;
+  }
+  // התשובות של רלי: דני מעביר אותן ללקוח וממשיך
+  let answers = 0;
+  for (const a of plan.answers.slice(0, 3)) {
+    const left = (o.budgetMs ?? 55_000) - (Date.now() - t0);
+    if (left < 50_000) break;
+    const h = await greenApi<KH[]>("getChatHistory", { chatId: `${a.phone}@c.us`, count: 40 }, undefined, "customer", 15_000);
+    if (!h?.length) continue;
+    const msgs = [...h].sort((x, y) => (x.timestamp || 0) - (y.timestamp || 0));
+    if (!kitchenChatState(msgs, now, false, false, true).ok) continue;
+    const name = [...(msgs as TM[])].reverse().find((m) => m.type === "incoming" && m.senderName)?.senderName;
+    const r = await kitchenTurn({ msgs, phone: a.phone, name, budgetMs: Math.min(100_000, left - 8000), raliAnswer: a.text, answerKey: a.key, now }).catch((e) => { console.error("kitchen answer", e instanceof Error ? e.message : e); return { sent: false }; });
+    if (r.sent) answers++;
+  }
+  // פולו-אפים: עד שלושה בריצה, עם ההיסטוריה המלאה, ורק אם הבוט עדיין רשאי לכתוב בשיחה
+  let followups = 0;
+  for (const m of plan.followups.slice(0, 3)) {
+    const left = (o.budgetMs ?? 55_000) - (Date.now() - t0);
+    if (left < 50_000) break;
+    const h = await greenApi<KH[]>("getChatHistory", { chatId: `${m.phone}@c.us`, count: 40 }, undefined, "customer", 15_000);
+    if (!h?.length) continue;
+    const msgs = [...h].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    if (!kitchenChatState(msgs, now, false, false, true).ok) continue;
+    const r = await kitchenTurn({ msgs, phone: m.phone, name: m.name === "לקוח" ? undefined : m.name, budgetMs: Math.min(100_000, left - 8000), followup: true, now }).catch((e) => { console.error("kitchen followup", e instanceof Error ? e.message : e); return { sent: false }; });
+    if (r.sent) followups++;
+  }
+  return { ok: true, plan, sent, morning, followups, answers, resumed };
 }

@@ -48,6 +48,8 @@ export function humanChunks(body: string, links: string[] = [], max = 4): string
     for (let i = 0; i < sentences.length; i += 2) out.push(sentences.slice(i, i + 2).join(" "));
     return out;
   });
+  // פנייה כפולה ("בוקר טוב אבי," ואחריה "היי, אני רלי..."): קורה כשהבודק משכתב את הפתיחה. משאירים ברכה אחת
+  if (parts.length > 1 && parts[0].length < 45 && GREETING_RE.test(parts[0])) parts[1] = parts[1].replace(/^(?:היי|הי|שלום|אהלן)[,!. ]+\s*/, "").trim() || parts[1];
   // יותר מדי חלקים: מאחדים את השניים שלפני האחרון, והחלק האחרון (בדרך כלל השאלה) נשאר לבד
   while (parts.length > max) parts.splice(parts.length - 3, 2, `${parts[parts.length - 3]}\n${parts[parts.length - 2]}`);
   const linkMsg = links.filter(Boolean).join("\n\n");
@@ -64,3 +66,6 @@ export function humanChunks(body: string, links: string[] = [], max = 4): string
 
 /** כמה זמן "מקליד..." לפני הודעה: לפי האורך שלה, בין שנייה וחצי לשבע שניות */
 export const typingMs = (text: string): number => Math.max(1500, Math.min(7000, Math.round(900 + text.length * 40)));
+
+/** ניקוי אחרון לפני שליחה בקו של רלי: לשון נקבה בגוף ראשון, ובלי ניקוד (בבדיקה על יבש של 4.12.2026 הבודק כתב "אבּי" עם דגש) */
+export const raliPolish = (text: string): string => feminineFirstPerson(text).replace(/[\u0591-\u05C7]/g, "");

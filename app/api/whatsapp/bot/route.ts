@@ -38,7 +38,7 @@ import { productBySlug, productFacts, productsMentioned } from "../../../data/st
 import { SITE_OFFER } from "../../../data/site-offer";
 import { kitchenChatState, kitchenTurn, type KH } from "../../../lib/kitchen-bot";
 import { CUSTOMER_LINE_BOT } from "../../../lib/rali-line";
-import { feminineFirstPerson, humanChunks, typingMs } from "../../../lib/rali-voice";
+import { raliPolish, humanChunks, typingMs } from "../../../lib/rali-voice";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -607,7 +607,7 @@ export async function POST(req: NextRequest) {
     .map((p) => `${productName(p!)}${p!.price ? ` · מחיר ${p!.price.toLocaleString("he-IL")} ₪` : ""}:\n${SITE}/store/${p!.slug}`);
   const cleaned = data.reply.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,6}\s+/gm, "").replace(/^\s*[*-]\s+/gm, "• ").trim();
   // בקו של רלי: "אני בודק" / "מבין לגמרי" שחמקו מהמודל ומהבודק הופכים ללשון נקבה (app/lib/rali-voice.ts)
-  const body = line === "customer" ? feminineFirstPerson(cleaned) : cleaned;
+  const body = line === "customer" ? raliPolish(cleaned) : cleaned;
   const text = [body, ...links].filter(Boolean).join("\n\n").slice(0, 3500);
 
   // התראה לרותם: שאלה שצריך אותו, או לקוח שמוכן לקנות. כלל 6: לא אותה התראה פעמיים בשעה, אלא אם יש עובדה חדשה.

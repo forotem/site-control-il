@@ -231,7 +231,7 @@ export function digest(chats: Chat[], ops: TM[], now: Date, head: string): strin
 }
 
 /** ריצה אחת: קורא את הקו של רלי ושולח מה שצריך. dry: רק מחזיר */
-export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: number } = {}): Promise<{ ok: boolean; why?: string; plan?: TickPlan; sent?: number; morning?: number; followups?: number; answers?: number; resumed?: number }> {
+export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: number } = {}): Promise<{ ok: boolean; why?: string; plan?: TickPlan; diag?: Record<string, unknown>[]; sent?: number; morning?: number; followups?: number; answers?: number; resumed?: number }> {
   const now = o.now || new Date();
   const t0 = Date.now();
   if (restDay(now)) return { ok: true, why: "shabbat" };
@@ -246,7 +246,24 @@ export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: num
   // השיחה של הקו של רלי עם המספר של רותם, עם ה-Reply-ים: שם רלי עונה לדני. בלי זה ממשיכים, רק בלי התשובות שלה
   const opsChat = await greenApi<TM[]>("getChatHistory", { chatId: `${OPS_WA}@c.us`, count: 80 }, undefined, "customer", 15_000);
   const plan = planTick(all, now, raliReplies(opsChat || []));
-  if (o.dry) return { ok: true, plan };
+  if (o.dry) {
+    // אבחון (6.12.2026): מה הבוט רואה בכל שיחת מטבחים מארבעת הימים האחרונים. קריאה בלבד, שום דבר לא נשלח
+    const nowS = now.getTime() / 1000, diag: Record<string, unknown>[] = [];
+    const hm = (t?: number) => (t ? il(new Date(t * 1000), { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }, "he-IL") : "");
+    for (const c of kitchenChats(all, now).filter((c) => nowS - Math.max(c.lastIn?.timestamp || 0, c.startAt) < 4 * 86400).slice(0, 40)) {
+      const waiting = Boolean(c.lastIn && (!c.lastOut || (c.lastOut.timestamp || 0) < (c.lastIn.timestamp || 0)));
+      const d: Record<string, unknown> = { phone: local(c.phone), name: c.name, kind: c.kind, start: hm(c.startAt), lastIn: hm(c.lastIn?.timestamp), lastInText: c.lastIn ? said(c.lastIn).replace(/\s+/g, " ").slice(0, 70) : "", lastOut: hm(c.lastOut?.timestamp), lastOutApi: c.lastOut?.sendByApi, lastOutText: c.lastOut ? said(c.lastOut).replace(/\s+/g, " ").slice(0, 50) : "", rali: hm(c.raliAt), bot: c.botReplies, waiting };
+      if (waiting && diag.filter((x) => x.state).length < 12) {
+        const h = await greenApi<KH[]>("getChatHistory", { chatId: `${c.phone}@c.us`, count: 40 }, undefined, "customer", 15_000);
+        const msgs = [...(h || [])].sort((x, y) => (x.timestamp || 0) - (y.timestamp || 0));
+        d.state = msgs.length ? kitchenChatState(msgs, now).why || "ok" : "no history";
+        d.stateMorning = msgs.length ? kitchenChatState(msgs, now, false, true).why || "ok" : "";
+        d.tail = msgs.slice(-6).map((m) => `${hm(m.timestamp)} ${m.type === "incoming" ? "<" : m.sendByApi === false ? "R>" : "B>"} ${said(m).replace(/\s+/g, " ").slice(0, 60)}`);
+      }
+      diag.push(d);
+    }
+    return { ok: true, plan, diag };
+  }
   let sent = 0;
   for (const t of plan.toRali.slice(0, 6)) if (await sendWhatsAppId(CUSTOMER_WA, t, "ops").catch(() => null)) sent++;
   for (const t of plan.toRotem.slice(0, 6)) if (await sendWhatsAppId(OPS_WA, t, "customer").catch(() => null)) sent++;

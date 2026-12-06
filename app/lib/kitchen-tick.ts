@@ -282,25 +282,33 @@ export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: num
   for (const t of plan.toRotem.slice(0, 6)) if (await sendWhatsAppId(OPS_WA, t, "customer").catch(() => null)) sent++;
   // תורות הבוקר: עם ההיסטוריה המלאה של כל שיחה, ורק אם הבוט עדיין רשאי לענות בה. תור עם תמונה לוקח עד דקה
   let morning = 0;
-  for (const m of plan.morning.slice(0, 4)) {
+  let tried_morning = 0;
+  for (const m of plan.morning) {
+    if (tried_morning >= 4) break;
     const left = (o.budgetMs ?? 55_000) - (Date.now() - t0);
     if (left < 50_000) break;
     const msgs = await chatHistory(m.phone);
     if (!msgs.length) continue;
     if (!kitchenChatState(msgs, now, false, true).ok) continue;
+    tried_morning++;
     const r = await kitchenTurn({ msgs, phone: m.phone, name: m.name === "לקוח" ? undefined : m.name, budgetMs: Math.min(100_000, left - 8000), morning: true, now }).catch((e) => { console.error("kitchen morning", e instanceof Error ? e.message : e); return { sent: false }; });
     if (r.sent) morning++;
+    else console.warn("kitchen morning: not sent", m.phone.slice(-4), "why" in r ? r.why : "");
   }
   // חוזר לשיחה אחרי רלי: תור רגיל על ההודעה של הלקוח שנשארה בלי תשובה
   let resumed = 0;
-  for (const m of plan.resume.slice(0, 3)) {
+  let tried_resume = 0;
+  for (const m of plan.resume) {
+    if (tried_resume >= 3) break;
     const left = (o.budgetMs ?? 55_000) - (Date.now() - t0);
     if (left < 50_000) break;
     const msgs = await chatHistory(m.phone);
     if (!msgs.length) continue;
     if (!kitchenChatState(msgs, now).ok) continue;
+    tried_resume++;
     const r = await kitchenTurn({ msgs, phone: m.phone, name: m.name === "לקוח" ? undefined : m.name, budgetMs: Math.min(100_000, left - 8000), now }).catch((e) => { console.error("kitchen resume", e instanceof Error ? e.message : e); return { sent: false }; });
     if (r.sent) resumed++;
+    else console.warn("kitchen resume: not sent", m.phone.slice(-4), "why" in r ? r.why : "");
   }
   // התשובות של רלי: דני מעביר אותן ללקוח וממשיך
   let answers = 0;
@@ -317,14 +325,18 @@ export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: num
   }
   // פולו-אפים: עד שלושה בריצה, עם ההיסטוריה המלאה, ורק אם הבוט עדיין רשאי לכתוב בשיחה
   let followups = 0;
-  for (const m of plan.followups.slice(0, 3)) {
+  let tried_followups = 0;
+  for (const m of plan.followups) {
+    if (tried_followups >= 3) break;
     const left = (o.budgetMs ?? 55_000) - (Date.now() - t0);
     if (left < 50_000) break;
     const msgs = await chatHistory(m.phone);
     if (!msgs.length) continue;
     if (!kitchenChatState(msgs, now, false, false, true).ok) continue;
+    tried_followups++;
     const r = await kitchenTurn({ msgs, phone: m.phone, name: m.name === "לקוח" ? undefined : m.name, budgetMs: Math.min(100_000, left - 8000), followup: true, now }).catch((e) => { console.error("kitchen followup", e instanceof Error ? e.message : e); return { sent: false }; });
     if (r.sent) followups++;
+    else console.warn("kitchen followup: not sent", m.phone.slice(-4), "why" in r ? r.why : "");
   }
   return { ok: true, plan, sent, morning, followups, answers, resumed };
 }

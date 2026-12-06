@@ -82,6 +82,16 @@ export function kitchenChats(all: TM[], now: Date): Chat[] {
   return out.sort((a, b) => (b.lastIn?.timestamp || b.startAt) - (a.lastIn?.timestamp || a.startAt));
 }
 
+/** היסטוריית שיחה, עם ניסיון שני אחרי שתי שניות: כשכמה קריאות באות ברצף GreenAPI מחזיר לפעמים כלום (נראה באבחון של 6.12.2026) */
+async function chatHistory(phone: string): Promise<KH[]> {
+  for (let i = 0; i < 2; i++) {
+    const h = await greenApi<KH[]>("getChatHistory", { chatId: `${phone}@c.us`, count: 40 }, undefined, "customer", 15_000);
+    if (h?.length) return [...h].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    if (!i) await new Promise((r) => setTimeout(r, 2000));
+  }
+  return [];
+}
+
 export type TickPlan = { toRali: string[]; toRotem: string[]; morning: { phone: string; name: string }[]; followups: { phone: string; name: string }[]; answers: { phone: string; text: string; key: string }[]; resume: { phone: string; name: string }[] };
 export const FOLLOWUP_NOTE = "🔁 מטבחי חוץ: דני עשה פולו-אפ";
 
@@ -254,10 +264,13 @@ export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: num
       const waiting = Boolean(c.lastIn && (!c.lastOut || (c.lastOut.timestamp || 0) < (c.lastIn.timestamp || 0)));
       const d: Record<string, unknown> = { phone: local(c.phone), name: c.name, kind: c.kind, start: hm(c.startAt), lastIn: hm(c.lastIn?.timestamp), lastInText: c.lastIn ? said(c.lastIn).replace(/\s+/g, " ").slice(0, 70) : "", lastOut: hm(c.lastOut?.timestamp), lastOutApi: c.lastOut?.sendByApi, lastOutText: c.lastOut ? said(c.lastOut).replace(/\s+/g, " ").slice(0, 50) : "", rali: hm(c.raliAt), bot: c.botReplies, waiting };
       if (waiting && diag.filter((x) => x.state).length < 12) {
-        const h = await greenApi<KH[]>("getChatHistory", { chatId: `${c.phone}@c.us`, count: 40 }, undefined, "customer", 15_000);
-        const msgs = [...(h || [])].sort((x, y) => (x.timestamp || 0) - (y.timestamp || 0));
+        const msgs = await chatHistory(c.phone);
         d.state = msgs.length ? kitchenChatState(msgs, now).why || "ok" : "no history";
         d.stateMorning = msgs.length ? kitchenChatState(msgs, now, false, true).why || "ok" : "";
+        if (d.state === "ok" && diag.filter((x) => x.turn).length < 3) {
+          const r = await kitchenTurn({ msgs, phone: c.phone, name: c.name === "לקוח" ? undefined : c.name, budgetMs: 60_000, dry: true, now }).catch((e) => ({ sent: false, why: `threw: ${e instanceof Error ? e.message : e}` }));
+          d.turn = { why: r.why, reply: "reply" in r ? r.reply : undefined, handoff: "handoff" in r ? r.handoff : undefined };
+        }
         d.tail = msgs.slice(-6).map((m) => `${hm(m.timestamp)} ${m.type === "incoming" ? "<" : m.sendByApi === false ? "R>" : "B>"} ${said(m).replace(/\s+/g, " ").slice(0, 60)}`);
       }
       diag.push(d);
@@ -272,9 +285,8 @@ export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: num
   for (const m of plan.morning.slice(0, 4)) {
     const left = (o.budgetMs ?? 55_000) - (Date.now() - t0);
     if (left < 50_000) break;
-    const h = await greenApi<KH[]>("getChatHistory", { chatId: `${m.phone}@c.us`, count: 40 }, undefined, "customer", 15_000);
-    if (!h?.length) continue;
-    const msgs = [...h].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    const msgs = await chatHistory(m.phone);
+    if (!msgs.length) continue;
     if (!kitchenChatState(msgs, now, false, true).ok) continue;
     const r = await kitchenTurn({ msgs, phone: m.phone, name: m.name === "לקוח" ? undefined : m.name, budgetMs: Math.min(100_000, left - 8000), morning: true, now }).catch((e) => { console.error("kitchen morning", e instanceof Error ? e.message : e); return { sent: false }; });
     if (r.sent) morning++;
@@ -284,9 +296,8 @@ export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: num
   for (const m of plan.resume.slice(0, 3)) {
     const left = (o.budgetMs ?? 55_000) - (Date.now() - t0);
     if (left < 50_000) break;
-    const h = await greenApi<KH[]>("getChatHistory", { chatId: `${m.phone}@c.us`, count: 40 }, undefined, "customer", 15_000);
-    if (!h?.length) continue;
-    const msgs = [...h].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    const msgs = await chatHistory(m.phone);
+    if (!msgs.length) continue;
     if (!kitchenChatState(msgs, now).ok) continue;
     const r = await kitchenTurn({ msgs, phone: m.phone, name: m.name === "לקוח" ? undefined : m.name, budgetMs: Math.min(100_000, left - 8000), now }).catch((e) => { console.error("kitchen resume", e instanceof Error ? e.message : e); return { sent: false }; });
     if (r.sent) resumed++;
@@ -309,9 +320,8 @@ export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: num
   for (const m of plan.followups.slice(0, 3)) {
     const left = (o.budgetMs ?? 55_000) - (Date.now() - t0);
     if (left < 50_000) break;
-    const h = await greenApi<KH[]>("getChatHistory", { chatId: `${m.phone}@c.us`, count: 40 }, undefined, "customer", 15_000);
-    if (!h?.length) continue;
-    const msgs = [...h].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    const msgs = await chatHistory(m.phone);
+    if (!msgs.length) continue;
     if (!kitchenChatState(msgs, now, false, false, true).ok) continue;
     const r = await kitchenTurn({ msgs, phone: m.phone, name: m.name === "לקוח" ? undefined : m.name, budgetMs: Math.min(100_000, left - 8000), followup: true, now }).catch((e) => { console.error("kitchen followup", e instanceof Error ? e.message : e); return { sent: false }; });
     if (r.sent) followups++;

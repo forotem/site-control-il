@@ -1,5 +1,5 @@
 {
- "date": "2026-12-02",
+ "date": "2026-12-06",
  "apply": true,
  "results": [
   {
@@ -23,7 +23,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 728,
+     "price": 528,
      "method": "text-anywhere"
     },
     {
@@ -129,7 +129,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 349,
+     "price": 378,
      "method": "text-anywhere"
     },
     {
@@ -175,7 +175,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=h-intercom&db3488717=8983406&pageinfo=2",
-     "price": 288,
+     "price": 290,
      "method": "text-anywhere"
     },
     {
@@ -461,7 +461,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7632NXI-K2",
-     "price": 768,
+     "price": 763,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -496,7 +496,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=g-recordingsystem&db3941265=6406651&db3941272=11744700",
-     "price": 2590,
+     "price": 1769,
      "method": "near-model-repeated"
     }
    ]
@@ -530,7 +530,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7616NXI-K1",
-     "price": 524,
+     "price": 535,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -557,7 +557,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7608NXI-K1/8P",
-     "price": 802,
+     "price": 798,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -570,7 +570,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7608NXI-K1/8P_D_",
-     "price": 1132,
+     "price": 1127,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -649,7 +649,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=g-recordingsystem&db3941265=6406651&db3941272=11744708",
-     "price": 1300,
+     "price": 745,
      "method": "near-model"
     }
    ]
@@ -753,7 +753,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC3628LE-ADF28K-WP",
-     "price": 1245,
+     "price": 1243,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -822,8 +822,8 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC2318LE-ADF28KM-WP",
-     "price": 465,
-     "method": "text-anywhere+vat",
+     "price": 1243,
+     "method": "structured+vat",
      "untrusted": true
     }
    ]
@@ -849,7 +849,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC3626LE-ADF28K-WP",
-     "price": 827,
+     "price": 826,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -1072,7 +1072,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/NVR301-08S3",
-     "price": 526,
+     "price": 525,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -1439,7 +1439,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=h-intercom&db3488717=9989136&db472705=7305163",
-     "price": 679,
+     "price": 439,
      "method": "text-anywhere"
     },
     {
@@ -2095,7 +2095,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD1743G2-LIZU_28-12MM_",
-     "price": 627,
+     "price": 622,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2342,7 +2342,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2183G2-IU_28MM_",
-     "price": 845,
+     "price": 856,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2377,7 +2377,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2T87G3-LIS2UY/SRB_28MM_",
-     "price": 1207,
+     "price": 1327,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2454,7 +2454,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2955G0-ISU_105MM_",
-     "price": 1241,
+     "price": 1321,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -2505,7 +2505,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://uriel-system.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-%D7%90%D7%91%D7%98%D7%97%D7%94-%D7%98%D7%95%D7%A8%D7%98-5-%D7%9E%D7%92%D7%94-%D7%97%D7%91%D7%A8%D7%AA-hikvision-%D7%93%D7%92%D7%9Dds-2cd1353g0-i/",
-     "price": 162,
+     "price": 762,
      "method": "text-anywhere"
     }
    ]
@@ -2861,7 +2861,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 70,
+     "price": 69,
      "method": "text-anywhere"
     },
     {
@@ -3599,7 +3599,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 221,
+     "price": 99,
      "method": "text-anywhere"
     },
     {
@@ -3611,7 +3611,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 221,
+     "price": 99,
      "method": "text-anywhere"
     },
     {
@@ -3985,10 +3985,10 @@
    "model": "CX410",
    "brand": "Reolink",
    "ours": 414,
-   "low": 209,
+   "low": 208,
    "lowSeller": "zap.co.il",
    "lowUrl": "https://www.zap.co.il/model.aspx?modelid=1209389",
-   "target": 204,
+   "target": 203,
    "action": "review",
    "reason": "ירידה של 51% דורשת אישור",
    "offers": [
@@ -4021,7 +4021,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/model.aspx?modelid=1209389",
-     "price": 209,
+     "price": 208,
      "method": "near-model"
     },
     {
@@ -4181,10 +4181,10 @@
    "model": "P330M",
    "brand": "Reolink",
    "ours": 544,
-   "low": 209,
+   "low": 208,
    "lowSeller": "zbm.co.il (via zap)",
    "lowUrl": "https://www.zap.co.il/model.aspx?modelid=1262321",
-   "target": 204,
+   "target": 203,
    "action": "review",
    "reason": "ירידה של 63% דורשת אישור",
    "offers": [
@@ -4197,7 +4197,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/model.aspx?modelid=1262321",
-     "price": 209,
+     "price": 208,
      "method": "near-model"
     },
     {
@@ -4535,7 +4535,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 221,
+     "price": 299,
      "method": "text-anywhere"
     },
     {
@@ -4547,7 +4547,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 221,
+     "price": 299,
      "method": "text-anywhere"
     },
     {
@@ -4643,7 +4643,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 728,
+     "price": 528,
      "method": "text-anywhere"
     },
     {
@@ -4919,7 +4919,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 728,
+     "price": 528,
      "method": "text-anywhere"
     },
     {

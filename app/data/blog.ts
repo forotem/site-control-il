@@ -17,6 +17,20 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    id: '72',
+    title: 'AcuSense של Hikvision: איך נפטרים מהתראות שווא',
+    slug: 'hikvision-acusense-false-alarms-2026',
+    excerpt: 'נמאס מהתראות שווא במצלמות? גלה איך AcuSense של Hikvision מזהה רק אנשים ורכבים, חוסך הטרדות ומשדרג את האבטחה בבית או בעסק. מדריך מלא מאת Site-Control....',
+    content: '', // Content is rendered in page.tsx
+    author: 'צוות Site-Control',
+    date: '2026-12-07',
+    category: 'מדריכי קנייה',
+    image: '/blog-images/hikvision-acusense-false-alarms-2026/hero.webp',
+    seoTitle: 'AcuSense של Hikvision: איך נפטרים מהתראות שווא',
+    seoDescription: 'נמאס מהתראות שווא במצלמות? גלה איך AcuSense של Hikvision מזהה רק אנשים ורכבים, חוסך הטרדות ומשדרג את האבטחה בבית או בעסק. מדריך מלא מאת Site-Control.',
+    keywords: ["AcuSense של Hikvision","התראות שווא במצלמות אבטחה","מצלמות IP היקוויזιον","מקליט NVR PoE","מצלמות אבטחה לעסק","מערכות אבטחה לבית","Hikvision AcuSense","Site-Control"]
+  },
+  {
     id: '71',
     title: 'ערכת מצלמות Reolink 4K: סקירה והשוואה מלאה לבחירה נכונה',
     slug: 'reolink-4k-camera-kit-review-comparison-2026',

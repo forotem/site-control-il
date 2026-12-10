@@ -17,6 +17,20 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    id: '73',
+    title: 'אינטרקום וידאו לבית פרטי עם פתיחת שער מהנייד – מדריך קנייה',
+    slug: 'villa-video-intercom-open-gate-from-phone-2026',
+    excerpt: 'מתלבטים איזה אינטרקום וידאו לבית פרטי עם פתיחת שער מהנייד לקנות? מדריך מקצועי של מתקינים: סוגי חיווט, מסכים, מחירים וטעויות שכדאי להימנע מהן....',
+    content: '', // Content is rendered in page.tsx
+    author: 'צוות Site-Control',
+    date: '2026-12-10',
+    category: 'מדריכי קנייה',
+    image: '/blog-images/villa-video-intercom-open-gate-from-phone-2026/hero.webp',
+    seoTitle: 'אינטרקום וידאו לבית פרטי עם פתיחת שער מהנייד – מדריך קנייה',
+    seoDescription: 'מתלבטים איזה אינטרקום וידאו לבית פרטי עם פתיחת שער מהנייד לקנות? מדריך מקצועי של מתקינים: סוגי חיווט, מסכים, מחירים וטעויות שכדאי להימנע מהן.',
+    keywords: ["אינטרקום וידאו לבית פרטי עם פתיחת שער מהנייד","אינטרקום לבית פרטי","אינטרקום IP","אינטרקום 2 גידים","Hikvision DS-KIS607-S","VisionNet DH Hybrid","אינטרקום וידאו","בקרת כניסה לשער"]
+  },
+  {
     id: '72',
     title: 'AcuSense של Hikvision: איך נפטרים מהתראות שווא',
     slug: 'hikvision-acusense-false-alarms-2026',

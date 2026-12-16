@@ -1275,26 +1275,26 @@ export const storeProducts: StoreProduct[] = [
   {
     "slug": "reolink-rlk8-820d4-a",
     "brand": "Reolink",
-    "model": "Reolink RLK8-820D4-A (NVS8-8MD4)",
-    "sku": "RLK8-820D4-A",
-    "title": "ערכת Reolink 4K 8MP - מקליט NVR 8 ערוצים PoE עם דיסק 2TB + 4 מצלמות כיפה RLC-820A, קושחה בעברית",
+    "model": "Reolink NVS8-8MD4 (מחליפה את RLK8-820D4-A)",
+    "sku": "NVS8-8MD4",
+    "title": "ערכת Reolink NVS8-8MD4 4K 8MP - מקליט NVR 8 ערוצים PoE עם דיסק 2TB + 4 מצלמות כיפה D800, קושחה בעברית",
     "category": "kits",
     "categoryName": "ערכות מצלמות מוכנות",
-    "price": 1994,
+    "price": 2600,
     "specs": [
-      "8-channel PoE NVR (8 x 802.3at ports) with 2TB SATA HDD, max 12TB",
-      "4 x RLC-820A 4K 8MP dome cameras, 1/2.49\" CMOS, 4.0 mm lens",
-      "H.265, 3840x2160 @ 25fps, 4-ch synchronous playback",
-      "IR night vision 30 m, IP66",
-      "Person/vehicle smart detection, Reolink app",
-      "Includes 4 x 18 m Cat5 cables, HDMI, mouse"
+      "8-channel PoE NVR (8 x 802.3af/at ports, 25W per port) with 2TB HDD, up to 16TB",
+      "4 x D800 4K 8MP dome cameras, 1/2.49\" CMOS, 4.0 mm lens, 87° horizontal",
+      "H.265, 3840x2160, up to 20fps",
+      "IR night vision 30 m, IP67, -10°C to +55°C",
+      "Person/vehicle/animal detection, built-in microphone, Reolink app",
+      "Includes 4 x 18 m network cables, HDMI/VGA output"
     ],
     "image": "/store-images/reolink-rlk8-820d4-a.webp",
-    "datasheet": "https://www.telran.co.il/images/RLK8-820D4-A_Reolink_ENG 2021.pdf",
+    "datasheet": "https://reolink.com/product/nvs8-8md4/",
     "highlights": [
-      "מקליט PoE ל-8 ערוצים (8 יציאות 802.3at) עם דיסק 2TB, עד 12TB",
-      "4 מצלמות כיפה RLC-820A ברזולוציית 4K (8MP), חיישן 1/2.49 אינץ' ועדשה 4 מ״מ",
-      "דחיסת H.265, ‏3840x2160 ב-25 פריימים לשנייה, ניגון סינכרוני של 4 ערוצים"
+      "מקליט PoE ל-8 ערוצים עם דיסק 2TB (ניתן להרחיב עד 16TB), כ-8 ימי הקלטה רציפה ב-4 מצלמות",
+      "4 מצלמות כיפה D800 ברזולוציית 4K (8MP), עדשה 4 מ״מ, ראיית לילה עד 30 מטר, IP67",
+      "זיהוי אדם, רכב וחיה, מיקרופון מובנה, צפייה מהטלפון באפליקציה בעברית"
     ],
     "oldStock": false
   },

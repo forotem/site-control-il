@@ -1,6 +1,6 @@
 {
  "note": "נוצר אוטומטית ע\"י automation/catalog-dates.mjs. לא לערוך ידנית.",
- "latest": "2026-12-08",
+ "latest": "2026-12-16",
  "products": {
   "ds-kis607-s": {
    "h": "e04fcaa55e14",
@@ -367,8 +367,8 @@
    "d": "2026-10-19"
   },
   "reolink-trackmix-lte": {
-   "h": "37b3acd334e7",
-   "d": "2026-11-25"
+   "h": "13a21c27e9df",
+   "d": "2026-12-16"
   },
   "reolink-trackmix-lte-plus-solar": {
    "h": "d92538a1d7b9",
@@ -562,7 +562,7 @@
   "analog": "2026-11-02",
   "kits": "2026-11-11",
   "wifi": "2026-11-25",
-  "solar": "2026-11-25",
+  "solar": "2026-12-16",
   "accessories": "2026-10-09"
  }
 }

@@ -4015,16 +4015,16 @@
         "currency": "ILS"
       }
     ],
-    "market_low_ils": 1550,
+    "market_low_ils": 1500,
     "market_typical_ils": 1799,
     "price_basis": "exact",
-    "recommended_price_ils": 1540,
+    "recommended_price_ils": 1490,
     "estimated_cost_ils": 1528,
     "estimated_margin_ils": 271,
     "foreign_prices_note": null,
     "notes": "מחירון Reolink של טלרן: צרכן 1799, מתקין לפני מע\"מ 1295; פאנל סולארי בנפרד",
     "batch": "reolink-pricelist-2026-09-23",
-    "pricing_note": "UNDERCUT: שוק ישראלי נמוך 1330 (com4tech 1330 / סיגמה 1550 עם פאנל); מחיר מתקין טלרן+מע\"מ 1528; מתחת לעלות מתקין (1528) ב-229 ₪: עידן צריך להשלים | סורק מתחרים 2026-11-25: הזול 1550 (tomo.co.il), הוזל ל-1540",
+    "pricing_note": "UNDERCUT: שוק ישראלי נמוך 1330 (com4tech 1330 / סיגמה 1550 עם פאנל); מחיר מתקין טלרן+מע\"מ 1528; מתחת לעלות מתקין (1528) ב-229 ₪: עידן צריך להשלים | סורק מתחרים 2026-11-25: הזול 1550 (tomo.co.il), הוזל ל-1540 | סורק מתחרים 2026-12-16: הזול 1500 (vsale.co.il), הוזל ל-1490",
     "telran_installer_incl_vat": 1528
   },
   {

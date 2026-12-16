@@ -68,7 +68,7 @@ export const storeAttrs: Record<string, Attrs> = {
   "visionnet-2tl-821-t5-560892": {"kind":"door-panel","wiring":"2wire","app":false,"auth":["face","card","code"]},
   "visionnet-2tl-607fe-id-s2-560075": {"kind":"door-panel","wiring":"2wire","app":false,"buttons":2,"auth":["card"]},
   "rain-roof-for-keypads-560878": {"kind":"accessory","wiring":"other","app":false,"auth":[],"accessoryFor":"keypad"},
-  "reolink-rlk8-820d4-a": {"kind":"kit","mp":8,"night":"ir","range":30,"audio":"none","ai":"none","deter":false,"varifocal":false,"sd":false,"wideSensor":false,"ik10":false,"channels":8,"poePorts":8,"hdd":"2TB","cams":4},
+  "reolink-rlk8-820d4-a": {"kind":"kit","mp":8,"night":"ir","range":30,"audio":"mic","ai":"human-vehicle","deter":false,"varifocal":false,"sd":false,"wideSensor":false,"ik10":false,"channels":8,"poePorts":8,"hdd":"2TB","cams":4},
   "reolink-rlk8-810b4-a-rlk8-800b4": {"kind":"kit","mp":8,"night":"hybrid","range":30,"audio":"mic","ai":"human-vehicle","deter":false,"varifocal":false,"sd":false,"wideSensor":false,"angle":105,"ik10":false,"channels":8,"poePorts":8,"hdd":"2TB","cams":4},
   "reolink-rlk8-410b4-5mp": {"kind":"kit","mp":5,"night":"ir","range":30,"audio":"mic","ai":"none","deter":false,"varifocal":false,"sd":false,"wideSensor":false,"ik10":false,"channels":8,"poePorts":8,"hdd":"2TB","cams":4},
   "reolink-rlk8-1200d4-a": {"kind":"kit","mp":12,"night":"color","range":30,"audio":"two-way","ai":"none","deter":false,"varifocal":false,"sd":false,"wideSensor":false,"ik10":false,"channels":8,"poePorts":8,"hdd":"2TB","cams":4},

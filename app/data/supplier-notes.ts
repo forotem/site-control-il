@@ -82,7 +82,7 @@ export const SUPPLIER_NOTES: Record<string, SupplierNote> = {
   "reolink-go-pt-plus": { history: "25.10.2026 עידן (בפרטי, צילם את המדף): Go PT Plus היא היחידה בקו ה-Go שמגיעה כקיט עם פאנל (קופסה \"Go PT Plus + Reolink Solar Panel\"); יש גם קופסה בלי פאנל. באתר היא מוצגת כקיט. אפשר גם להציג בלי פאנל, והוא ישלח בלי." },
   "reolink-go-pt-ultra": { history: "19.10.2026 עידן: הפאנל שמגיע עם Go PT Ultra הוא Reolink Solar Panel 2, 6W (צילם את האריזה). על האריזה: מתאים לכל מצלמות הסוללה של Reolink, IP65." },
   "reolink-solar-panel-2": { history: "19.10.2026 עידן: במלאי (תמונת אריזה). 6W, מתאים לכל מצלמות הסוללה של Reolink, IP65." },
-  "reolink-rlk8-820d4-a": { history: "", tips: [DOME_ARM_TIP] },
+  "reolink-rlk8-820d4-a": { history: "16.12.2026 עידן: RLK8-820D4-A דגם ישן שכבר לא קיים; הערכה שמוכרים היום היא NVS8-8MD4, מחיר ללקוח 2,600 ₪ ומשלוח 50 ₪.", tips: [DOME_ARM_TIP] },
   "reolink-nvs16-8md8": { history: "", tips: [DOME_ARM_TIP] },
   "reolink-nvs16-12md8": { history: "", tips: [DOME_ARM_TIP] },
 };

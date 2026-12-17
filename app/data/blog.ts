@@ -17,6 +17,20 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    id: '74',
+    title: 'Hikvision מול Uniview: מה ההבדל ומה עדיף לבית ולעסק',
+    slug: 'hikvision-vs-uniview-comparison-2026',
+    excerpt: 'מתלבטים בין Hikvision מול Uniview: מה ההבדל ומה עדיף לבית ולעסק? מדריך מקצועי מאת מתקינים מנוסים. השוואת מחירים, תרחישים וטיפים לבחירת מצלמות אבטחה....',
+    content: '', // Content is rendered in page.tsx
+    author: 'צוות Site-Control',
+    date: '2026-12-17',
+    category: 'מדריכי קנייה',
+    image: '/blog-images/hikvision-vs-uniview-comparison-2026/hero.webp',
+    seoTitle: 'Hikvision מול Uniview: מה ההבדל ומה עדיף לבית ולעסק',
+    seoDescription: 'מתלבטים בין Hikvision מול Uniview: מה ההבדל ומה עדיף לבית ולעסק? מדריך מקצועי מאת מתקינים מנוסים. השוואת מחירים, תרחישים וטיפים לבחירת מצלמות אבטחה.',
+    keywords: ["Hikvision מול Uniview","מצלמות אבטחה לבית ולעסק","Hikvision","Uniview","מצלמות IP","מקליט NVR","AcuSense","Site-Control"]
+  },
+  {
     id: '73',
     title: 'אינטרקום וידאו לבית פרטי עם פתיחת שער מהנייד – מדריך קנייה',
     slug: 'villa-video-intercom-open-gate-from-phone-2026',

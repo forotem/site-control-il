@@ -94,6 +94,10 @@ async function chatHistory(phone: string): Promise<KH[]> {
 
 export type TickPlan = { toRali: string[]; toRotem: string[]; morning: { phone: string; name: string }[]; followups: { phone: string; name: string }[]; answers: { phone: string; text: string; key: string }[]; resume: { phone: string; name: string }[] };
 export const FOLLOWUP_NOTE = "🔁 מטבחי חוץ: דני עשה פולו-אפ";
+/** הערה שדני שולח לרותם כשהלקוח אמר שהוא לא מעוניין (kitchen-bot.ts) */
+const DECLINED_NOTE = "🚫 מטבחי חוץ:";
+/** לקוח שאמר שהוא לא מעוניין, בכל ניסוח */
+const DECLINED = /לא\s+(מעוניינ|רלוונטי|רלבנטי)|קיבלתי\s+הצעה|סגרתי\s+(עם|כבר)|הזמנתי\s+(כבר|ממקום)|תורידו\s+אותי|אל\s+תשלחו/;
 
 /** מה צריך לצאת עכשיו. all: ההודעות האחרונות בקו של רלי (כולל השיחה עם המספר של רותם, שבה רואים מה כבר נשלח) */
 export function planTick(all: TM[], now: Date, replies: RaliReply[] = []): TickPlan {
@@ -148,6 +152,10 @@ export function planTick(all: TM[], now: Date, replies: RaliReply[] = []): TickP
     const lastAt = Math.max(c.lastIn?.timestamp || 0, c.lastOut?.timestamp || 0, c.startAt);
     if (nowS - lastAt < 72 * 3600 || nowS - lastAt > 130 * 3600) continue;
     if (c.lastIn && CLOSING.test(textOf(c.lastIn).trim()) && /לא/.test(textOf(c.lastIn))) continue;
+    // 18.12.2026: גם כשהסירוב לא היה ההודעה האחרונה או לא היה קצר ("לא רלוונטי בסוף תודה"): סירוב באחת מהודעות
+    // הלקוח, או הערת 🚫 שדני כבר שלח לרותם על הלקוח הזה, עוצרים את הפולו-אפ
+    if (c.msgs.some((m) => m.type === "incoming" && DECLINED.test(textOf(m)))) continue;
+    if (toRotem.some((t) => t.startsWith(DECLINED_NOTE) && t.includes(local(c.phone)))) continue;
     if (toRotem.some((t) => t.includes(FOLLOWUP_NOTE) && t.includes(local(c.phone)))) continue;
     plan.followups.push({ phone: c.phone, name: c.name });
   }

@@ -1,15 +1,16 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן?',
-  description: 'מתלבטים כמה מצלמות אבטחה צריך לבית פרטי, לעסק או לבניין ואיפה לשים אותן? מדריך מומחים מ-Site-Control שיעשה לכם סדר בראש עם המלצות, הסברים וטיפים מקצועיים.',
+  title: 'כמה מצלמות אבטחה צריך לבית, איפה לשים ואילו סוגים?',
+  description: 'לרוב הבתים הפרטיים מספיקות 3 עד 5 מצלמות. איפה לשים כל אחת, אילו סוגי מצלמות אבטחה יש, ומה מתאים לבית פרטי, לדירה ולבניין משותף, עם מחירים.',
   keywords: [],
   authors: [{ name: 'צוות Site-Control', url: 'https://www.site-control-il.com' }],
   openGraph: {
-    title: 'כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן?',
-    description: 'מתלבטים כמה מצלמות אבטחה צריך לבית פרטי, לעסק או לבניין ואיפה לשים אותן? מדריך מומחים מ-Site-Control שיעשה לכם סדר בראש עם המלצות, הסברים וטיפים מקצועיים.',
+    title: 'כמה מצלמות אבטחה צריך לבית, איפה לשים ואילו סוגים?',
+    description: 'לרוב הבתים הפרטיים מספיקות 3 עד 5 מצלמות. איפה לשים כל אחת, אילו סוגי מצלמות אבטחה יש, ומה מתאים לבית פרטי, לדירה ולבניין משותף, עם מחירים.',
     type: 'article',
     publishedTime: '2026-11-23',
+    modifiedTime: '2026-12-19',
     locale: 'he_IL',
     siteName: 'Site-Control',
     url: 'https://www.site-control-il.com/blog/how-many-security-cameras-home-placement-2026',
@@ -18,14 +19,14 @@ export const metadata: Metadata = {
         url: 'https://www.site-control-il.com/blog-images/how-many-security-cameras-home-placement-2026/hero.webp',
         width: 1200,
         height: 630,
-        alt: 'כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן?',
+        alt: 'כמה מצלמות אבטחה צריך לבית, איפה לשים ואילו סוגים?',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן?',
-    description: 'מתלבטים כמה מצלמות אבטחה צריך לבית פרטי, לעסק או לבניין ואיפה לשים אותן? מדריך מומחים מ-Site-Control שיעשה לכם סדר בראש עם המלצות, הסברים וטיפים מקצועיים.',
+    title: 'כמה מצלמות אבטחה צריך לבית, איפה לשים ואילו סוגים?',
+    description: 'לרוב הבתים הפרטיים מספיקות 3 עד 5 מצלמות. איפה לשים כל אחת, אילו סוגי מצלמות אבטחה יש, ומה מתאים לבית פרטי, לדירה ולבניין משותף, עם מחירים.',
     images: ['https://www.site-control-il.com/blog-images/how-many-security-cameras-home-placement-2026/hero.webp'],
   },
   alternates: {
@@ -43,7 +44,7 @@ export default function Page() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: `{"@context":"https://schema.org","@type":"Article","headline":"כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן?","description":"מתלבטים כמה מצלמות אבטחה צריך לבית פרטי, לעסק או לבניין ואיפה לשים אותן? מדריך מומחים מ-Site-Control שיעשה לכם סדר בראש עם המלצות, הסברים וטיפים מקצועיים.","image":"https://www.site-control-il.com/blog-images/how-many-security-cameras-home-placement-2026/hero.webp","datePublished":"2026-11-23","dateModified":"2026-11-23","author":{"@type":"Organization","name":"צוות Site-Control","url":"https://www.site-control-il.com"},"publisher":{"@type":"Organization","name":"Site-Control","logo":{"@type":"ImageObject","url":"https://www.site-control-il.com/images/site-control-logo.webp"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.site-control-il.com/blog/how-many-security-cameras-home-placement-2026"},"keywords":"","articleSection":"מדריכי קנייה","url":"https://www.site-control-il.com/blog/how-many-security-cameras-home-placement-2026","isPartOf":{"@type":"Blog","@id":"https://www.site-control-il.com/blog","name":"בלוג Site-Control"}}` }}
+        dangerouslySetInnerHTML={{ __html: `{"@context":"https://schema.org","@type":"Article","headline":"כמה מצלמות אבטחה צריך לבית, איפה לשים ואילו סוגים?","description":"לרוב הבתים הפרטיים מספיקות 3 עד 5 מצלמות. איפה לשים כל אחת, אילו סוגי מצלמות אבטחה יש, ומה מתאים לבית פרטי, לדירה ולבניין משותף, עם מחירים.","image":"https://www.site-control-il.com/blog-images/how-many-security-cameras-home-placement-2026/hero.webp","datePublished":"2026-11-23","dateModified":"2026-12-19","author":{"@type":"Organization","name":"צוות Site-Control","url":"https://www.site-control-il.com"},"publisher":{"@type":"Organization","name":"Site-Control","logo":{"@type":"ImageObject","url":"https://www.site-control-il.com/images/site-control-logo.webp"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://www.site-control-il.com/blog/how-many-security-cameras-home-placement-2026"},"keywords":"","articleSection":"מדריכי קנייה","url":"https://www.site-control-il.com/blog/how-many-security-cameras-home-placement-2026","isPartOf":{"@type":"Blog","@id":"https://www.site-control-il.com/blog","name":"בלוג Site-Control"}}` }}
       />
       
       <div style={{ padding: '2rem', maxWidth: '900px', margin: '0 auto', fontFamily: 'system-ui, -apple-system, sans-serif', background: 'var(--card)', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>
@@ -52,29 +53,29 @@ export default function Page() {
           <span> / </span>
           <a href="/blog" style={{ color: '#007bff', textDecoration: 'none' }}>בלוג</a>
           <span> / </span>
-          <span>כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן?</span>
+          <span>כמה מצלמות אבטחה צריך לבית, איפה לשים ואילו סוגים?</span>
         </nav>
         <article style={{ lineHeight: '1.8', color: 'var(--text)' }}>
           <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', marginBottom: '1rem', color: 'var(--text)', marginTop: '2rem' }}>
-            כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן?
+            כמה מצלמות אבטחה צריך לבית, איפה לשים ואילו סוגים?
           </h1>
           <picture>
             <img
               src="/blog-images/how-many-security-cameras-home-placement-2026/hero.webp"
-              alt="כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן?"
+              alt="כמה מצלמות אבטחה צריך לבית, איפה לשים ואילו סוגים?"
               style={{ width: '100%', maxWidth: '1200px', height: 'auto', margin: '2rem 0', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}
               width={1200} height={670} fetchPriority="high" decoding="async"
             />
           </picture>
           <p style={{ margin: '1rem 0', fontStyle: 'italic', color: 'var(--muted)' }}>
-            מעודכן ל-23.11.2026 | צוות Site-Control
+            מעודכן ל-19.12.2026 | צוות Site-Control
           </p>
-          <div dangerouslySetInnerHTML={{ __html: `<p>ברוכים הבאים לעולם מצלמות האבטחה! אנחנו ב-Site-Control רואים יום-יום איך אתם, בעלי בתים פרטיים, מנהלי בניינים או בעלי עסקים קטנים, מתלבטים מול שפע האפשרויות. הכל נראה דומה, מבלבל, ואתם רוצים רק דבר אחד: שקט נפשי. לדעת שאתם, הרכוש שלכם, והיקרים לכם – מוגנים. השאלה הראשונה שעולה כמעט לכולם היא <strong>כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן</strong>, וזה בדיוק מה שבאנו לעשות לכם כאן: סדר בראש, עם הסברים פשוטים וטיפים מקצועיים היישר מהשטח.</p>
-<p>אז בואו נתחיל עם כלל אצבע, כדי שיהיה לכם עם מה לעבוד כבר מההתחלה: <strong>לרוב המוחלט של הבתים הפרטיים בגודל בינוני, בין 3 ל-5 מצלמות יספקו כיסוי מעולה וראש שקט. לעסק קטן או דירה, לרוב תצטרכו 2-4 מצלמות.</strong> כמובן, זה רק כלל אצבע – הכל תלוי בגודל השטח, בפריסה, בנקודות התורפה, ובעיקר, בצרכים הספציפיים שלכם. אבל זו התחלה טובה.</p>
-<p>במדריך המקיף הזה, אנחנו נפרק את כל מה שאתם צריכים לדעת: מאיפה להתחיל, איך לתכנן את המיקום הנכון, אילו טכנולוגיות חדשות יכולות לשרת אתכם בצורה הטובה ביותר, אילו טעויות כדאי להימנע מהן, ואיך לבחור את המערכת שתתאים לכם כמו כפפה ליד.</p>
+          <div dangerouslySetInnerHTML={{ __html: `<p><strong>לרוב הבתים הפרטיים מספיקות 3 עד 5 מצלמות. לדירה או לעסק קטן בדרך כלל 2 עד 4, ולבית גדול עם חצר 6 עד 8.</strong> המספר המדויק נקבע לפי הכניסות והפינות שאפשר להגיע מהן, ולא לפי גודל הבית.</p>
+<p>במדריך הזה: אילו סוגי מצלמות אבטחה יש ומה מתאים לכל מקום, איפה לשים כל מצלמה, שלוש דוגמאות עם דגמים, ומה שונה בבניין משותף.</p>
 
 <h2><a id="toc"></a>תוכן עניינים</h2>
 <ul>
+    <li><a href="#types">סוגי מצלמות אבטחה: טבלת השוואה</a></li>
     <li><a href="#why-cameras">למה בכלל צריך מצלמות אבטחה?</a></li>
     <li><a href="#terms">בואו נדבר קצת ב"מצלמתית": מונחים שחשוב להכיר</a>
         <ul>
@@ -83,7 +84,7 @@ export default function Page() {
             <li><a href="#hybrid">היברידי (Hybrid) – שילוב מנצח</a></li>
             <li><a href="#acusense">AcuSense – חכם יותר, מציק פחות</a></li>
             <li><a href="#poe">PoE (Power over Ethernet) – כבל אחד לכל העבודה</a></li>
-            <li><a href="#2wire">מצלמות 2 גידים – פתרון לבניינים ישנים</a></li>
+            <li><a href="#2wire">אינטרקום 2 גידים – פתרון לבניינים ישנים</a></li>
         </ul>
     </li>
     <li><a href="#where-to-place">כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן?</a>
@@ -103,11 +104,31 @@ export default function Page() {
             <li><a href="#scenario3">תרחיש 3: חנות קטנה בקניון שכונתי</a></li>
         </ul>
     </li>
+    <li><a href="#shared-building">מצלמות אבטחה בבניין משותף</a></li>
     <li><a href="#products-table">מצלמות אבטחה מומלצות מהחנות של Site-Control</a></li>
     <li><a href="#mistakes">טעויות נפוצות בקניית מצלמות אבטחה</a></li>
     <li><a href="#installation">עשה זאת בעצמך או התקנה מקצועית?</a></li>
     <li><a href="#faq">שאלות נפוצות (FAQ)</a></li>
     <li><a href="#contact">רוצים עזרה בתכנון? אנחנו כאן בשבילכם!</a></li>
+</ul>
+
+<h2><a id="types"></a>סוגי מצלמות אבטחה: מה מתאים לאן</h2>
+<p>יש שתי שאלות נפרדות: איך המצלמה מתחברת, ואיזו צורה יש לה. החיבור הוא ההחלטה החשובה יותר, כי הוא קובע אם צריך כבלים ומקליט.</p>
+<table>
+    <thead><tr><th>סוג</th><th>איך מתחברת</th><th>מתאימה ל</th><th>חשוב לדעת</th></tr></thead>
+    <tbody>
+        <tr><td><a href="/store/c/ip">מצלמת IP בכבל (PoE)</a></td><td>כבל רשת אחד לחשמל ולתמונה</td><td>בית פרטי, עסק ובניין, כשאפשר להעביר כבל</td><td>בדרך כלל עם מקליט. לא תלויה ב-Wi-Fi</td></tr>
+        <tr><td><a href="/store/c/wifi">מצלמת Wi-Fi</a></td><td>שקע חשמל או סוללה, ורשת ביתית</td><td>דירה, חדר, או נקודה אחת או שתיים</td><td>צריך קליטת Wi-Fi טובה בנקודה עצמה</td></tr>
+        <tr><td><a href="/store/c/solar">מצלמה סולארית עם סים</a></td><td>סוללה, פאנל סולארי וסים 4G</td><td>חצר רחוקה, מגרש, מחסן בלי חשמל</td><td>רוב הדגמים מקליטים כשיש תנועה ולא ברצף</td></tr>
+        <tr><td><a href="/store/c/analog">מצלמה אנלוגית HD</a></td><td>כבל קואקס</td><td>שדרוג מערכת ישנה על הכבלים הקיימים</td><td>צריך מקליט שתומך בה</td></tr>
+    </tbody>
+</table>
+<p><strong>ולגבי הצורה:</strong></p>
+<ul>
+    <li><strong>צינור (Bullet):</strong> בולטת לעין ומכוונת לנקודה אחת, למשל שער, שביל או חניה.</li>
+    <li><strong>טורט (Turret):</strong> קטנה יותר, קלה לכיוון ומתאימה מעל דלת כניסה או מתחת לגגון.</li>
+    <li><strong>כיפה (Dome):</strong> העדשה מוגנת במכסה, ולכן מתאימה ללובי ולחדר מדרגות, במקום שאפשר להגיע למצלמה ביד.</li>
+    <li><strong>ממונעת (PTZ):</strong> מסתובבת, ובחלק מהדגמים גם מתקרבת. מתאימה לשטח פתוח, אבל ברגע שהיא מסתכלת לצד אחד היא לא רואה את השני.</li>
 </ul>
 
 <h2><a id="why-cameras"></a>למה בכלל צריך מצלמות אבטחה?</h2>
@@ -132,7 +153,7 @@ export default function Page() {
 <h3><a id="poe"></a>PoE (Power over Ethernet) – כבל אחד לכל העבודה</h3>
 <p>PoE זה קיצור של Power over Ethernet, ובעברית פשוטה: חשמל על גבי כבל רשת. במקום למשוך כבל נפרד לחשמל וכבל נפרד לתקשורת (וידאו), מצלמת PoE מקבלת את שניהם דרך כבל רשת יחיד (כמו הכבל של האינטרנט). זה מפשט מאוד את ההתקנה, חוסך בכבלים, ומאפשר גמישות רבה יותר במיקום המצלמות. רוב המצלמות המודרניות, כמו אלו של Hikvision ו-Uniview, תומכות ב-PoE, וערכות כמו <a href="/store/reolink-rlk8-410b4-5mp">ערכת Reolink RLK8-410B4-5MP</a> מגיעות עם מקליט NVR שתומך ב-PoE.</p>
 
-<h3><a id="2wire"></a>מצלמות 2 גידים – פתרון לבניינים ישנים</h3>
+<h3><a id="2wire"></a>אינטרקום 2 גידים – פתרון לבניינים ישנים</h3>
 <p>גרים בבניין ישן עם תשתיות אינטרקום שעבדו פעם על שני גידים בלבד? אל דאגה. יש פתרונות אינטרקום חכמים, כמו אינטרקום VisionNet, שיודעים לעבוד בדיוק על התשתית הקיימת הזו. זה חוסך לכם עבודות חציבה יקרות ומסובכות, ומאפשר לשדרג בקלות את האינטרקום הישן למערכת אינטרקום חכמה עם מצלמה.</p>
 
 <h2><a id="where-to-place"></a>כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן?</h2>
@@ -159,7 +180,7 @@ export default function Page() {
     <li><strong>אזורי אחסון חיצוניים:</strong> מחסנים, סככות, בריכות.</li>
     <li><strong>גבולות הגינה/חצר:</strong> במידה וקל לדלג מעל גדר או להיכנס משטח פתוח.</li>
 </ul>
-<p>מצלמת <a href="/store/ds-2cd2043g2-iu-2-8mm">Hikvision AcuSense DS-2CD2043G2-IU</a> היא מצוינת לכיסוי שטחים חיצוניים, בזכות טכנולוגיית ה-AcuSense שמבדילה בין בני אדם לרכבים ומונעת התראות שווא, וטווח IR של 40 מטר.</p>
+<p>מצלמת <a href="/store/ds-2cd2043g2-iu-2-8mm">Hikvision AcuSense DS-2CD2043G2-IU</a> היא מצוינת לכיסוי שטחים חיצוניים, בזכות AcuSense, שמבדילה בין אדם ורכב לבין תנועה אחרת ומפחיתה התראות שווא, וטווח IR של 40 מטר.</p>
 
 <h3><a id="common-areas"></a>שטחים משותפים בתוך הבית/עסק – לפקח על התנועה</h3>
 <p>לפעמים יש צורך גם במצלמות פנים:</p>
@@ -196,9 +217,9 @@ export default function Page() {
     <li><strong>סה"כ מצלמות: 6-8.</strong></li>
     <li><strong>מיקומים וסוגי מצלמות:</strong>
         <ol>
-            <li><strong>דלת כניסה ראשית + שער הולכי רגל:</strong> מצלמת <a href="/store/ipc3614lb-af28k-dl2">Uniview IPC3614LB-AF28K-DL2</a> (תאורה כפולה, מיקרופון) – לזיהוי פנים ותיעוד דו-כיווני (הקלטה והאזנה).</li>
-            <li><strong>חניה וגישה לשער רכב:</strong> מצלמת <a href="/store/ds-2cd2043g2-iu-2-8mm">Hikvision DS-2CD2043G2-IU AcuSense</a> – למניעת התראות שווא מרכבים חולפים ותיעוד מדויק של הנכנסים.</li>
-            <li><strong>חצר אחורית ואזורי אחסון/מחסן:</strong> 2-3 מצלמות Hikvision או Uniview AcuSense/היברידיות – כיסוי שטח רחב ומוגן.</li>
+            <li><strong>דלת כניסה ראשית + שער הולכי רגל:</strong> מצלמת <a href="/store/ipc3614lb-af28k-dl2">Uniview IPC3614LB-AF28K-DL2</a> (תאורה כפולה, מיקרופון) – לתיעוד מי שנכנס, עם קול.</li>
+            <li><strong>חניה וגישה לשער רכב:</strong> מצלמת <a href="/store/ds-2cd2043g2-iu-2-8mm">Hikvision DS-2CD2043G2-IU AcuSense</a> – מבדילה בין אדם ורכב לבין תנועה אחרת, ולכן יש פחות התראות שווא.</li>
+            <li><strong>חצר אחורית ואזורי אחסון/מחסן:</strong> 2-3 מצלמות עם תאורה כפולה או AcuSense – כיסוי שטח רחב ומוגן.</li>
             <li><strong>צידי הבית (נקודות תורפה, חלונות קומה ראשונה):</strong> 2 מצלמות <a href="/store/ipc3614lb-af28k-dl2">Uniview IPC3614LB-AF28K-DL2</a> (או דומות) שיכסו את הפינות החשובות.</li>
             <li><strong>אזור מרכזי בסלון/פינת אוכל (אופציונלי, לפקח על הילדים/מטפלת):</strong> מצלמת IP פנימית פשוטה, אפילו מצלמת Wi-Fi של Tenda, או אפילו <a href="/store/ds-2cd2955g0-isu-1-05mm">מצלמת עין דג פנורמית</a> אם רוצים כיסוי מלא של חלל גדול.</li>
         </ol>
@@ -220,7 +241,7 @@ export default function Page() {
         </ol>
     </li>
     <li><strong>מערכת הקלטה:</strong> במקרה זה, לעיתים קרובות מקליט NVR קטן של 4 ערוצים עם דיסק קשיח בנפח 1TB יספיק. אפשרות נוספת: אם התקציב מוגבל, ומספר המצלמות קטן (1-2), ניתן להסתפק במצלמות עם כרטיס זיכרון פנימי, אבל זה פחות מומלץ לאבטחה רצינית.</li>
-    <li><strong>שדרוג אינטרקום:</strong> אם קיים אינטרקום ישן בבניין, נמליץ לשדרג ל<a href="/contact">אינטרקום VisionNet</a> שמתחבר על 2 גידים קיימים וכולל מצלמה איכותית.</li>
+    <li><strong>שדרוג אינטרקום:</strong> אם קיים אינטרקום ישן בבניין, נמליץ לשדרג ל<a href="/store/c/intercom">אינטרקום VisionNet</a> שמתחבר על 2 גידים קיימים וכולל מצלמה איכותית.</li>
 </ul>
 
 <h3><a id="scenario3"></a>תרחיש 3: חנות קטנה בקניון שכונתי</h3>
@@ -239,6 +260,16 @@ export default function Page() {
     </li>
     <li><strong>מערכת הקלטה:</strong> <a href="/store/reolink-rlk8-410b4-5mp">ערכת Reolink RLK8-410B4-5MP</a> (מקליט 8 ערוצים PoE עם דיסק 2TB) תהיה פתרון מעולה וכולל, שנותן יתרון של 4 מצלמות כבר בחבילה וניתן להרחיב עם מצלמות IP נוספות.</li>
 </ul>
+
+<h2><a id="shared-building"></a>מצלמות אבטחה בבניין משותף: כמה ואיפה</h2>
+<p>בבניין סופרים נקודות מעבר, לא דירות. אלה הנקודות שכדאי לבדוק:</p>
+<ul>
+    <li><strong>הכניסה הראשית:</strong> מצלמה אחת שרואה את הפנים של מי שנכנס. אם היא מול דלת זכוכית, צריך דגם שמתמודד עם אור חזק מאחור (WDR).</li>
+    <li><strong>הלובי והמעלית:</strong> מצלמת כיפה, עם מבט על תיבות הדואר ועל דלת המעלית.</li>
+    <li><strong>החניון:</strong> לפחות הכניסה לרכב והדלת שמחברת לבניין. בחניון גדול מוסיפים לפי שורות.</li>
+    <li><strong>כניסה אחורית וחדר אשפה:</strong> הנקודות שהכי קל לשכוח.</li>
+</ul>
+<p>בניין קטן בלי חניון מסתדר הרבה פעמים עם 2 עד 4 מצלמות, ובניין עם חניון צריך יותר. לפני שמתקינים מתאמים עם ועד הבית, לא מכוונים מצלמה לתוך דירה או לפתח של דירה, ותולים שלט. הרחבנו על זה במדריך על <a href="/blog/privacy-law-amendment-13-cameras-2026">תיקון 13 ומצלמות אבטחה</a>. צריך הצעה לוועד? <a href="/installation">כאן מסבירים איך עובדת ההתקנה</a>.</p>
 
 <h2><a id="products-table"></a>מצלמות אבטחה מומלצות מהחנות של Site-Control</h2>
 <p>בחרנו עבורכם כמה דגמים מובילים מהמגוון הרחב של Site-Control, כדי שתבינו את ההבדלים ותוכלו לבחור בחוכמה. כל הדגמים זמינים <a href="/store">בחנות האונליין שלנו</a>.</p>
@@ -304,7 +335,7 @@ export default function Page() {
 
 <h2><a id="installation"></a>עשה זאת בעצמך או התקנה מקצועית?</h2>
 <p>היום יש פתרונות מצוינים למי שרוצה <a href="/store#kits">להתקין לבד ערכות מצלמות</a> (כמו Reolink). זה חוסך כסף ונותן לכם שליטה מלאה. רוב המערכות מגיעות עם מדריכים ברורים והתקנה פשוטה של Plug & Play, בעיקר כשמדובר במערכות PoE שלא דורשות חשמל נפרד לכל מצלמה. עם זאת, אם אתם לא מרגישים בנוח עם עבודת כבילה, קידוחים ותכנון רשת, או אם מדובר במערכת גדולה ומורכבת, תמיד עדיף לפנות למומחים.</p>
-<p>אנחנו ב-Site-Control מציעים גם שירות <a href="/contact">התקנה על ידי הצוות המקצועי שלנו</a>, ומבטיחים עבודה נקייה, מקצועית ומערכת שעובדת מושלם מהרגע הראשון.</p>
+<p>אנחנו ב-Site-Control מציעים גם שירות <a href="/installation">התקנת מצלמות אבטחה</a> בכל הארץ, בתיאום ולפי הצעת מחיר. בסוף ההתקנה מגדירים את האפליקציה ומסבירים איך להשתמש בה.</p>
 
 <h2><a id="faq"></a>שאלות נפוצות (FAQ)</h2>
 <h3>כמה מצלמות אבטחה צריך לבית פרטי באופן ממוצע?</h3>
@@ -325,7 +356,7 @@ export default function Page() {
 <h2><a id="contact"></a>רוצים עזרה בתכנון? אנחנו כאן בשבילכם!</h2>
 <p>אז כמו שראיתם, ההחלטה <strong>כמה מצלמות אבטחה צריך לבית פרטי ואיפה לשים אותן</strong> היא לא פשוטה, אבל עם הידע הנכון והכוונה מקצועית, תוכלו להגיע לפתרון המושלם עבורכם.</p>
 <p>אנחנו ב-Site-Control, מומחים במערכות אבטחה, אינטרקום ובקרת כניסה בישראל, זמינים לכל שאלה. אל תהססו! יש לנו <a href="/store">מגוון ענק של מצלמות וערכות אבטחה</a> במלאי, ונוכל להתאים לכם פתרון מדויק.</p>
-<p>רוצים לדעת איזו מערכת הכי מתאימה לכם? מלאו את <a href="/store/finder">שאלון ההתאמה הקצר שלנו בחנות</a>, וקבלו המלצה מותאמת אישית תוך דקות. אם אתם מעדיפים לדבר איתנו ישירות, שלחו לנו הודעה בווצאפ (מספר הטלפון מופיע באתר) ונשמח לעזור לכם בכל שאלה או להתאים לכם מערכת אבטחה מושלמת, עם אפשרות למשלוח עד הבית, איסוף עצמי או <a href="/contact">התקנה מקצועית על ידי הצוות שלנו</a>.</p>
+<p>רוצים לדעת איזו מערכת הכי מתאימה לכם? מלאו את <a href="/store/finder">שאלון ההתאמה הקצר שלנו בחנות</a>, וקבלו המלצה מותאמת אישית תוך דקות. אם אתם מעדיפים לדבר איתנו ישירות, שלחו לנו הודעה בווצאפ (מספר הטלפון מופיע באתר) ונשמח לעזור לכם בכל שאלה או להתאים לכם מערכת אבטחה מושלמת, עם אפשרות למשלוח עד הבית, איסוף עצמי או <a href="/installation">התקנה על ידי מתקין מטעמנו</a>.</p>
 
 <p><strong>Site-Control – אבטחה חכמה, שקט נפשי.</strong></p>` }} />
           

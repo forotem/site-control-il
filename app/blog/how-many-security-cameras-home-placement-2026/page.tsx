@@ -114,14 +114,14 @@ export default function Page() {
 
 <h2><a id="types"></a>סוגי מצלמות אבטחה: מה מתאים לאן</h2>
 <p>יש שתי שאלות נפרדות: איך המצלמה מתחברת, ואיזו צורה יש לה. החיבור הוא ההחלטה החשובה יותר, כי הוא קובע אם צריך כבלים ומקליט.</p>
-<table>
-    <thead><tr><th>סוג</th><th>איך מתחברת</th><th>מתאימה ל</th><th>חשוב לדעת</th></tr></thead>
-    <tbody>
-        <tr><td><a href="/store/c/ip">מצלמת IP בכבל (PoE)</a></td><td>כבל רשת אחד לחשמל ולתמונה</td><td>בית פרטי, עסק ובניין, כשאפשר להעביר כבל</td><td>בדרך כלל עם מקליט. לא תלויה ב-Wi-Fi</td></tr>
-        <tr><td><a href="/store/c/wifi">מצלמת Wi-Fi</a></td><td>שקע חשמל או סוללה, ורשת ביתית</td><td>דירה, חדר, או נקודה אחת או שתיים</td><td>צריך קליטת Wi-Fi טובה בנקודה עצמה</td></tr>
-        <tr><td><a href="/store/c/solar">מצלמה סולארית עם סים</a></td><td>סוללה, פאנל סולארי וסים 4G</td><td>חצר רחוקה, מגרש, מחסן בלי חשמל</td><td>רוב הדגמים מקליטים כשיש תנועה ולא ברצף</td></tr>
-        <tr><td><a href="/store/c/analog">מצלמה אנלוגית HD</a></td><td>כבל קואקס</td><td>שדרוג מערכת ישנה על הכבלים הקיימים</td><td>צריך מקליט שתומך בה</td></tr>
-    </tbody>
+<table style="width:100%;border-collapse:collapse;margin:1rem 0">
+<thead><tr><th style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right">סוג</th><th style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right">מתאימה ל</th><th style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right">איך היא עובדת</th></tr></thead>
+<tbody>
+<tr><td style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right"><a href="/store/c/ip">מצלמת IP בכבל (PoE)</a></td><td style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right">בית פרטי, עסק ובניין, כשאפשר להעביר כבל</td><td style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right">כבל רשת אחד לחשמל ולתמונה, בדרך כלל עם מקליט. לא תלויה ב-Wi-Fi</td></tr>
+<tr><td style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right"><a href="/store/c/wifi">מצלמת Wi-Fi</a></td><td style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right">דירה, חדר, או נקודה אחת או שתיים</td><td style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right">שקע חשמל או סוללה, וקליטת Wi-Fi טובה בנקודה עצמה</td></tr>
+<tr><td style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right"><a href="/store/c/solar">מצלמה סולארית עם סים</a></td><td style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right">חצר רחוקה, מגרש, מחסן בלי חשמל</td><td style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right">סוללה, פאנל סולארי וסים 4G. רוב הדגמים מקליטים כשיש תנועה ולא ברצף</td></tr>
+<tr><td style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right"><a href="/store/c/analog">מצלמה אנלוגית HD</a></td><td style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right">שדרוג מערכת ישנה על הכבלים הקיימים</td><td style="padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;text-align:right">כבל קואקס ומקליט שתומך בה</td></tr>
+</tbody>
 </table>
 <p><strong>ולגבי הצורה:</strong></p>
 <ul>

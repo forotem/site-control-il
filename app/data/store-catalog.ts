@@ -1280,7 +1280,7 @@ export const storeProducts: StoreProduct[] = [
     "title": "ערכת Reolink NVS8-8MD4 4K 8MP - מקליט NVR 8 ערוצים PoE עם דיסק 2TB + 4 מצלמות כיפה D800, קושחה בעברית",
     "category": "kits",
     "categoryName": "ערכות מצלמות מוכנות",
-    "price": 2600,
+    "price": 1994,
     "specs": [
       "8-channel PoE NVR (8 x 802.3af/at ports, 25W per port) with 2TB HDD, up to 16TB",
       "4 x D800 4K 8MP dome cameras, 1/2.49\" CMOS, 4.0 mm lens, 87° horizontal",
@@ -3057,7 +3057,7 @@ export const storeProducts: StoreProduct[] = [
     "title": "מצלמת אבטחה IP PoE Reolink P330M, 4K, שתי עדשות: רחבה + תקריב",
     "category": "ip",
     "categoryName": "מצלמות IP",
-    "price": 544,
+    "price": 505,
     "specs": [
       "8MP 4K, שתי עדשות: תצוגה רחבה ותקריב באותו זמן",
       "PoE, זיהוי אדם/רכב/חיה",

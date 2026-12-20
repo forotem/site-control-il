@@ -1,5 +1,5 @@
 {
- "date": "2026-12-16",
+ "date": "2026-12-20",
  "apply": true,
  "results": [
   {
@@ -23,7 +23,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 1089,
+     "price": 768,
      "method": "text-anywhere"
     },
     {
@@ -129,7 +129,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 350,
+     "price": 338,
      "method": "text-anywhere"
     },
     {
@@ -175,7 +175,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=h-intercom&db3488717=8983406&pageinfo=2",
-     "price": 308,
+     "price": 338,
      "method": "text-anywhere"
     },
     {
@@ -293,7 +293,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://abq.co.il/products/%D7%9E%D7%A1%D7%95%D7%A3-%D7%9B%D7%A0%D7%99%D7%A1%D7%94-%D7%91%D7%99%D7%95%D7%9E%D7%98%D7%A8%D7%99-%D7%9B%D7%95%D7%9C%D7%9C-%D7%93%D7%92%D7%9D-ds-k1t344mbfwx-e1",
-     "price": 1398,
+     "price": 1887,
      "method": "structured"
     },
     {
@@ -315,10 +315,10 @@
    "model": "DS-K1T344MBFWX-E1",
    "brand": "Hikvision",
    "ours": 1250,
-   "low": 1398,
-   "lowSeller": "abq.co.il",
-   "lowUrl": "https://abq.co.il/products/%D7%9E%D7%A1%D7%95%D7%A3-%D7%9B%D7%A0%D7%99%D7%A1%D7%94-%D7%91%D7%99%D7%95%D7%9E%D7%98%D7%A8%D7%99-%D7%9B%D7%95%D7%9C%D7%9C-%D7%93%D7%92%D7%9D-ds-k1t344mbfwx-e1",
-   "target": 1393,
+   "low": 1590,
+   "lowSeller": "AllTechStore via zap.co.il",
+   "lowUrl": "https://www.zap.co.il/fs.aspx?pid=1141071057&sog=h-intercom&indicator=20",
+   "target": 1585,
    "action": "room_to_raise",
    "reason": "הרצה עם --realign תיישר למעלה",
    "offers": [
@@ -355,7 +355,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://abq.co.il/products/%D7%9E%D7%A1%D7%95%D7%A3-%D7%9B%D7%A0%D7%99%D7%A1%D7%94-%D7%91%D7%99%D7%95%D7%9E%D7%98%D7%A8%D7%99-%D7%9B%D7%95%D7%9C%D7%9C-%D7%93%D7%92%D7%9D-ds-k1t344mbfwx-e1",
-     "price": 1398,
+     "price": 1887,
      "method": "structured"
     },
     {
@@ -461,7 +461,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7632NXI-K2",
-     "price": 779,
+     "price": 768,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -530,7 +530,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7616NXI-K1",
-     "price": 534,
+     "price": 545,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -557,7 +557,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7608NXI-K1/8P",
-     "price": 815,
+     "price": 804,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -570,7 +570,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7608NXI-K1/8P_D_",
-     "price": 1153,
+     "price": 1127,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -649,7 +649,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=g-recordingsystem&db3941265=6406651&db3941272=11744708",
-     "price": 990,
+     "price": 1300,
      "method": "near-model"
     }
    ]
@@ -753,7 +753,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC3628LE-ADF28K-WP",
-     "price": 1271,
+     "price": 1248,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -822,7 +822,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC2318LE-ADF28KM-WP",
-     "price": 1271,
+     "price": 1248,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -849,7 +849,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC3626LE-ADF28K-WP",
-     "price": 844,
+     "price": 829,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -1243,7 +1243,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=h-intercom&db3488717=9989136&db472705=472712",
-     "price": 159,
+     "price": 180,
      "method": "text-anywhere"
     },
     {
@@ -1537,7 +1537,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=h-intercom&db3488717=9989136",
-     "price": 159,
+     "price": 180,
      "method": "text-anywhere"
     },
     {
@@ -1590,14 +1590,14 @@
   },
   {
    "slug": "reolink-rlk8-820d4-a",
-   "model": "Reolink RLK8-820D4-A (NVS8-8MD4)",
+   "model": "Reolink NVS8-8MD4 (מחליפה את RLK8-820D4-A)",
    "brand": "",
-   "ours": 1994,
+   "ours": 2600,
    "low": 1999,
    "lowSeller": "tomo.co.il",
    "lowUrl": "https://www.tomo.co.il/items/8706902",
-   "target": null,
-   "action": "ok",
+   "target": 1994,
+   "action": "applied",
    "reason": "",
    "offers": [
     {
@@ -2095,7 +2095,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD1743G2-LIZU_28-12MM_",
-     "price": 633,
+     "price": 618,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2342,7 +2342,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2183G2-IU_28MM_",
-     "price": 946,
+     "price": 925,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2454,7 +2454,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2955G0-ISU_105MM_",
-     "price": 1259,
+     "price": 1325,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -2861,7 +2861,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 149,
+     "price": 70,
      "method": "text-anywhere"
     },
     {
@@ -3100,12 +3100,12 @@
    "slug": "reolink-trackmix-lte",
    "model": "Reolink TrackMix LTE",
    "brand": "",
-   "ours": 1540,
+   "ours": 1490,
    "low": 1500,
    "lowSeller": "vsale.co.il",
    "lowUrl": "https://vsale.co.il/%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA/%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%90%D7%91%D7%98%D7%97%D7%94-%D7%90%D7%9C%D7%97%D7%95%D7%98%D7%99%D7%95%D7%AA/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-trackmix-lte-plus-4mp",
-   "target": 1490,
-   "action": "applied",
+   "target": null,
+   "action": "ok",
    "reason": "",
    "offers": [
     {
@@ -3657,7 +3657,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.bug.co.il/brand/reolink/e1/zoom",
-     "price": 429,
+     "price": 300,
      "method": "structured"
     },
     {
@@ -3687,10 +3687,10 @@
    "model": "Lumus / E430",
    "brand": "Reolink",
    "ours": 147,
-   "low": 254,
+   "low": 178,
    "lowSeller": "zap (Zap Shop/Bug/Hashmal Neto/GameStorm)",
    "lowUrl": "https://www.zap.co.il/model.aspx?modelid=1093883",
-   "target": 249,
+   "target": 173,
    "action": "room_to_raise",
    "reason": "הרצה עם --realign תיישר למעלה",
    "offers": [
@@ -3711,7 +3711,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.bug.co.il/brand/reolink/lumus/2k",
-     "price": 299,
+     "price": 209,
      "method": "structured"
     },
     {
@@ -3723,7 +3723,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/model.aspx?modelid=1093883",
-     "price": 254,
+     "price": 178,
      "method": "near-model-repeated"
     }
    ]
@@ -3853,7 +3853,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 299,
+     "price": 290,
      "method": "text-anywhere"
     },
     {
@@ -3881,7 +3881,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 299,
+     "price": 290,
      "method": "text-anywhere"
     },
     {
@@ -3951,7 +3951,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://refaeli.co.il/815225-doorB",
-     "price": 249,
+     "price": 429,
      "method": "text-anywhere"
     },
     {
@@ -4021,7 +4021,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/model.aspx?modelid=1209389",
-     "price": 1199,
+     "price": 510,
      "method": "near-model"
     },
     {
@@ -4181,11 +4181,11 @@
    "model": "P330M",
    "brand": "Reolink",
    "ours": 544,
-   "low": 549,
-   "lowSeller": "tomo.co.il",
-   "lowUrl": "https://www.tomo.co.il/items/7877248",
-   "target": null,
-   "action": "ok",
+   "low": 510,
+   "lowSeller": "zbm.co.il (via zap)",
+   "lowUrl": "https://www.zap.co.il/model.aspx?modelid=1262321",
+   "target": 505,
+   "action": "applied",
    "reason": "",
    "offers": [
     {
@@ -4197,7 +4197,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/model.aspx?modelid=1262321",
-     "price": 1199,
+     "price": 510,
      "method": "near-model"
     },
     {
@@ -4330,13 +4330,9 @@
      "url": "https://www.wisebuy.co.il/product.aspx?category=g-hiddencam&productid=1262315",
      "seller": "wisebuy.co.il",
      "note": "",
-     "ok": true,
-     "comparable": true,
-     "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.wisebuy.co.il/product.aspx?category=g-hiddencam&productid=1262315",
-     "price": 379,
-     "method": "structured"
+     "ok": false,
+     "status": 403,
+     "error": ""
     },
     {
      "url": "https://www.tomo.co.il/items/8817226",
@@ -4535,7 +4531,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 229,
+     "price": 250,
      "method": "text-anywhere"
     },
     {
@@ -4547,7 +4543,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 229,
+     "price": 250,
      "method": "text-anywhere"
     },
     {
@@ -4643,7 +4639,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 449,
+     "price": 768,
      "method": "text-anywhere"
     },
     {
@@ -4919,7 +4915,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 1089,
+     "price": 768,
      "method": "text-anywhere"
     },
     {
@@ -5022,9 +5018,13 @@
      "url": "https://www.gamestorm.co.il/products/item/18002",
      "seller": "gamestorm / kravitz",
      "note": "sale",
-     "ok": false,
-     "status": 0,
-     "error": "fetch failed"
+     "ok": true,
+     "comparable": true,
+     "status": 200,
+     "modelSeen": true,
+     "finalUrl": "https://www.gamestorm.co.il/products/item/18002",
+     "price": 579,
+     "method": "near-model-repeated"
     },
     {
      "url": "https://www.com4tech.co.il/product/v/",

@@ -5033,16 +5033,16 @@
         "currency": "ILS"
       }
     ],
-    "market_low_ils": 599,
+    "market_low_ils": 510,
     "market_typical_ils": 549,
     "price_basis": "exact",
-    "recommended_price_ils": 549,
+    "recommended_price_ils": 505,
     "estimated_cost_ils": 483,
     "estimated_margin_ils": 66,
     "foreign_prices_note": null,
     "notes": "מחירון Reolink של טלרן: צרכן 549, מתקין לפני מע\"מ 409",
     "batch": "reolink-pricelist-2026-09-23",
-    "pricing_note": "UNDERCUT: שוק ישראלי נמוך 599 (ZBM 599); מחיר מתקין טלרן+מע\"מ 483; תחרותי",
+    "pricing_note": "UNDERCUT: שוק ישראלי נמוך 599 (ZBM 599); מחיר מתקין טלרן+מע\"מ 483; תחרותי | סורק מתחרים 2026-12-20: הזול 510 (zbm.co.il (via zap)), הוזל ל-505",
     "telran_installer_incl_vat": 483
   },
   {

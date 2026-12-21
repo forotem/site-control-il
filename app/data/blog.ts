@@ -17,6 +17,20 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    id: '75',
+    title: 'מצלמת אבטחה Wi-Fi בלי מקליט: מתי זה מספיק',
+    slug: 'wifi-security-camera-without-recorder-2026',
+    excerpt: 'מתלבטים אם לקנות מצלמת אבטחה Wi-Fi בלי מקליט? מדריך מקצועי ממתקין מנוסה ב-Site-Control שיעזור לכם להבין מתי זה בדיוק מה שאתם צריכים....',
+    content: '', // Content is rendered in page.tsx
+    author: 'צוות Site-Control',
+    date: '2026-12-21',
+    category: 'מדריכי קנייה',
+    image: '/blog-images/wifi-security-camera-without-recorder-2026/hero.webp',
+    seoTitle: 'מצלמת אבטחה Wi-Fi בלי מקליט: מתי זה מספיק | Site-Control',
+    seoDescription: 'מתלבטים אם לקנות מצלמת אבטחה Wi-Fi בלי מקליט? מדריך מקצועי ממתקין מנוסה ב-Site-Control שיעזור לכם להבין מתי זה בדיוק מה שאתם צריכים.',
+    keywords: ["מצלמת אבטחה Wi-Fi בלי מקליט: מתי זה מספיק","מצלמות Wi-Fi","Reolink Lumus","Reolink E1 Outdoor","מצלמות אבטחה לבית","Site-Control","התקנת מצלמות אבטחה","מצלמת אבטחה אלחוטית"]
+  },
+  {
     id: '74',
     title: 'Hikvision מול Uniview: מה ההבדל ומה עדיף לבית ולעסק',
     slug: 'hikvision-vs-uniview-comparison-2026',

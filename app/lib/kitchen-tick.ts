@@ -7,7 +7,7 @@
 //  5. (4.12.2026) בין 9:00 ל-12:00: דני חוזר ביוזמתו למי שפנה מחוץ לשעות. זה החלק היחיד כאן ששולח הודעה ללקוח.
 // אין זיכרון בצד: מה כבר נשלח נקרא מהשיחות עצמן בקו של רלי (ההודעות לרותם יוצאות ממנו, וההודעות לרלי נכנסות אליו),
 // כך ששום דבר לא נשלח פעמיים גם אם הנתיב נקרא פעמיים.
-import { CUSTOMER_WA, OPS_WA, greenApi, sendWhatsAppId } from "./store-notify";
+import { CUSTOMER_WA, KITCHEN_GROUP, OPS_WA, greenApi, sendWhatsAppId } from "./store-notify";
 import { CHAG, hourIL, il, restDay } from "./il-time";
 import { NIGHT_MARK, RALI_PAUSE_MIN, bookedCall, kitchenChatState, kitchenStart, kitchenTurn, offHours, type KH, type KitchenKind } from "./kitchen-bot";
 
@@ -105,7 +105,9 @@ export function planTick(all: TM[], now: Date, replies: RaliReply[] = []): TickP
   if (restDay(now)) return plan;
   const chats = kitchenChats(all, now);
   const ops = all.filter((m) => String(m.chatId || "") === `${OPS_WA}@c.us`);
-  const toRotem = ops.filter((m) => m.type === "outgoing").map(textOf); // מהקו של רלי אל רותם
+  // עדכונים נשלחים לקבוצת מטבחי החוץ (21.12.2026); קוראים גם מ-OPS_WA כדי לשמור על זיכרון של הודעות קודמות
+  const updates = all.filter((m) => String(m.chatId || "") === KITCHEN_GROUP || String(m.chatId || "") === `${OPS_WA}@c.us`);
+  const toRotem = updates.filter((m) => m.type === "outgoing").map(textOf); // מהקו של רלי אל קבוצת העדכונים (והיסטוריה מרותם)
   const toRali = ops.filter((m) => m.type === "incoming").map(textOf); // מהמספר של רותם אל הקו של רלי
   const n = naiveIL(now), nowS = now.getTime() / 1000;
 
@@ -155,7 +157,7 @@ export function planTick(all: TM[], now: Date, replies: RaliReply[] = []): TickP
     // 18.12.2026: גם כשהסירוב לא היה ההודעה האחרונה או לא היה קצר ("לא רלוונטי בסוף תודה"): סירוב באחת מהודעות
     // הלקוח, או הערת 🚫 שדני כבר שלח לרותם על הלקוח הזה, עוצרים את הפולו-אפ
     if (c.msgs.some((m) => m.type === "incoming" && DECLINED.test(textOf(m)))) continue;
-    if (toRotem.some((t) => t.startsWith(DECLINED_NOTE) && t.includes(local(c.phone)))) continue;
+    if (toRotem.some((t) => t.split("\n").some((l) => l.startsWith(DECLINED_NOTE) && l.includes(local(c.phone))))) continue;
     if (toRotem.some((t) => t.includes(FOLLOWUP_NOTE) && t.includes(local(c.phone)))) continue;
     plan.followups.push({ phone: c.phone, name: c.name });
   }
@@ -202,7 +204,7 @@ export function planTick(all: TM[], now: Date, replies: RaliReply[] = []): TickP
   const due = (workDay(now) && (h > 17 || (h === 17 && mi >= 30)) && h < 21) || (wd === 5 && !CHAG.includes(dayIL(now)) && h >= 13 && h < 16);
   const today = il(now, { weekday: "long", day: "numeric", month: "numeric" }, "he-IL");
   const head = `${DIGEST_MARK} ${today}`;
-  if (due && !toRotem.some((t) => t.startsWith(head))) plan.toRotem.push(digest(chats, ops, now, head));
+  if (due && !toRotem.some((t) => t.startsWith(head))) plan.toRotem.push(digest(chats, updates, now, head));
   return plan;
 }
 
@@ -287,7 +289,7 @@ export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: num
   }
   let sent = 0;
   for (const t of plan.toRali.slice(0, 6)) if (await sendWhatsAppId(CUSTOMER_WA, t, "ops").catch(() => null)) sent++;
-  for (const t of plan.toRotem.slice(0, 6)) if (await sendWhatsAppId(OPS_WA, t, "customer").catch(() => null)) sent++;
+  for (const t of plan.toRotem.slice(0, 6)) if (await sendWhatsAppId(KITCHEN_GROUP, t, "customer").catch(() => null)) sent++;
   // תורות הבוקר: עם ההיסטוריה המלאה של כל שיחה, ורק אם הבוט עדיין רשאי לענות בה. תור עם תמונה לוקח עד דקה
   let morning = 0;
   let tried_morning = 0;

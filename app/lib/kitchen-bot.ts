@@ -73,7 +73,7 @@
 //  - כל הקטלוג של האתר בידע (שם ומחיר), כדי שהבוט יענה "יש" או "אין" בלי להעביר לרלי.
 //  - הודעה של לקוח שנשארה עשר דקות בלי תשובה (תקלה רגעית) נענית בבדיקה המתוזמנת הבאה (kitchen-tick.ts).
 import vm from "node:vm";
-import { CUSTOMER_WA, OPS_WA, greenApi, sendWhatsAppFile, sendWhatsAppId } from "./store-notify";
+import { CUSTOMER_WA, KITCHEN_GROUP, OPS_WA, greenApi, sendWhatsAppFile, sendWhatsAppId } from "./store-notify";
 import { MODEL } from "./tal";
 import { CHAG, hourIL, il, restDay } from "./il-time";
 
@@ -516,6 +516,18 @@ async function dropRepeats(raliNotes: string[], local: string): Promise<string[]
   });
 }
 
+/** מעצב את הודעת העדכון לקבוצת המכירות (רותם, משה והבוט, 21.12.2026): שורות הסטטוס + מה הלקוח כתב ומה דני ענה */
+export function formatGroupUpdate(notes: string[], o: { customerSaid?: string; reply?: string } = {}): string {
+  const parts = [notes.join("\n")];
+  const saidClean = (o.customerSaid || "").replace(/\s+/g, " ").trim();
+  const replyClean = (o.reply || "").replace(/\n{3,}/g, "\n\n").trim();
+  const lines: string[] = [];
+  if (saidClean) lines.push(`הלקוח: "${saidClean.length > 350 ? `${saidClean.slice(0, 350)}…` : saidClean}"`);
+  if (replyClean) lines.push(`דני: "${replyClean.length > 600 ? `${replyClean.slice(0, 600)}…` : replyClean}"`);
+  if (lines.length) parts.push(lines.join("\n"));
+  return parts.join("\n\n");
+}
+
 export type KitchenTurn = { sent: boolean; why?: string; reply?: string; callTime?: string; handoff?: string; planCode?: string; total?: number; kind?: KitchenKind; notes?: string[]; raliNotes?: string[]; picture?: string; caption?: string; confirmed?: boolean; pictureSent?: boolean; night?: boolean; photos?: string };
 
 /** תור אחד של הבוט: קורא את השיחה, עונה, ומודיע לרותם ולרלי על מה שקרה.
@@ -549,7 +561,10 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
       const noteN = `🌙 מטבחי חוץ: ${whoN} כתב מחוץ לשעות (${KIND_HE[kind]}). דני שאל אם לדבר עכשיו או שיחזור אליו בבוקר.`;
       if (o.dry) return { sent: false, why: "dry", reply: text, kind, notes: [noteN], night: true };
       if (!(await sendHuman(o.phone, text, o.name))) return { sent: false, why: "send failed", reply: text };
-      await sendWhatsAppId(OPS_WA, o.phone === OPS_WA ? `[בדיקה, ההתראה שהייתה יוצאת]\n${noteN}` : noteN, "customer").catch(() => null);
+      const lastNightIn = [...o.msgs].reverse().find((m) => m.type === "incoming");
+      const nightUpdate = formatGroupUpdate([noteN], { customerSaid: lastNightIn ? said(lastNightIn) : "", reply: text });
+      if (o.test || o.phone === OPS_WA) await sendWhatsAppId(OPS_WA, `[בדיקה, ההתראה שהייתה יוצאת]\n${nightUpdate}`, "customer").catch(() => null);
+      else await sendWhatsAppId(KITCHEN_GROUP, nightUpdate, "customer").catch(() => null);
       return { sent: true, reply: text, kind, notes: [noteN], night: true };
     }
   }
@@ -743,9 +758,13 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
       raliNotes.splice(0, raliNotes.length, ...kept);
     }
   }
-  // לרותם: מהקו של רלי למספר של רותם (כמו ההודעה על ליד חדש)
-  if (notes.length && to !== OPS_WA) await sendWhatsAppId(OPS_WA, notes.join("\n"), "customer").catch(() => null);
-  else if (notes.length) await sendWhatsAppId(OPS_WA, `[בדיקה, ההתראה שהייתה יוצאת]\n${notes.join("\n")}`, "customer").catch(() => null);
+  // לקבוצת העדכונים (רותם, משה והבוט — מהקו של רלי); בבדיקה נשאר בפרטי של רותם בלבד
+  if (notes.length) {
+    const showCustomer = !o.morning && !o.followup && !o.raliAnswer && !heard.size ? lastText : "";
+    const groupText = formatGroupUpdate(notes, { customerSaid: showCustomer, reply });
+    if (o.test || to === OPS_WA) await sendWhatsAppId(OPS_WA, `[בדיקה, ההתראה שהייתה יוצאת]\n${groupText}`, "customer").catch(() => null);
+    else await sendWhatsAppId(KITCHEN_GROUP, groupText, "customer").catch(() => null);
+  }
   for (const note of raliNotes) {
     if (o.test) await sendWhatsAppId(OPS_WA, `[בדיקה, ההודעה שהייתה יוצאת לרלי]\n${note}`, "customer").catch(() => null);
     else await sendWhatsAppId(CUSTOMER_WA, note, "ops").catch(() => null);

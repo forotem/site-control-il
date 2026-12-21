@@ -13,7 +13,7 @@
 // בדיקה (test=true): רק למספר של רותם, בלי בדיקת "כבר בשיחה" ובלי התקרה, כדי שאפשר יהיה לבדוק בלי לקוח אמיתי.
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "crypto";
-import { CUSTOMER_WA, ELI_WA, IDAN_WA, OPS_WA, customerLineReady, greenApi, israeliMobile, sendWhatsAppFile, sendWhatsAppId } from "../../../lib/store-notify";
+import { CUSTOMER_WA, ELI_WA, IDAN_WA, KITCHEN_GROUP, OPS_WA, customerLineReady, greenApi, israeliMobile, sendWhatsAppFile, sendWhatsAppId } from "../../../lib/store-notify";
 import { il, restDay } from "../../../lib/il-time";
 import { KITCHEN_FORM_MARK, KITCHEN_KEY_SHA256, KITCHEN_PLAN_MARK, NIGHT_MARK, offHours } from "../../../lib/kitchen-bot";
 
@@ -101,10 +101,11 @@ export async function POST(req: NextRequest) {
   if (body.action === "notify") {
     const text = String(body.text ?? "").replace(/[<>\r\t]+/g, " ").trim().slice(0, 1500);
     if (!text) return NextResponse.json({ error: "bad request" }, { status: 400 });
-    // מהקו של רלי למספר של רותם (הודעה מהמספר של רותם לעצמו לא מצלצלת). הבוט מדלג על הודעות מהקו של רלי
-    const sent = Boolean(await sendWhatsAppId(OPS_WA, text, "customer"));
+    // מהקו של רלי לקבוצת העדכונים של מטבחי החוץ (רותם, משה והבוט); בבדיקה — רק למספר של רותם
+    const target = body.test === true ? OPS_WA : KITCHEN_GROUP;
+    const sent = Boolean(await sendWhatsAppId(target, text, "customer"));
     const card = cardOf(body.image);
-    if (sent && card) await sendWhatsAppFile(OPS_WA, card, "kitchen.jpg", "image/jpeg", "ההדמיה והצעת המחיר של הליד", "customer");
+    if (sent && card) await sendWhatsAppFile(target, card, "kitchen.jpg", "image/jpeg", "ההדמיה והצעת המחיר של הליד", "customer");
     return NextResponse.json({ ok: sent, sent });
   }
   return NextResponse.json({ error: "bad action" }, { status: 400 });

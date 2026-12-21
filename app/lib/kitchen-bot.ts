@@ -500,12 +500,12 @@ async function transcribe(apiKey: string, url: string, timeoutMs: number): Promi
 
 /** מילים של שלוש אותיות ומעלה, להשוואה בין שתי שאלות */
 const words = (t: string) => new Set(t.split(/[^\u05D0-\u05EAA-Za-z0-9]+/).filter((w) => w.length >= 3));
-/** מוריד מההודעות לרלי את מה שהיא כבר קיבלה ביממה האחרונה על אותו לקוח: 🔥, ושאלה שדומה לשאלה שכבר נשלחה.
- *  קורא את ההודעות שיצאו מהמספר של רותם אל הקו של רלי. אם הקריאה נכשלת, הכל נשלח */
+/** מוריד מההודעות לרלי את מה שכבר נשלח ביממה האחרונה על אותו לקוח: 🔥, ושאלה שדומה לשאלה שכבר נשלחה.
+ *  קורא את ההודעות שיצאו מהמספר של רותם לקבוצת מטבחי החוץ (וגם לפרטי של רלי לתאימות לאחור). אם הקריאה נכשלת, הכל נשלח */
 async function dropRepeats(raliNotes: string[], local: string): Promise<string[]> {
   const recent = await greenApi<(KH & { chatId?: string })[]>("lastOutgoingMessages", undefined, { minutes: 1440 }, "ops", 8000);
   if (!recent) return raliNotes;
-  const mine = recent.filter((m) => String(m.chatId || "") === `${CUSTOMER_WA}@c.us`).map(textOf).filter((t) => t.includes(local));
+  const mine = recent.filter((m) => String(m.chatId || "") === KITCHEN_GROUP || String(m.chatId || "") === `${CUSTOMER_WA}@c.us`).map(textOf).filter((t) => t.includes(local));
   return raliNotes.filter((n) => {
     if (n.startsWith("🔥")) return !mine.some((t) => t.startsWith("🔥"));
     if (n.startsWith("💬")) {
@@ -765,9 +765,11 @@ export async function kitchenTurn(o: { msgs: KH[]; phone: string; name?: string;
     if (o.test || to === OPS_WA) await sendWhatsAppId(OPS_WA, `[בדיקה, ההתראה שהייתה יוצאת]\n${groupText}`, "customer").catch(() => null);
     else await sendWhatsAppId(KITCHEN_GROUP, groupText, "customer").catch(() => null);
   }
+  // 21.12.2026: גם משימות לרלי (📞 / 💬 / 🔥 / 🖼) יוצאות לקבוצת מטבחי החוץ מהקו של רותם ("ops") כדי שיצלצלו אצל רלי
+  // ויופיעו מרוכז בקבוצה בלי לערבב את הצ'אט הפרטי ביניהם.
   for (const note of raliNotes) {
     if (o.test) await sendWhatsAppId(OPS_WA, `[בדיקה, ההודעה שהייתה יוצאת לרלי]\n${note}`, "customer").catch(() => null);
-    else await sendWhatsAppId(CUSTOMER_WA, note, "ops").catch(() => null);
+    else await sendWhatsAppId(KITCHEN_GROUP, note, "ops").catch(() => null);
   }
   // התמונה אחרי הטקסט: הציור לוקח כ-25 שניות, והלקוח לא מחכה לו כדי לקבל תשובה
   let pictureSent = false;

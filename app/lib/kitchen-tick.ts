@@ -17,12 +17,14 @@ export const ASK_RALI_NOTE = "💬 לקוח של מטבחי החוץ מחכה ל
 export const RELAY_NOTE = "↩️ מטבחי חוץ: דני העביר";
 export const RALI_LIST = "📋 מטבחי חוץ, מה מחכה לך היום";
 export type RaliReply = { phone: string; text: string; at: number };
-/** התשובות של רלי: הודעות שהיא כתבה מהטלפון כ-Reply על שאלה של דני, בשיחה שלה עם המספר של רותם. opsChat: ההיסטוריה
- *  של השיחה הזאת כפי שהקו של רלי רואה אותה (הודעות יוצאות = רלי או הבוט, נכנסות = מהמספר של רותם) */
-export function raliReplies(opsChat: TM[]): RaliReply[] {
+/** התשובות לשאלות של דני: הודעות Reply על ASK_RALI_NOTE — מרלי מהטלפון (outgoing + sendByApi=false), ובקבוצה
+ *  (allowIncoming=true) גם מרותם או ממשה (incoming). */
+export function raliReplies(opsChat: TM[], allowIncoming = false): RaliReply[] {
   const out: RaliReply[] = [];
   for (const m of opsChat) {
-    if (m.type !== "outgoing" || m.sendByApi !== false || !m.quotedMessage) continue;
+    const fromRali = m.type === "outgoing" && m.sendByApi === false;
+    const fromGroupMember = allowIncoming && m.type === "incoming";
+    if ((!fromRali && !fromGroupMember) || !m.quotedMessage) continue;
     const q = String(m.quotedMessage.textMessage || m.quotedMessage.extendedTextMessage?.text || m.quotedMessage.caption || "");
     const ph = /(05\d)-(\d{7})/.exec(q);
     const text = textOf(m).trim();
@@ -104,11 +106,10 @@ export function planTick(all: TM[], now: Date, replies: RaliReply[] = []): TickP
   const plan: TickPlan = { toRali: [], toRotem: [], morning: [], followups: [], answers: [], resume: [] };
   if (restDay(now)) return plan;
   const chats = kitchenChats(all, now);
-  const ops = all.filter((m) => String(m.chatId || "") === `${OPS_WA}@c.us`);
-  // עדכונים נשלחים לקבוצת מטבחי החוץ (21.12.2026); קוראים גם מ-OPS_WA כדי לשמור על זיכרון של הודעות קודמות
+  // עדכונים ומשימות לרלי נשלחים לקבוצת מטבחי החוץ (21.12.2026); קוראים גם מ-OPS_WA כדי לשמור על זיכרון של הודעות קודמות
   const updates = all.filter((m) => String(m.chatId || "") === KITCHEN_GROUP || String(m.chatId || "") === `${OPS_WA}@c.us`);
   const toRotem = updates.filter((m) => m.type === "outgoing").map(textOf); // מהקו של רלי אל קבוצת העדכונים (והיסטוריה מרותם)
-  const toRali = ops.filter((m) => m.type === "incoming").map(textOf); // מהמספר של רותם אל הקו של רלי
+  const toRali = updates.filter((m) => m.type === "incoming").map(textOf); // מהמספר של רותם אל קבוצת העדכונים (והיסטוריה בפרטי)
   const n = naiveIL(now), nowS = now.getTime() / 1000;
 
   for (const c of chats) {
@@ -186,7 +187,7 @@ export function planTick(all: TM[], now: Date, replies: RaliReply[] = []): TickP
   // 8. הרשימה של רלי לבוקר: שאלות שעוד לא ענתה עליהן (מארבעת הימים האחרונים) ושיחות של היום. רק כשיש משהו
   if (workDay(now) && h9 === 9 && !toRali.some((t) => t.startsWith(`${RALI_LIST} (${il(now, { day: "numeric", month: "numeric" }, "he-IL")})`))) {
     const items: string[] = [];
-    for (const m of ops.filter((o) => o.type === "incoming" && textOf(o).includes(ASK_RALI_NOTE) && nowS - (o.timestamp || 0) < 4 * 86400)) {
+    for (const m of updates.filter((o) => o.type === "incoming" && textOf(o).includes(ASK_RALI_NOTE) && nowS - (o.timestamp || 0) < 4 * 86400)) {
       const tx = textOf(m), ph = /(05\d)-(\d{7})/.exec(tx);
       if (!ph) continue;
       const phone = `972${ph[1].slice(1)}${ph[2]}`, chat = chats.find((c) => c.phone === phone);
@@ -263,9 +264,12 @@ export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: num
   // בלי שתי הרשימות לא שולחים כלום: בלי היוצאות היינו חושבים ששום דבר עוד לא נשלח
   if (!inc || !outg) return { ok: false, why: "no history" };
   const all = [...inc.map((m) => ({ ...m, type: "incoming" })), ...outg.map((m) => ({ ...m, type: "outgoing" }))];
-  // השיחה של הקו של רלי עם המספר של רותם, עם ה-Reply-ים: שם רלי עונה לדני. בלי זה ממשיכים, רק בלי התשובות שלה
-  const opsChat = await greenApi<TM[]>("getChatHistory", { chatId: `${OPS_WA}@c.us`, count: 80 }, undefined, "customer", 15_000);
-  const plan = planTick(all, now, raliReplies(opsChat || []));
+  // קבוצת מטבחי החוץ (שם רלי/רותם עונים ב-Reply לדני) + הצ'אט הפרטי לתקופת מעבר
+  const [groupChat, opsChat] = await Promise.all([
+    greenApi<TM[]>("getChatHistory", { chatId: KITCHEN_GROUP, count: 80 }, undefined, "customer", 15_000),
+    greenApi<TM[]>("getChatHistory", { chatId: `${OPS_WA}@c.us`, count: 40 }, undefined, "customer", 15_000),
+  ]);
+  const plan = planTick(all, now, [...raliReplies(groupChat || [], true), ...raliReplies(opsChat || [], false)]);
   if (o.dry) {
     // אבחון (6.12.2026): מה הבוט רואה בכל שיחת מטבחים מארבעת הימים האחרונים. קריאה בלבד, שום דבר לא נשלח
     const nowS = now.getTime() / 1000, diag: Record<string, unknown>[] = [];
@@ -288,7 +292,7 @@ export async function kitchenTick(o: { now?: Date; dry?: boolean; budgetMs?: num
     return { ok: true, plan, diag };
   }
   let sent = 0;
-  for (const t of plan.toRali.slice(0, 6)) if (await sendWhatsAppId(CUSTOMER_WA, t, "ops").catch(() => null)) sent++;
+  for (const t of plan.toRali.slice(0, 6)) if (await sendWhatsAppId(KITCHEN_GROUP, t, "ops").catch(() => null)) sent++;
   for (const t of plan.toRotem.slice(0, 6)) if (await sendWhatsAppId(KITCHEN_GROUP, t, "customer").catch(() => null)) sent++;
   // תורות הבוקר: עם ההיסטוריה המלאה של כל שיחה, ורק אם הבוט עדיין רשאי לענות בה. תור עם תמונה לוקח עד דקה
   let morning = 0;

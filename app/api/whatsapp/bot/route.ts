@@ -63,9 +63,8 @@ const RALI_CALLS = `א'-ה' ${String(RALI_CALL_FROM).padStart(2, "0")}:00-${RALI
 const DIRECT_RE = /מצלמ|אינטרקום|אינטרקם|אבטח|אזעק|קודן|מקליט|reolink|ריאולינק|hikvision|היקוויז|היקויז|nvr|dvr|סולארי/i;
 /** סיומת ל"מצב (אוטומטי)" בטבלה כשההתראה לקבוצה לא יצאה כי שבת או חג: סיכום הבוקר של יום העבודה הבא מציג אותה */
 const HELD = " · מחכה ליום העבודה";
-// עדכון לרותם בפרטי על כל הודעה שהבוט שולח בקו של רלי (רותם 4.12.2026: "שיעדכן אותי בפרטי, ב-050-225-6866...
-// מישהו פנה אליו, שהוא דיבר איתו, מה הוא אמר לו, אם זה יקר לו, זה זול לו, שיציע לו חלופות"). יוצא מהקו של רלי למספר
-// של רותם, כמו העדכונים של בוט המטבחים (הודעה מהקו לעצמו לא מצלצלת). לא בשבת ובחג.
+// עדכון שוטף על כל הודעה שהבוט שולח בקו של רלי (21.12.2026: עבר מ-OPS_WA לקבוצת SC_GROUP כדי שהצ'אט הפרטי בין רותם לרלי
+// יישאר נקי מהודעות בוט). יוצא מהקו של רלי לקבוצה (לא מקפיץ התראה אצל רלי; רותם רואה את הכול מרוכז בקבוצה). לא בשבת ובחג.
 const ROTEM_UPDATE_MARK = "🤖 Site-Control:";
 const CALL_ASK_RE = /תתקשר|להתקשר|שתתקשר|תחזרו אלי|תחזור אלי|תחזרי אלי|לדבר (איתך|אתך|איתכם|בטלפון|עם מישהו|עם נציג)|שיחת טלפון|אפשר (לדבר|שיחה)|מספר טלפון ש/;
 const PRICE_TALK_RE = /יקר|זול|תקציב|הנחה|מחיר טוב|עולה הרבה|יותר מדי|אפשר פחות|מבצע/;
@@ -687,7 +686,7 @@ export async function POST(req: NextRequest) {
     const who = `${n.senderData?.senderName ? `${n.senderData.senderName} ` : ""}${localPhone(phone)}`;
     const from = opened ? "השאיר פרטים" : prefill ? srcOf(prefill) : directLead ? "כתב ישירות" : trustedLead?.source || "";
     const saidNow = proactive ? "" : `\nהלקוח: ${lastUserText.replace(/\s+/g, " ").slice(0, 280)}`;
-    await sendWhatsAppId(OPS_WA, `${ROTEM_UPDATE_MARK} ${who}${from ? ` · ${from}` : ""}${flags.length ? `\n${flags.join(" · ")}` : ""}${saidNow}\nהבוט: ${body.replace(/\s+/g, " ").slice(0, 500)}${data.lead_summary ? `\nמה הבנו: ${data.lead_summary.slice(0, 200)}` : ""}`, "customer").catch(() => null);
+    await sendWhatsAppId(SC_GROUP, `${ROTEM_UPDATE_MARK} ${who}${from ? ` · ${from}` : ""}${flags.length ? `\n${flags.join(" · ")}` : ""}${saidNow}\nהבוט: ${body.replace(/\s+/g, " ").slice(0, 500)}${data.lead_summary ? `\nמה הבנו: ${data.lead_summary.slice(0, 200)}` : ""}`, "customer").catch(() => null);
   }
   // רותם רואה בקבוצה מה הבודק תיקן (עובדה או מדיניות), וגם כשהבודק נכשל והתשובה יצאה בלי בדיקה
   // תיקון עובדה או מדיניות: אם יוצאת עכשיו התראה (❓ / 🟢) הוא נכנס לתוכה; אחרת הודעה נפרדת, פעם בשעה ללקוח (כלל 6)

@@ -1,5 +1,5 @@
 {
- "date": "2026-12-20",
+ "date": "2026-12-23",
  "apply": true,
  "results": [
   {
@@ -23,7 +23,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 768,
+     "price": 549,
      "method": "text-anywhere"
     },
     {
@@ -129,7 +129,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 338,
+     "price": 421,
      "method": "text-anywhere"
     },
     {
@@ -175,7 +175,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=h-intercom&db3488717=8983406&pageinfo=2",
-     "price": 338,
+     "price": 288,
      "method": "text-anywhere"
     },
     {
@@ -496,7 +496,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=g-recordingsystem&db3941265=6406651&db3941272=11744700",
-     "price": 2590,
+     "price": 1659,
      "method": "near-model-repeated"
     }
    ]
@@ -530,7 +530,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7616NXI-K1",
-     "price": 545,
+     "price": 544,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -557,7 +557,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7608NXI-K1/8P",
-     "price": 804,
+     "price": 813,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -570,7 +570,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7608NXI-K1/8P_D_",
-     "price": 1127,
+     "price": 1124,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -650,7 +650,7 @@
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=g-recordingsystem&db3941265=6406651&db3941272=11744708",
      "price": 1300,
-     "method": "near-model"
+     "method": "near-model-repeated"
     }
    ]
   },
@@ -753,7 +753,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC3628LE-ADF28K-WP",
-     "price": 1248,
+     "price": 1249,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -822,7 +822,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC2318LE-ADF28KM-WP",
-     "price": 1248,
+     "price": 1249,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -849,7 +849,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC3626LE-ADF28K-WP",
-     "price": 829,
+     "price": 830,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -1072,8 +1072,8 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/NVR301-08S3",
-     "price": 474,
-     "method": "text-anywhere+vat",
+     "price": 528,
+     "method": "structured+vat",
      "untrusted": true
     }
    ]
@@ -1592,12 +1592,12 @@
    "slug": "reolink-rlk8-820d4-a",
    "model": "Reolink NVS8-8MD4 (מחליפה את RLK8-820D4-A)",
    "brand": "",
-   "ours": 2600,
+   "ours": 1994,
    "low": 1999,
    "lowSeller": "tomo.co.il",
    "lowUrl": "https://www.tomo.co.il/items/8706902",
-   "target": 1994,
-   "action": "applied",
+   "target": null,
+   "action": "ok",
    "reason": "",
    "offers": [
     {
@@ -2095,7 +2095,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD1743G2-LIZU_28-12MM_",
-     "price": 618,
+     "price": 616,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2342,7 +2342,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2183G2-IU_28MM_",
-     "price": 925,
+     "price": 922,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2377,7 +2377,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2T87G3-LIS2UY/SRB_28MM_",
-     "price": 555,
+     "price": 559,
      "method": "text-anywhere+vat",
      "untrusted": true
     }
@@ -2454,7 +2454,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2955G0-ISU_105MM_",
-     "price": 1325,
+     "price": 2027,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -2861,7 +2861,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 70,
+     "price": 69,
      "method": "text-anywhere"
     },
     {
@@ -3101,12 +3101,12 @@
    "model": "Reolink TrackMix LTE",
    "brand": "",
    "ours": 1490,
-   "low": 1500,
+   "low": 1000,
    "lowSeller": "vsale.co.il",
    "lowUrl": "https://vsale.co.il/%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA/%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%90%D7%91%D7%98%D7%97%D7%94-%D7%90%D7%9C%D7%97%D7%95%D7%98%D7%99%D7%95%D7%AA/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-trackmix-lte-plus-4mp",
-   "target": null,
-   "action": "ok",
-   "reason": "",
+   "target": 990,
+   "action": "review",
+   "reason": "ירידה של 34% דורשת אישור",
    "offers": [
     {
      "url": "https://zbm.co.il/product/reolink-trackmix-lte/",
@@ -3125,7 +3125,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://vsale.co.il/%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA/%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%90%D7%91%D7%98%D7%97%D7%94-%D7%90%D7%9C%D7%97%D7%95%D7%98%D7%99%D7%95%D7%AA/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-trackmix-lte-plus-4mp",
-     "price": 1500,
+     "price": 1000,
      "method": "near-model"
     },
     {
@@ -3599,7 +3599,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 149,
+     "price": 99,
      "method": "text-anywhere"
     },
     {
@@ -3611,7 +3611,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 149,
+     "price": 99,
      "method": "text-anywhere"
     },
     {
@@ -3853,7 +3853,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 290,
+     "price": 299,
      "method": "text-anywhere"
     },
     {
@@ -3881,7 +3881,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 290,
+     "price": 299,
      "method": "text-anywhere"
     },
     {
@@ -3927,7 +3927,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://kav-isr.com/access-control/intercom/reolink-video-doorbell-wifi.html",
-     "price": 499,
+     "price": 419,
      "method": "structured"
     },
     {
@@ -3985,12 +3985,12 @@
    "model": "CX410",
    "brand": "Reolink",
    "ours": 414,
-   "low": 449,
-   "lowSeller": "satsigma.co.il",
-   "lowUrl": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-cx410-4mp-full-color/",
-   "target": 444,
-   "action": "room_to_raise",
-   "reason": "הרצה עם --realign תיישר למעלה",
+   "low": 297,
+   "lowSeller": "zap.co.il",
+   "lowUrl": "https://www.zap.co.il/model.aspx?modelid=1209389",
+   "target": 292,
+   "action": "review",
+   "reason": "ירידה של 29% דורשת אישור",
    "offers": [
     {
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-cx410-4mp-full-color/",
@@ -4021,7 +4021,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/model.aspx?modelid=1209389",
-     "price": 510,
+     "price": 297,
      "method": "near-model"
     },
     {
@@ -4180,13 +4180,13 @@
    "slug": "reolink-p330m",
    "model": "P330M",
    "brand": "Reolink",
-   "ours": 544,
-   "low": 510,
-   "lowSeller": "zbm.co.il (via zap)",
-   "lowUrl": "https://www.zap.co.il/model.aspx?modelid=1262321",
-   "target": 505,
-   "action": "applied",
-   "reason": "",
+   "ours": 505,
+   "low": 549,
+   "lowSeller": "tomo.co.il",
+   "lowUrl": "https://www.tomo.co.il/items/7877248",
+   "target": 544,
+   "action": "room_to_raise",
+   "reason": "הרצה עם --realign תיישר למעלה",
    "offers": [
     {
      "url": "https://www.zap.co.il/model.aspx?modelid=1262321",
@@ -4197,7 +4197,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/model.aspx?modelid=1262321",
-     "price": 510,
+     "price": 1308,
      "method": "near-model"
     },
     {
@@ -4639,7 +4639,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 768,
+     "price": 421,
      "method": "text-anywhere"
     },
     {
@@ -4915,7 +4915,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 768,
+     "price": 549,
      "method": "text-anywhere"
     },
     {
@@ -5018,13 +5018,9 @@
      "url": "https://www.gamestorm.co.il/products/item/18002",
      "seller": "gamestorm / kravitz",
      "note": "sale",
-     "ok": true,
-     "comparable": true,
-     "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.gamestorm.co.il/products/item/18002",
-     "price": 579,
-     "method": "near-model-repeated"
+     "ok": false,
+     "status": 0,
+     "error": "fetch failed"
     },
     {
      "url": "https://www.com4tech.co.il/product/v/",
@@ -5119,12 +5115,12 @@
    "model": "NVS16-12MD8",
    "brand": "Reolink",
    "ours": 5489,
-   "low": 5599,
-   "lowSeller": "tomo.co.il",
-   "lowUrl": "https://www.tomo.co.il/items/8974163",
-   "target": 5594,
-   "action": "room_to_raise",
-   "reason": "הרצה עם --realign תיישר למעלה",
+   "low": null,
+   "lowSeller": null,
+   "lowUrl": null,
+   "target": null,
+   "action": "fetch_failed",
+   "reason": "",
    "offers": [
     {
      "url": "https://www.tomo.co.il/items/8974163",
@@ -5133,10 +5129,10 @@
      "ok": true,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.tomo.co.il/items/8974163",
-     "price": 5599,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.tomo.co.il/633190-NVR",
+     "price": 1999,
+     "method": "text-anywhere"
     }
    ]
   },

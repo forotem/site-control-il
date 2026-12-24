@@ -125,6 +125,13 @@ const CHANNEL_GUIDE: Record<string, string> = {
   email: "ערוץ: מייל בשם רותם (פולואפ להצעת מחיר). אין מי שיבדוק שאלות שנוספות כאן: עובדה לא מאומתת פשוט מושמטת מהמייל, בלי להבטיח בדיקה ובלי להוסיף שאלות חדשות (גם לא על התקנה). שאלת אפיון או התקנה שמופיעה בטיוטה: מסירים (policy), כי הלקוח כבר קיבל הצעה. escalate ריק.",
 };
 
+/** 24.12.2026: גרשיים רגילים בתוך מע"מ סוגרים את המחרוזת ב-JSON, והלקוח קיבל "עולה 1,010 ₪ כולל מע" (9.12). */
+const QUOTE_RULE = `\n\nבכל שדות הטקסט כותבים ראשי תיבות וקיצורים עם גרשיים עבריים ״ בלבד: מע״מ, סה״כ, מ״מ, ס״מ, חו״ל. לא משתמשים בסימן " בתוך טקסט.`;
+/** התשובה נקטעה באמצע קיצור (מע, סה, "6 מ") */
+export const isCut = (s: string) => /(^|[\s(])[והבלכמש]{0,2}(מע|סה)$|\d\s?[מס]$/.test(s.trim());
+/** מוצא אחרון: משלים את הקיצור, כדי שלא תצא ללקוח מילה קטועה */
+export const mendCut = (s: string) => (!isCut(s) ? s : /מע$/.test(s.trim()) ? `${s.trim()}״מ` : /סה$/.test(s.trim()) ? `${s.trim()}״כ` : `${s.trim()}״מ`);
+
 export async function verifyReply(apiKey: string, o: { system: string; context: string; facts: string; messages: Msg[]; draft: Out; timeoutMs?: number; channel?: "whatsapp" | "site" | "email"; model?: string; thinkingBudget?: number }): Promise<Verdict> {
   const started = Date.now();
   // model: בקו של רלי הבודק רץ על המודל המהיר (ראו RALI_VERIFY_MODEL בנתיב הבוט); בשאר הערוצים VERIFY_MODEL
@@ -137,7 +144,7 @@ export async function verifyReply(apiKey: string, o: { system: string; context: 
   const user = `# השיחה עד עכשיו\n${transcript}\n\n# ההקשר הנוכחי\n${o.context}\n\n${o.facts ? `${o.facts}\n\n` : ""}# הטיוטה של ${ASSISTANT_NAME} (עוד לא נשלחה)\n${o.draft.reply}\n${o.draft.escalate ? `escalate: ${o.draft.escalate}\n` : ""}${o.draft.products.length ? `products: ${o.draft.products.join(", ")}\n` : ""}אפיון בטיוטה: lead_type=${o.draft.lead_type}, install=${o.draft.install}.\nבדוק והחזר JSON.`;
   const body = {
     // הלקחים האוטומטיים לא נכנסים לבודק כמקור (אחרת לקח שסותר מדיניות היה עובר)
-    systemInstruction: { parts: [{ text: `${VERIFY_SYSTEM}\n${CHANNEL_GUIDE[o.channel || "whatsapp"]}\n\n# ההנחיות והידע של ${ASSISTANT_NAME} (לבדיקה מולם)\n${TAL_LESSONS_TEXT ? o.system.replace(TAL_LESSONS_TEXT, "") : o.system}` }] },
+    systemInstruction: { parts: [{ text: `${VERIFY_SYSTEM}\n${CHANNEL_GUIDE[o.channel || "whatsapp"]}\n\n# ההנחיות והידע של ${ASSISTANT_NAME} (לבדיקה מולם)\n${TAL_LESSONS_TEXT ? o.system.replace(TAL_LESSONS_TEXT, "") : o.system}${QUOTE_RULE}` }] },
     contents: [{ role: "user", parts: [{ text: user }] }],
     generationConfig: {
       temperature: 0.1,
@@ -159,7 +166,7 @@ export async function verifyReply(apiKey: string, o: { system: string; context: 
       .filter((i: Partial<Issue>) => i && typeof i.what === "string")
       .map((i: Partial<Issue>) => ({ kind: (["fact", "policy", "missing", "style"].includes(String(i.kind)) ? i.kind : "fact") as Issue["kind"], what: String(i.what).slice(0, 300), fix: String(i.fix || "").slice(0, 300) }));
     const norm = (s: string) => s.replace(/\s+/g, " ").trim();
-    const reply = String(v.reply || "").trim();
+    const reply = mendCut(String(v.reply || "").trim());
     const changed = Boolean(reply) && norm(reply) !== norm(o.draft.reply);
     // בעיה שהבודק דיווח בלי לשנות את הטקסט (קורה: הוא מתאר את התיקון ולא מבצע אותו) לא נעלמת: ok=false, ה-issues
     // וה-escalate נשמרים, כדי שרותם יראה אותם בקבוצה ויקבל את השאלה
@@ -187,10 +194,18 @@ export function customerLanguage(messages: Msg[]): string | null {
   return null;
 }
 
+/** טיוטה שנקטעה באמצע קיצור נכתבת שוב פעם אחת; אם גם השנייה נקטעה, הקיצור מושלם */
 export async function askGemini(apiKey: string, system: string, messages: Msg[], timeoutMs?: number): Promise<Out> {
+  const first = await askOnce(apiKey, system, messages, timeoutMs);
+  if (!isCut(first.reply)) return first;
+  const second = await askOnce(apiKey, system, messages, timeoutMs ? Math.min(timeoutMs, 12_000) : undefined).catch(() => first);
+  return { ...second, reply: mendCut(second.reply) };
+}
+
+async function askOnce(apiKey: string, system: string, messages: Msg[], timeoutMs?: number): Promise<Out> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
   const lang = customerLanguage(messages);
-  const sys = lang ? `${system}\n\nהלקוח כותב ב${lang}. כתוב את reply כולו ב${lang}, בלי אף מילה בעברית (escalate ו-lead_summary בעברית).` : system;
+  const sys = lang ? `${system}\n\nהלקוח כותב ב${lang}. כתוב את reply כולו ב${lang}, בלי אף מילה בעברית (escalate ו-lead_summary בעברית).${QUOTE_RULE}` : `${system}${QUOTE_RULE}`;
   const body = {
     systemInstruction: { parts: [{ text: sys }] },
     contents: messages.map((m) => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.content }] })),

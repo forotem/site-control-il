@@ -17,6 +17,20 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    id: '76',
+    title: 'מה זה PoE ולמה כל מצלמת IP תלויה בו',
+    slug: 'what-is-poe-ip-cameras-2026',
+    excerpt: 'מדריך מקיף: מה זה PoE ולמה כל מצלמת IP צריכה אותו כדי לחסוך חיווט מורכב בבית ובעסק. טיפים של מתקינים מוסמכים....',
+    content: '', // Content is rendered in page.tsx
+    author: 'צוות Site-Control',
+    date: '2026-12-24',
+    category: 'מדריכי קנייה',
+    image: '/blog-images/what-is-poe-ip-cameras-2026/hero.webp',
+    seoTitle: 'מה זה PoE ולמה כל מצלמת IP תלויה בו | Site-Control',
+    seoDescription: 'מדריך מקיף: מה זה PoE ולמה כל מצלמת IP צריכה אותו כדי לחסוך חיווט מורכב בבית ובעסק. טיפים של מתקינים מוסמכים.',
+    keywords: ["מה זה PoE ולמה כל מצלמת IP צריכה אותו","מצלמות IP","Hikvision","Uniview","מקליט NVR","מצלמות אבטחה קוויות","AcuSense","Site-Control"]
+  },
+  {
     id: '75',
     title: 'מצלמת אבטחה Wi-Fi בלי מקליט: מתי זה מספיק',
     slug: 'wifi-security-camera-without-recorder-2026',

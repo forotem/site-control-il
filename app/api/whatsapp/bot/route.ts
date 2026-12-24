@@ -19,7 +19,8 @@
 // 4. עונה רק על ההודעה הנכנסת האחרונה, אחרי המתנה קצרה (לקוחות שולחים כמה הודעות ברצף), ורק אם עוד לא
 //    נענתה. כך גם שליחה חוזרת של אותו webhook (GreenAPI מנסה שוב אחרי דקה) לא יוצרת תשובה כפולה.
 // 5. עד 10 תשובות של הבוט לשיחה ביממה.
-// 6. התראה לקבוצה ("מוכן לקנות" / "צריך אותך") פעם אחת בשעה לכל לקוח, אלא אם יש עובדה חדשה (7.10.2026: 8 התראות על ליד אחד).
+// 6. הודעה אחת לקבוצה לכל שיחה, שנערכת במקום (רותם 24.12.2026, app/lib/group-update.ts). ריאקשן של לקוח (👍 על הודעה)
+//    הוא לא הודעה: הבוט לא עונה עליו ולא מעדכן. מייל התראה: פעם אחת בשעה לכל לקוח, אלא אם יש עובדה חדשה.
 // מצב: BOT_MODE. "live" = עונה ללקוח; "dry" = שולח לרותם בלבד את מה שהיה עונה; "off" = לא עושה כלום.
 // בדיקה ידנית (?dry=1 + מפתח admin): מחזיר את התשובה בלי לשלוח. אפשר גם לדמות שיחה ושעה (simulate, למטה) כדי לבדוק
 // תסריטים בלי לקוח אמיתי.
@@ -27,7 +28,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { adminAuthorized } from "../../../lib/admin-auth";
 import { botToken } from "../../../lib/wa-bot-token";
-import { greenApi, sendWhatsAppId, IDAN_WA, ELI_WA, notifyTeam, SC_GROUP, OPS_WA, CUSTOMER_WA, customerLineReady, lineNumber, type Line } from "../../../lib/store-notify";
+import { greenApi, sendWhatsAppId, IDAN_WA, ELI_WA, notifyTeam, sendTeamEmail, SC_GROUP, OPS_WA, CUSTOMER_WA, customerLineReady, lineNumber, type Line } from "../../../lib/store-notify";
 import { CHAG, il, dayIL, hourIL, restDay } from "../../../lib/il-time";
 import { isOpeningMessage, INTRO_MARK as RALI_INTRO } from "../../../lib/opening";
 import { sheetHandler, sheetReady, sheetUpsert } from "../../../lib/leads-sheet";
@@ -40,6 +41,7 @@ import { kitchenChatState, kitchenTurn, type KH } from "../../../lib/kitchen-bot
 import { CUSTOMER_LINE_BOT } from "../../../lib/rali-line";
 import { raliPolish, humanChunks, typingMs } from "../../../lib/rali-voice";
 import { describeImage } from "../../../lib/wa-image";
+import { READY_MARK, ASK_MARK, EDIT_WINDOW_S, findLive, planUpdate, type Live } from "../../../lib/group-update";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -63,9 +65,6 @@ const RALI_CALLS = `א'-ה' ${String(RALI_CALL_FROM).padStart(2, "0")}:00-${RALI
 const DIRECT_RE = /מצלמ|אינטרקום|אינטרקם|אבטח|אזעק|קודן|מקליט|reolink|ריאולינק|hikvision|היקוויז|היקויז|nvr|dvr|סולארי/i;
 /** סיומת ל"מצב (אוטומטי)" בטבלה כשההתראה לקבוצה לא יצאה כי שבת או חג: סיכום הבוקר של יום העבודה הבא מציג אותה */
 const HELD = " · מחכה ליום העבודה";
-// עדכון שוטף על כל הודעה שהבוט שולח בקו של רלי (21.12.2026: עבר מ-OPS_WA לקבוצת SC_GROUP כדי שהצ'אט הפרטי בין רותם לרלי
-// יישאר נקי מהודעות בוט). יוצא מהקו של רלי לקבוצה (לא מקפיץ התראה אצל רלי; רותם רואה את הכול מרוכז בקבוצה). לא בשבת ובחג.
-const ROTEM_UPDATE_MARK = "🤖 Site-Control:";
 const CALL_ASK_RE = /תתקשר|להתקשר|שתתקשר|תחזרו אלי|תחזור אלי|תחזרי אלי|לדבר (איתך|אתך|איתכם|בטלפון|עם מישהו|עם נציג)|שיחת טלפון|אפשר (לדבר|שיחה)|מספר טלפון ש/;
 const PRICE_TALK_RE = /יקר|זול|תקציב|הנחה|מחיר טוב|עולה הרבה|יותר מדי|אפשר פחות|מבצע/;
 const SITE = "https://www.site-control-il.com";
@@ -98,10 +97,7 @@ const RALI_VERIFY_NOTE = `
 - שמות: שם הלקוח נשאר בדיוק כמו בטיוטה, אות באות.`; // הבוט מנהל שיחה שלמה בקו של רלי
 const INTRO_MARK = "העוזר הדיגיטלי של Site-Control";
 const STOCK_MARK = "📦 בדיקת מלאי:";
-const READY_MARK = "🟢 טל: לקוח מוכן לקנות";
-const ASK_MARK = "❓ טל צריך אותך";
 const VERIFY_FAIL_MARK = "בלי בדיקה של הבודק";
-const VERIFY_MARK = "🔎 הבודק";
 const NOTIFY_COOLDOWN_MS = 60 * 60 * 1000;
 
 type H = { idMessage?: string; timestamp?: number; type?: string; typeMessage?: string; textMessage?: string; extendedTextMessage?: { text?: string; title?: string; description?: string; sourceType?: string }; caption?: string; sendByApi?: boolean; downloadUrl?: string; mimeType?: string };
@@ -248,6 +244,8 @@ const NEW_FACT_RE = /שילמתי|שלמתי|שילמנו|שולם|חויבתי|
 // כלל 6: אותה התראה (אותו לקוח, אותו סוג) לא יותר מפעם בשעה. זיכרון של הפונקציה (ב-Vercel לא אמין, כל מופע לחוד),
 // ולכן גם גיבוי: 20 ההודעות האחרונות בקבוצה. ההתראה נשלחת לקבוצה כ"{סימן} ({טלפון})" בשורה הראשונה, אז מחפשים את שניהם.
 const recentAlerts = new Map<string, number>();
+/** ההודעה הפתוחה בקבוצה לכל לקוח (זיכרון המופע; הגיבוי הוא היסטוריית הקבוצה, findLive) */
+const liveMsgs = new Map<string, Live>();
 async function alertedRecently(phone: string, marker: string, nowMs: number): Promise<boolean> {
   const key = `${phone}:${marker}`;
   const mem = recentAlerts.get(key);
@@ -347,7 +345,7 @@ export async function POST(req: NextRequest) {
     }
   }
   if (!history?.length) return NextResponse.json({ ok: true, skip: "no history" });
-  const msgs = [...history].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+  let msgs = [...history].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
   const human = HUMAN[line];
   if (rest && !dry && (line === "ops" || followUp)) return NextResponse.json({ ok: true, skip: "shabbat" });
 
@@ -396,6 +394,10 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json({ ok: true, skip: "rali line: no bot replies", recorded: ok, ...(kst.why !== "not a kitchen plan chat" ? { kitchen: { sent: false, why: kst.why } } : {}) });
   }
+
+  // ריאקשן (לב, 👍 על הודעה) לא נחשב הודעה (24.12.2026: הבוט ענה "בשמחה" על כל לייק). שאלה שהלקוח שלח רגע לפניו עדיין נענית
+  msgs = msgs.filter((m) => m.typeMessage !== "reactionMessage");
+  if (!msgs.length) return NextResponse.json({ ok: true, skip: "reactions only" });
 
   // 1. רק לידים מהאתר של Site-Control (או שיחה שפתחנו בהודעת פתיחה)
   const start = leadStart(msgs, line);
@@ -653,7 +655,11 @@ export async function POST(req: NextRequest) {
   // שבת וחג בקו של רלי: שום דבר לא יוצא לקבוצה. הסימון נשמר ב"מצב (אוטומטי)" בטבלה (HELD), וסיכום הבוקר של יום
   // העבודה הבא (הכלי המקומי) מציג אותו לרלי ושולח את בדיקות המלאי שחיכו
   const held = line === "customer" && rest;
-  if (stockProduct && !proactive && !held) {
+  // אותו לקוח ואותו מוצר בשעתיים האחרונות: הבקשה כבר בקבוצה, לא נשלחת שוב (stock-check.js מאחד ממילא)
+  const groupRaw = held ? null : await greenApi<H[]>("getChatHistory", { chatId: SC_GROUP, count: 60 });
+  const group = (groupRaw || []).map((m) => ({ idMessage: m.idMessage, timestamp: m.timestamp, type: m.type, text: textOf(m) }));
+  const stockAsked = Boolean(stockProduct) && group.some((m) => m.type === "outgoing" && now - (m.timestamp || 0) < 2 * 3600 && m.text.startsWith(`${STOCK_MARK} ${phone} ${stockProduct!.slug}\n`));
+  if (stockProduct && !proactive && !held && !stockAsked) {
     await sendWhatsAppId(SC_GROUP, `${STOCK_MARK} ${phone} ${stockProduct.slug}
 לקוח: ${n.senderData?.senderName || localPhone(phone)}
 מוצר: ${productName(stockProduct)}${stockProduct.sku ? ` (מק"ט ${stockProduct.sku})` : ""} · מחיר באתר ${stockProduct.price ? `${stockProduct.price} ₪` : "לפי פנייה"}
@@ -673,47 +679,66 @@ export async function POST(req: NextRequest) {
     if (i === 0) id = sentId;
     if (!sentId) break; // החיבור נפל באמצע: לא ממשיכים לשלוח חלקים בלי ההתחלה
   }
-  if (id && line === "customer" && !rest) {
-    const esc = data.escalate.trim();
-    const flags = [
-      /^תשלום:/.test(esc) ? "🟢 מוכן לשלם, עובר לסגירה" : /^נסגר:/.test(esc) ? "✅ נסגר" : data.intent === "ready" ? "🟢 מוכן לקנות" : "",
-      esc && !/^(תשלום|נסגר):/.test(esc) ? `❓ צריך את רלי: ${esc.slice(0, 160)}` : "",
-      !proactive && PRICE_TALK_RE.test(lastUserSaid) ? "💸 דיבר על מחיר" : "",
-      followUp ? "🔁 פולואפ: הלקוח לא ענה מאתמול" : "",
-      teamAnswer ? "↩️ תשובה של רלי הועברה ללקוח" : "",
-      stockResult ? "📦 תשובת מלאי הועברה ללקוח" : stockProduct && !proactive ? "📦 נפתחה בדיקת מלאי" : "",
-    ].filter(Boolean);
-    const who = `${n.senderData?.senderName ? `${n.senderData.senderName} ` : ""}${localPhone(phone)}`;
-    const from = opened ? "השאיר פרטים" : prefill ? srcOf(prefill) : directLead ? "כתב ישירות" : trustedLead?.source || "";
-    const saidNow = proactive ? "" : `\nהלקוח: ${lastUserText.replace(/\s+/g, " ").slice(0, 280)}`;
-    await sendWhatsAppId(SC_GROUP, `${ROTEM_UPDATE_MARK} ${who}${from ? ` · ${from}` : ""}${flags.length ? `\n${flags.join(" · ")}` : ""}${saidNow}\nהבוט: ${body.replace(/\s+/g, " ").slice(0, 500)}${data.lead_summary ? `\nמה הבנו: ${data.lead_summary.slice(0, 200)}` : ""}`, "customer").catch(() => null);
-  }
-  // רותם רואה בקבוצה מה הבודק תיקן (עובדה או מדיניות), וגם כשהבודק נכשל והתשובה יצאה בלי בדיקה
-  // תיקון עובדה או מדיניות: אם יוצאת עכשיו התראה (❓ / 🟢) הוא נכנס לתוכה; אחרת הודעה נפרדת, פעם בשעה ללקוח (כלל 6)
+  // הודעה אחת לשיחה בקבוצה: נערכת במקום, ומרכזת עדכון, התראה ותיקוני הבודק. יוצאת מהמספר העסקי, כי משם הכלים המקומיים
+  // קוראים את ההתראות. במספר של רותם (ops) רק כשיש התראה או הודעה פתוחה, כמו קודם
   const corrections = check.issues.filter((i) => i.kind === "fact" || i.kind === "policy");
-  const correctionsText = corrections.map((i) => `• ${i.what}${i.fix ? ` ← ${i.fix}` : ""}`).join("\n");
-  const verifierVerb = check.changed ? "תיקן את טל" : "סימן בעיה אצל טל (בלי לשנות את התשובה)";
-  if (held) {
-    // לא כותבים לקבוצה בשבת ובחג
-  } else if (corrections.length && !(wantAlert && !suppressed) && !(await alertedRecently(phone, VERIFY_MARK, nowDate.getTime()))) {
-    recentAlerts.set(`${phone}:${VERIFY_MARK}`, nowDate.getTime());
-    await sendWhatsAppId(SC_GROUP, `${VERIFY_MARK} ${verifierVerb} (${localPhone(phone)}):\n${correctionsText}`).catch(() => undefined);
-  } else if (check.error && !(await alertedRecently("", VERIFY_FAIL_MARK, nowDate.getTime()))) {
-    // פעם בשעה לכל היותר (כלל 6), אחרת מודל לא זמין או timeout שגרתי מציפים את הקבוצה
-    recentAlerts.set(`:${VERIFY_FAIL_MARK}`, nowDate.getTime());
-    const reason = /abort/i.test(check.error) ? "הבודק לא הספיק בזמן" : check.error === "no time budget" ? "לא נשאר זמן לבדיקה" : `שגיאה: ${check.error.slice(0, 160)}`;
-    await sendWhatsAppId(SC_GROUP, `⚠️ טל ענה ל-${localPhone(phone)} ${VERIFY_FAIL_MARK} (${reason}). התראה אחת בשעה.`).catch(() => undefined);
+  const correctionsText = corrections.map((i) => `${i.what}${i.fix ? ` ← ${i.fix}` : ""}`).join(" | ");
+  const ref = prefill ? waRefOf(textOf(prefill)) : null;
+  const question = data.escalate.replace(/\s+/g, " ").trim() || verifierAsk;
+  const labelOf = (m: H) => textOf(m) || ({ videoMessage: "[סרטון]", imageMessage: "[תמונה]", audioMessage: "[הודעה קולית]", stickerMessage: "[מדבקה]" } as Record<string, string>)[m.typeMessage || ""] || (m.typeMessage ? `[${m.typeMessage}]` : "");
+  if (!held) {
+    const sentS = Math.floor(Date.now() / 1000);
+    const local = localPhone(phone);
+    const inHistory = findLive(group, local, sentS);
+    const mem = liveMsgs.get(phone);
+    const live = mem && sentS - mem.at < EDIT_WINDOW_S && mem.at >= (inHistory?.at || 0) ? mem : inHistory;
+    if (wantAlert || live || (id && line === "customer")) {
+      const incoming = msgs.filter((m) => m.type === "incoming");
+      const plan = planUpdate({
+        phone: local, nowS: sentS, proactive,
+        name: n.senderData?.senderName && n.senderData.senderName !== phone ? n.senderData.senderName : "",
+        from: opened ? "השאיר פרטים" : prefill ? srcOf(prefill) : directLead ? "כתב ישירות" : trustedLead?.source || "",
+        alert: !wantAlert ? "none" : data.intent === "ready" ? "ready" : "ask",
+        question, summary: data.lead_summary || "", profile: `${LEAD_TYPE_HE[data.lead_type]} | התקנה: ${INSTALL_HE[data.install]}`, ref: ref || "",
+        flags: [
+          !id ? "⚠️ ההודעה ללקוח לא נשלחה" : "",
+          !proactive && PRICE_TALK_RE.test(lastUserSaid) ? "💸 דיבר על מחיר" : "",
+          followUp ? "🔁 פולואפ: הלקוח לא ענה מאתמול" : "",
+          teamAnswer ? "↩️ תשובה של רלי הועברה ללקוח" : "",
+          stockResult ? "📦 תשובת מלאי הועברה ללקוח" : stockProduct && !proactive ? "📦 נפתחה בדיקת מלאי" : "",
+        ].filter(Boolean),
+        corrections: check.changed ? correctionsText : "",
+        lastIn: proactive || !incoming.length ? "" : labelOf(incoming[incoming.length - 1]),
+        earlier: incoming.slice(0, -1).filter((m) => (m.timestamp || 0) > (live?.at || sentS) - 180).map(labelOf).filter(Boolean),
+        reply: body, said: lastUserSaid, newFact,
+      }, live);
+      let done: string | null = null;
+      if (plan.action === "edit") {
+        done = (await greenApi<{ idMessage?: string }>("editMessage", { chatId: SC_GROUP, idMessage: plan.id, message: plan.text }))?.idMessage || null;
+        if (done) liveMsgs.set(phone, { id: plan.id!, at: live!.at, text: plan.text });
+      }
+      if (plan.action === "send" || (plan.action === "edit" && !done)) {
+        done = await sendWhatsAppId(SC_GROUP, plan.text);
+        if (done) liveMsgs.set(phone, { id: done, at: sentS, text: plan.text });
+      }
+      console.log("wa bot group", JSON.stringify({ action: plan.action, ok: Boolean(done) }));
+    }
+    if (check.error && !(await alertedRecently("", VERIFY_FAIL_MARK, nowDate.getTime()))) {
+      // פעם בשעה לכל היותר, אחרת מודל לא זמין או timeout שגרתי מציפים את הקבוצה
+      recentAlerts.set(`:${VERIFY_FAIL_MARK}`, nowDate.getTime());
+      const reason = /abort/i.test(check.error) ? "הבודק לא הספיק בזמן" : check.error === "no time budget" ? "לא נשאר זמן לבדיקה" : `שגיאה: ${check.error.slice(0, 160)}`;
+      await sendWhatsAppId(SC_GROUP, `⚠️ טל ענה ל-${localPhone(phone)} ${VERIFY_FAIL_MARK} (${reason}). התראה אחת בשעה.`).catch(() => undefined);
+    }
   }
-  const takeOver = line === "customer"
-    ? `כדי להיכנס לשיחה: רלי פשוט כותבת לו מהטלפון שלה (${phoneLabel("customer")}). הבוט שותק ${RALI_GRACE_MINUTES} דקות אחרי כל הודעה שלה, ואז ממשיך.${sheetReady() ? ` לקחת את השיחה לגמרי: בטבלה, "מי מטפל" = רלי.` : ""}`
-    : `השיחה במספר של רותם (${phoneLabel("ops")}). כדי לקחת אותה: פשוט לכתוב לו מהטלפון. טל מחכה 10 דקות אחרי כל הודעה שלך ואז ממשיך.`;
+  // מייל התראה (ארכיון ב-info@), פעם בשעה לכל לקוח
   if (wantAlert && !suppressed && !held) {
     recentAlerts.set(`${phone}:${marker}`, nowDate.getTime());
-    const lastIn = textOf(last).slice(0, 300);
-    const ref = prefill ? waRefOf(textOf(prefill)) : null;
-    await notifyTeam(
+    const takeOver = line === "customer"
+      ? `כדי להיכנס לשיחה: רלי פשוט כותבת לו מהטלפון שלה (${phoneLabel("customer")}). הבוט שותק ${RALI_GRACE_MINUTES} דקות אחרי כל הודעה שלה, ואז ממשיך.${sheetReady() ? ` לקחת את השיחה לגמרי: בטבלה, "מי מטפל" = רלי.` : ""}`
+      : `השיחה במספר של רותם (${phoneLabel("ops")}). כדי לקחת אותה: פשוט לכתוב לו מהטלפון. טל מחכה 10 דקות אחרי כל הודעה שלך ואז ממשיך.`;
+    await sendTeamEmail(
       `${marker} (${localPhone(phone)})`,
-      `${data.escalate ? `שאלה: ${data.escalate}\n` : ""}${verifierAsk ? `הבודק שואל: ${verifierAsk}\n` : ""}${corrections.length ? `הבודק ${verifierVerb}:\n${correctionsText}\n` : ""}${data.lead_summary ? `סיכום: ${data.lead_summary}\n` : ""}אפיון: ${LEAD_TYPE_HE[data.lead_type]} | התקנה: ${INSTALL_HE[data.install]}\n${ref ? `מס' פנייה: ${ref}\n` : ""}הלקוח כתב: ${lastIn}\n\nטל ענה:\n${text}\n\n${takeOver}`,
+      `${question ? `שאלה: ${question}\n` : ""}${corrections.length ? `הבודק תיקן: ${correctionsText}\n` : ""}${data.lead_summary ? `סיכום: ${data.lead_summary}\n` : ""}אפיון: ${LEAD_TYPE_HE[data.lead_type]} | התקנה: ${INSTALL_HE[data.install]}\n${ref ? `מס' פנייה: ${ref}\n` : ""}הלקוח כתב: ${textOf(last).slice(0, 300)}\n\nטל ענה:\n${text}\n\n${takeOver}`,
     ).catch(() => undefined);
   }
   // הטבלה של רלי: מה טל הבין עד עכשיו ובאיזה מצב השיחה (העמודות של רלי לא נדרסות)

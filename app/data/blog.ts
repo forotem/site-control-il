@@ -17,6 +17,20 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    id: '77',
+    title: 'מצלמת LPR לזיהוי לוחיות רישוי לחניון ולשער: המדריך המלא',
+    slug: 'lpr-license-plate-camera-parking-gate-2026',
+    excerpt: 'מחפשים מצלמת LPR לזיהוי לוחיות רישוי לחניון ולשער? מדריך מקצועי מבית Site-Control על איך לבחור נכון לבית, לבניין או לעסק....',
+    content: '', // Content is rendered in page.tsx
+    author: 'צוות Site-Control',
+    date: '2026-12-28',
+    category: 'מדריכי קנייה',
+    image: '/blog-images/lpr-license-plate-camera-parking-gate-2026/hero.webp',
+    seoTitle: 'מצלמת LPR לזיהוי לוחיות רישוי לחניון ולשער: המדריך המלא',
+    seoDescription: 'מחפשים מצלמת LPR לזיהוי לוחיות רישוי לחניון ולשער? מדריך מקצועי מבית Site-Control על איך לבחור נכון לבית, לבניין או לעסק.',
+    keywords: ["מצלמת LPR","זיהוי לוחיות רישוי","מצלמה לחניון","מצלמה לשער","Hikvision","Uniview","מצלמות אבטחה","Site-Control"]
+  },
+  {
     id: '76',
     title: 'מה זה PoE ולמה כל מצלמת IP תלויה בו',
     slug: 'what-is-poe-ip-cameras-2026',

@@ -1,5 +1,5 @@
 {
- "date": "2026-12-27",
+ "date": "2026-12-30",
  "apply": true,
  "results": [
   {
@@ -23,7 +23,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 538,
+     "price": 598,
      "method": "text-anywhere"
     },
     {
@@ -63,10 +63,10 @@
    "model": "DS-KV8213-WME1(C)",
    "brand": "Hikvision",
    "ours": 725,
-   "low": 970,
+   "low": 929,
    "lowSeller": "AllTechStore (via zap.co.il)",
    "lowUrl": "https://www.zap.co.il/fs.aspx?pid=1141071068&sog=h-intercom&indicator=20",
-   "target": 965,
+   "target": 924,
    "action": "room_to_raise",
    "reason": "הרצה עם --realign תיישר למעלה",
    "offers": [
@@ -95,7 +95,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.alltechstore.co.il/items/8711754",
-     "price": 970,
+     "price": 929,
      "method": "structured"
     }
    ]
@@ -105,12 +105,12 @@
    "model": "DS-KV8413-WME1(C)",
    "brand": "Hikvision",
    "ours": 890,
-   "low": 1045,
-   "lowSeller": "AllTechStore (via zap.co.il)",
-   "lowUrl": "https://www.zap.co.il/fs.aspx?pid=1141071069&sog=h-intercom&indicator=20",
-   "target": 1040,
-   "action": "room_to_raise",
-   "reason": "הרצה עם --realign תיישר למעלה",
+   "low": null,
+   "lowSeller": null,
+   "lowUrl": null,
+   "target": null,
+   "action": "fetch_failed",
+   "reason": "",
    "offers": [
     {
      "url": "https://www.com4tech.co.il/product/%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A7%D7%95%D7%9D-%D7%95%D7%99%D7%9C%D7%94-hikvision-ip-2mp-camera-ir-%D7%90%D7%A8%D7%91%D7%A2%D7%94-%D7%9C%D7%97%D7%A6%D7%A0%D7%99%D7%9D-ds-kv8413-wme1c/",
@@ -129,7 +129,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 349,
+     "price": 350,
      "method": "text-anywhere"
     },
     {
@@ -139,10 +139,10 @@
      "ok": true,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.alltechstore.co.il/items/8711764",
-     "price": 1045,
-     "method": "structured"
+     "modelSeen": false,
+     "finalUrl": "https://www.alltechstore.co.il/257148-%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A7%D7%95%D7%9D",
+     "price": 560,
+     "method": "text-anywhere"
     }
    ]
   },
@@ -175,7 +175,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=h-intercom&db3488717=8983406&pageinfo=2",
-     "price": 850,
+     "price": 819,
      "method": "near-model"
     },
     {
@@ -303,9 +303,9 @@
      "ok": true,
      "comparable": false,
      "status": 200,
-     "modelSeen": false,
+     "modelSeen": true,
      "finalUrl": "https://www.alltechstore.co.il/items/7771900",
-     "price": 1500,
+     "price": 1439,
      "method": "structured"
     }
    ]
@@ -315,10 +315,10 @@
    "model": "DS-K1T344MBFWX-E1",
    "brand": "Hikvision",
    "ours": 1250,
-   "low": 1500,
+   "low": 1439,
    "lowSeller": "AllTechStore via zap.co.il",
    "lowUrl": "https://www.zap.co.il/fs.aspx?pid=1141071057&sog=h-intercom&indicator=20",
-   "target": 1495,
+   "target": 1434,
    "action": "room_to_raise",
    "reason": "הרצה עם --realign תיישר למעלה",
    "offers": [
@@ -367,7 +367,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.alltechstore.co.il/items/7771900",
-     "price": 1500,
+     "price": 1439,
      "method": "structured"
     }
    ]
@@ -461,7 +461,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7632NXI-K2",
-     "price": 1197,
+     "price": 1185,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -496,7 +496,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.zap.co.il/models.aspx?sog=g-recordingsystem&db3941265=6406651&db3941272=11744700",
-     "price": 2590,
+     "price": 1769,
      "method": "near-model-repeated"
     }
    ]
@@ -530,7 +530,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7616NXI-K1",
-     "price": 541,
+     "price": 535,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -557,7 +557,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7608NXI-K1/8P",
-     "price": 808,
+     "price": 721,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -570,7 +570,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-7608NXI-K1/8P_D_",
-     "price": 1108,
+     "price": 1099,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -753,7 +753,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC3628LE-ADF28K-WP",
-     "price": 1241,
+     "price": 1231,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -778,7 +778,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.alltechstore.co.il/items/8817682",
-     "price": 609,
+     "price": 659,
      "method": "structured"
     },
     {
@@ -822,7 +822,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC2318LE-ADF28KM-WP",
-     "price": 1241,
+     "price": 1231,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -849,7 +849,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/IPC3626LE-ADF28K-WP",
-     "price": 825,
+     "price": 817,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -972,11 +972,11 @@
    "model": "NVR302-32B-IQ",
    "brand": "Uniview",
    "ours": 894,
-   "low": 899,
-   "lowSeller": "AllTechStore",
-   "lowUrl": "https://www.alltechstore.co.il/256657-%D7%9E%D7%A2%D7%A8%D7%9B%D7%AA-%D7%94%D7%A7%D7%9C%D7%98%D7%94-NVR?order=up_price",
+   "low": null,
+   "lowSeller": null,
+   "lowUrl": null,
    "target": null,
-   "action": "ok",
+   "action": "fetch_failed",
    "reason": "",
    "offers": [
     {
@@ -1002,10 +1002,10 @@
      "ok": true,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
+     "modelSeen": false,
      "finalUrl": "https://www.alltechstore.co.il/256657-%D7%9E%D7%A2%D7%A8%D7%9B%D7%AA-%D7%94%D7%A7%D7%9C%D7%98%D7%94-NVR?order=up_price",
-     "price": 899,
-     "method": "near-model"
+     "price": 469,
+     "method": "text-anywhere"
     },
     {
      "url": "https://www.beres.co.il/active-equipment/cctv",
@@ -1072,7 +1072,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/NVR301-08S3",
-     "price": 524,
+     "price": 520,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2095,7 +2095,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD1743G2-LIZU_28-12MM_",
-     "price": 608,
+     "price": 603,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2130,7 +2130,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/model.aspx?modelid=1216153",
-     "price": 485,
+     "price": 569,
      "method": "text-anywhere"
     }
    ]
@@ -2342,7 +2342,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2183G2-IU_28MM_",
-     "price": 912,
+     "price": 918,
      "method": "structured+vat",
      "untrusted": true
     }
@@ -2377,7 +2377,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2T87G3-LIS2UY/SRB_28MM_",
-     "price": 523,
+     "price": 491,
      "method": "text-anywhere+vat",
      "untrusted": true
     }
@@ -2454,7 +2454,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.senetic.co.il/product/DS-2CD2955G0-ISU_105MM_",
-     "price": 2017,
+     "price": 1853,
      "method": "structured+vat",
      "untrusted": true
     },
@@ -2861,7 +2861,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 109,
+     "price": 78,
      "method": "text-anywhere"
     },
     {
@@ -3169,10 +3169,10 @@
      "ok": true,
      "comparable": true,
      "status": 200,
-     "modelSeen": true,
+     "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/model.aspx?modelid=1208953",
-     "price": 4208,
-     "method": "near-model-repeated"
+     "price": 4229,
+     "method": "text-anywhere"
     },
     {
      "url": "https://www.satsigma.co.il/product/%D7%9E%D7%A6%D7%9C%D7%9E%D7%AA-reolink-trackmix-lte-plus-4mp/",
@@ -3271,24 +3271,22 @@
    "model": "Go Ranger + Solar Panel 2",
    "brand": "Reolink",
    "ours": 1589,
-   "low": 1599,
-   "lowSeller": "olsale.co.il",
-   "lowUrl": "https://www.olsale.co.il/items/8326413",
-   "target": null,
-   "action": "ok",
-   "reason": "",
+   "low": 1700,
+   "lowSeller": "satsigma.co.il",
+   "lowUrl": "https://www.satsigma.co.il/?p=24465",
+   "target": 1690,
+   "action": "room_to_raise",
+   "reason": "הרצה עם --realign תיישר למעלה",
    "offers": [
     {
      "url": "https://www.olsale.co.il/items/8326413",
      "seller": "olsale.co.il",
      "note": "same config as ours: camera + Solar Panel 2, 1599",
-     "ok": true,
+     "ok": false,
      "comparable": true,
-     "status": 200,
-     "modelSeen": true,
-     "finalUrl": "https://www.olsale.co.il/items/8326413",
-     "price": 1599,
-     "method": "structured"
+     "status": 202,
+     "modelSeen": false,
+     "finalUrl": "https://www.olsale.co.il/items/8326413"
     },
     {
      "url": "https://www.satsigma.co.il/?p=24465",
@@ -3549,12 +3547,12 @@
    "model": "Argus PT Lite",
    "brand": "Reolink",
    "ours": 359,
-   "low": 529,
+   "low": 369,
    "lowSeller": "katom.shop",
    "lowUrl": "https://katom.shop/?p=183375",
-   "target": 519,
-   "action": "room_to_raise",
-   "reason": "הרצה עם --realign תיישר למעלה",
+   "target": null,
+   "action": "ok",
+   "reason": "",
    "offers": [
     {
      "url": "https://www.dailysale.co.il/95960",
@@ -3573,7 +3571,7 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://katom.shop/product/%d7%9e%d7%a6%d7%9c%d7%9e%d7%aa-%d7%90%d7%91%d7%98%d7%97%d7%94-%d7%97%d7%99%d7%a6%d7%95%d7%a0%d7%99%d7%aa-reolink-argus-pt-lite-3mp-2-4ghz-wifi/",
-     "price": 529,
+     "price": 369,
      "method": "near-model-repeated"
     }
    ]
@@ -3599,7 +3597,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 109,
+     "price": 99,
      "method": "text-anywhere"
     },
     {
@@ -3611,7 +3609,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 109,
+     "price": 99,
      "method": "text-anywhere"
     },
     {
@@ -3853,7 +3851,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 299,
+     "price": 350,
      "method": "text-anywhere"
     },
     {
@@ -3881,7 +3879,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 299,
+     "price": 350,
      "method": "text-anywhere"
     },
     {
@@ -3946,13 +3944,11 @@
      "url": "https://www.zap.co.il/fs.aspx?pid=1188027572",
      "seller": "Refaeli (via zap search)",
      "note": "409 INCLUDING 30 shipping (=379 item); product page did not render",
-     "ok": true,
+     "ok": false,
      "comparable": false,
-     "status": 200,
+     "status": 202,
      "modelSeen": false,
-     "finalUrl": "https://refaeli.co.il/815225-doorB",
-     "price": 429,
-     "method": "text-anywhere"
+     "finalUrl": "https://refaeli.co.il/items/9072603"
     },
     {
      "url": "https://www.alltechstore.co.il/items/8772620",
@@ -3963,7 +3959,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.alltechstore.co.il/257148-%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A7%D7%95%D7%9D",
-     "price": 135,
+     "price": 140,
      "method": "text-anywhere"
     },
     {
@@ -4531,7 +4527,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 299,
+     "price": 219,
      "method": "text-anywhere"
     },
     {
@@ -4543,7 +4539,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 299,
+     "price": 219,
      "method": "text-anywhere"
     },
     {
@@ -4639,7 +4635,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 459,
+     "price": 598,
      "method": "text-anywhere"
     },
     {
@@ -4793,8 +4789,8 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://kav-isr.com/cameras/kits/reolink-rlk16-1200b8-a2.8mm.html",
-     "price": 3590,
-     "method": "near-model-repeated"
+     "price": 874,
+     "method": "text-anywhere"
     },
     {
      "url": "https://www.zap.co.il/fs.aspx?pid=1298289038",
@@ -4805,8 +4801,8 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://kav-isr.com/cameras/kits/reolink-rlk16-1200b8-a2.8mm.html?aff=Zap",
-     "price": 3590,
-     "method": "near-model-repeated"
+     "price": 874,
+     "method": "text-anywhere"
     },
     {
      "url": "https://www.com4tech.co.il/product/%D7%A7%D7%99%D7%98-8-%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%A6%D7%99%D7%A0%D7%95%D7%A8-12-%D7%9E%D7%92%D7%94-%D7%A2%D7%93%D7%A9%D7%94-4-%D7%9E%D7%9E/",
@@ -4825,8 +4821,8 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://kav-isr.com/cameras/kits/reolink-rlk16-1200d8-a2.8mm.html",
-     "price": 3590,
-     "method": "near-model-repeated"
+     "price": 874,
+     "method": "text-anywhere"
     },
     {
      "url": "https://www.zap.co.il/fs.aspx?pid=1298289039",
@@ -4837,8 +4833,8 @@
      "status": 200,
      "modelSeen": true,
      "finalUrl": "https://kav-isr.com/cameras/kits/reolink-rlk16-1200d8-a2.8mm.html?aff=Zap",
-     "price": 3590,
-     "method": "near-model-repeated"
+     "price": 874,
+     "method": "text-anywhere"
     },
     {
      "url": "https://www.com4tech.co.il/product/%D7%A7%D7%99%D7%98-8-%D7%9E%D7%A6%D7%9C%D7%9E%D7%95%D7%AA-%D7%9B%D7%99%D7%A4%D7%94-12-%D7%9E%D7%92%D7%94-%D7%A2%D7%93%D7%A9%D7%94/",
@@ -4915,7 +4911,7 @@
      "status": 200,
      "modelSeen": false,
      "finalUrl": "https://www.zap.co.il/",
-     "price": 459,
+     "price": 598,
      "method": "text-anywhere"
     },
     {
